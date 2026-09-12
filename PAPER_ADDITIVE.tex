@@ -620,7 +620,11 @@ head, and a growth policy that adds arms one at a time.
 
 Words map to a fixed vocabulary of the twenty thousand most
 frequent training words, each carrying a dense vector of
-forty-eight numbers. The embeddings start from a count-based
+forty-eight numbers. The vocabulary is per language, with no
+token shared with any other language; the cross-lingual
+construction of the modular-delivery subsection works across
+disjoint vocabularies, and the shared-vocabulary and token-free
+alternatives are positioned in the prior art. The embeddings start from a count-based
 construction, a pointwise mutual information matrix reduced by
 singular-value decomposition and normalized, the classical
 count-based line of distributional semantics \cite{levy2014}. The
@@ -1637,14 +1641,14 @@ differential artifact with its size law, and the gate that turns
 the differential into a switchable capability.
 
 \subsection{Modular delivery: one core, per-language arms, gated
-experts}
+task lobes}
 
 The delivery direction of the seed line is stated here in advance
 of its measurements, as the record of what is being built rather
 than what is known. The intended form is modular: one
 language-agnostic core --- the seed's concept states --- with
 per-language arms that read and render those states, and task
-experts carried as gated differentials of the measured kind,
+lobes carried as gated differentials of the measured kind,
 attached by addition. The first pieces are measured: the concept
 layer's table carries a linear semantic structure (analogy probes
 return the fourth term at rank one for $0.585$ of questions
@@ -1653,12 +1657,15 @@ in-class questions); a cross-lingual concept table matches five
 thousand English concepts (the table size is a parameter of this
 measurement, not a limit, and scales in later iterations) to
 Chinese renderings through a public
-dictionary, covering half of the corpus's content-word tokens and
+dictionary \cite{conneau2018}, covering half of the corpus's
+content-word tokens and
 sixty percent of the Chinese character mass; and the Chinese
 corpus is built ($1.05$ billion characters over sixty-six
 shards, with fewer than one character in a thousand outside the
 class list). The registered predictions, each naming its
 instrument: (i) a closed-form map fitted on dictionary anchors
+(the bilingual-embedding practice \cite{mikolov2013,artetxe2016},
+applied at the read level; the prior art states the differences)
 transfers a task differential from an English receiver to a
 Chinese receiver at no less than half the source-language gain;
 (ii) language selection is a gate, not a mixture --- one renderer
@@ -1738,6 +1745,43 @@ count-initialized embeddings, a fixed long-range content-attention
 read, an overfit-triggered cascade of learned query arms, and a
 closed-form-initialized likelihood head into one measured assembly
 on word-level text.
+
+The cross-lingual and vocabulary line. Fitting a linear map
+between two languages' vector spaces is the bilingual-embedding
+line: Mikolov et al.~\cite{mikolov2013} fit a rotation on a
+small seed dictionary; Artetxe et al.~\cite{artetxe2016,
+artetxe2018} and Smith et al.~\cite{smith2017} refine the map
+and its retrieval rule; MUSE \cite{conneau2018} made the
+unsupervised version standard; the survey of the line is
+Ruder et al.~\cite{ruder2017}. The two alternatives to mapping
+post hoc are one shared subword vocabulary trained jointly
+\cite{lample2019,conneau2020,xue2021}, or no fixed vocabulary
+at all \cite{xue2022,clark2022,tay2022}. Communication between
+independently built networks' representations is established by
+relative representations and stitches
+\cite{moschella2022,relgeom2024,stitch2026}, and the shared
+structure multilingual models build is probed as an interlingua
+\cite{interlingua2026,interlingual2025}; the localization view
+reads multilingual function off specific neurons
+\cite{tang2024}. The difference is the object, the task, and
+the use. The object here is not a word-vector table but the
+read states of the from-scratch language track above; the two
+languages' vocabularies are fully disjoint by construction, no
+token is shared, and nothing is jointly trained. The task is
+not translation: the map is scored as article retrieval on
+held-out interlanguage-linked pairs, in both directions,
+against a shuffled-pair null and a no-map cosine baseline, and
+the sentence-level translation the alignment line reports is
+explicitly outside this construction. The use is the delivery
+direction: the certified map is the carriage that moves a
+fitted additive differential from one language arm to another,
+so a task lobe attaches in a second language without
+retraining (the language-pack prediction of the modular-
+delivery subsection above). Prior work aligns embeddings for
+lexicon induction or transfer between jointly trained models;
+no found work fits the map between the read states of two
+independently built word-level language models and carries an
+additive lobe across languages with it.
 
 The model-compression line. Removing layers and recovering quality
 is ShortGPT \cite{shortgpt2024} and self-data distillation
@@ -2298,7 +2342,7 @@ The open measurements are:
   step's own cost reported either way;
 \item the ellipsoid-mixture port of the language track;
 \item modular delivery: one language-agnostic core with
-  per-language arms and gated task experts --- the closed-form
+  per-language arms and gated task lobes --- the closed-form
   cross-lingual map, the switch battery (both directions, mapped
   against no-map and shuffled nulls), and differential transfer
   through the map at the registered half-gain gate;
@@ -2338,7 +2382,7 @@ block census locate uncovered blocks. The from-scratch track
 leaves toy scale on a fixed 300--500 euro budget, with the teacher
 met only where the student is weak and the ground cannot speak.
 The seed line's delivery form --- one language-agnostic core,
-per-language arms, and gated task experts, with a tool call as one
+per-language arms, and gated task lobes, with a tool call as one
 more output arm behind the tool's own state and validation ---
 holds its registered bars: differential transfer across languages
 at half the source gain, and switching at zero collateral.
@@ -3064,6 +3108,96 @@ Tent: fully test-time adaptation by entropy minimization.
 G.~F.~Elsayed, I.~Goodfellow, and J.~Sohl-Dickstein.
 Adversarial reprogramming of neural networks.
 \emph{ICLR}, 2019. arXiv:1806.11146.
+
+\bibitem{mikolov2013}
+T.~Mikolov, Q.~V.~Le, and I.~Sutskever.
+Exploiting similarities among languages for machine translation.
+\emph{arXiv:1309.4168}, 2013.
+
+\bibitem{artetxe2016}
+M.~Artetxe, G.~Labaka, and E.~Agirre.
+Learning principled bilingual mappings of word embeddings while
+preserving monolingual invariance.
+\emph{EMNLP}, 2016.
+
+\bibitem{artetxe2018}
+M.~Artetxe, G.~Labaka, and E.~Agirre.
+A robust self-learning method for fully unsupervised
+cross-lingual mappings of word embeddings.
+\emph{ACL}, 2018. arXiv:1805.06297.
+
+\bibitem{smith2017}
+S.~L.~Smith, D.~H.~P.~Turban, S.~Hamblin, and N.~D.~Hammerla.
+Offline bilingual word vectors, orthogonal transformations and
+the inverted softmax.
+\emph{ICLR}, 2017. arXiv:1702.03859.
+
+\bibitem{conneau2018}
+A.~Conneau, G.~Lample, M.~Ranzato, L.~Denoyer, and H.~J\'egou.
+Word translation without parallel data.
+\emph{ICLR}, 2018. arXiv:1710.04087.
+
+\bibitem{ruder2017}
+S.~Ruder, I.~Vuli\'c, and A.~S{\o}gaard.
+A survey of cross-lingual word embedding models.
+\emph{JAIR}, 2020. arXiv:1706.04902.
+
+\bibitem{lample2019}
+G.~Lample and A.~Conneau.
+Cross-lingual language model pretraining.
+\emph{NeurIPS}, 2019. arXiv:1901.07291.
+
+\bibitem{conneau2020}
+A.~Conneau, K.~Khandelwal, N.~Goyal, V.~Chaudhary, G.~Wenzek,
+F.~Guzm\'an, E.~Grave, M.~Ott, L.~Zettlemoyer, and V.~Stoyanov.
+Unsupervised cross-lingual representation learning at scale.
+\emph{ACL}, 2020. arXiv:1911.02116.
+
+\bibitem{xue2021}
+L.~Xue, N.~Constant, A.~Roberts, M.~Kale, R.~Al-Rfou,
+A.~Siddhant, A.~Barua, and C.~Raffel.
+mT5: A massively multilingual pre-trained text-to-text
+transformer.
+\emph{NAACL}, 2021. arXiv:2010.11934.
+
+\bibitem{xue2022}
+L.~Xue, A.~Barua, N.~Constant, R.~Al-Rfou, S.~Narang, M.~Kale,
+A.~Roberts, and C.~Raffel.
+ByT5: Towards a token-free future with pre-trained byte-to-byte
+models.
+\emph{TACL}, 2022. arXiv:2105.13626.
+
+\bibitem{clark2022}
+J.~H.~Clark, D.~Garrette, I.~Turc, and J.~Wieting.
+CANINE: Pre-training an efficient tokenization-free encoder for
+language representation.
+\emph{TACL}, 2022. arXiv:2103.06874.
+
+\bibitem{tay2022}
+Y.~Tay, V.~Q.~Tran, S.~Ruder, J.~Gupta, H.~W.~Chung, D.~Bahri,
+Z.~Qin, S.~Baumgartner, C.~Yu, and D.~Metzler.
+Charformer: Fast character transformers via gradient-based
+subword tokenization.
+\emph{ICLR}, 2022. arXiv:2106.12672.
+
+\bibitem{interlingua2026}
+J.~Brinton, J.~Brinkmann, M.~Crovella, and A.~Mueller.
+The interlingua hypothesis: LLMs translate via a latent
+task-agnostic feature space.
+\emph{arXiv:2609.00515}, 2026.
+
+\bibitem{interlingual2025}
+B.~Wilie, S.~Cahyawijaya, J.~He, and P.~Fung.
+High-dimensional interlingual representations of large language
+models.
+\emph{arXiv:2503.11280}, 2025.
+
+\bibitem{tang2024}
+T.~Tang, W.~Luo, H.~Huang, D.~Zhang, X.~Wang, X.~Zhao, F.~Wei,
+and J.-R.~Wen.
+Language-specific neurons: The key to multilingual capabilities
+in large language models.
+\emph{ACL}, 2024. arXiv:2402.16438.
 
 \end{thebibliography}
 
