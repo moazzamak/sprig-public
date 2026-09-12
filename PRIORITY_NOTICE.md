@@ -2,7 +2,8 @@
 
 Dated: 2026-09-12
 
-This repository anchors priority for the CG-MoE project's claims.
+This repository anchors priority for the geode.network project's
+claims.
 The claims are stated below in final-system language. They are
 bound to sealed evidence by the hash manifest in
 `EVIDENCE_MANIFEST.sha256` (manifest hash:

@@ -1,6 +1,6 @@
-# CG-MoE priority anchor
+# geode.network priority anchor
 
-This repository is a quiet public timestamp for the CG-MoE
+This repository is a quiet public timestamp for the geode.network
 project's claims. It intentionally contains only:
 
 - `PRIORITY_NOTICE.md` — the claims, dated, in final-system
