@@ -1653,13 +1653,21 @@ attached by addition. The first pieces are measured: the concept
 layer's table carries a linear semantic structure (analogy probes
 return the fourth term at rank one for $0.585$ of questions
 against a shuffled-pair null of $0.045$, over $7{,}753$
-in-class questions); a cross-lingual concept table matches five
-thousand English concepts (the table size is a parameter of this
-measurement, not a limit, and scales in later iterations) to
-Chinese renderings through a public
+in-class questions); a cross-lingual concept table matches English
+concepts to Chinese renderings through a public
 dictionary \cite{conneau2018}, covering half of the corpus's
 content-word tokens and
-sixty percent of the Chinese character mass; and the Chinese
+sixty percent of the Chinese character mass at its first cut; the
+table size is a parameter of the measurement, not a limit, and the
+current cut keeps twenty-four thousand concept units --- the kept
+set carries $99.6$ percent of the English stream's unit mass and
+$99.9$ percent of the Chinese, with held-out mapped coverage of
+$96.7$ and $99.8$ percent; the surface binding is audited to zero
+punctuation-glued duplicates, and the traditional/simplified
+surface variants of one unit are unified (one thousand and sixteen
+pairs merged), leaving regional rendering to the client by locale;
+the head read is estimated about twice as cheap as at the uncut
+table's size; and the Chinese
 corpus is built ($1.05$ billion characters over sixty-six
 shards, with fewer than one character in a thousand outside the
 class list). The registered predictions, each naming its
