@@ -7,7 +7,7 @@ claims.
 The claims are stated below in final-system language. They are
 bound to sealed evidence by the hash manifest in
 `EVIDENCE_MANIFEST.sha256` (manifest hash:
-`44ca418f1e51c2f55b32ac121e14105cb48450d47ad47e5246d662e931f45135`),
+`54be55a0e1c638908d4fba4d3269c7e22bc98770da0f4342ca835b44bb1555b9`),
 which lists the sha256 of the whitepaper
 (`PAPER_ADDITIVE.tex`) and of each sealed evidence file. The
 evidence files themselves remain private until the project's own
