@@ -27,7 +27,7 @@ tokens per second single stream at 4k-8k context (12.3 / 16.1 /
 batch 16, about 9.9 GiB of reserved GPU memory including
 activations. The quality battery for this form is sealed in the
 private repository
-(`analysis/pc_fullcarrier_battery_band512r512_2026-09-10.json`)
+(`evidence/json/pc_fullcarrier_battery_band512r512_2026-09-10.json`)
 and is not restated here.
 
 ## The binding

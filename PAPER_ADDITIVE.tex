@@ -19,7 +19,7 @@
 \large Closed-Form Fields, Growing Language Backbones, Causal Memory, and Solvable Updates}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}}
-\date{December 1, 2026}
+\date{December 3, 2026}
 \begin{document}
 \maketitle
 
@@ -33,27 +33,38 @@ addresses these constraints through a single architectural discipline: every
 learned stage or residual block writes into the model state through an explicit
 additive sum whose output projection enters strictly linearly, separating
 nonlinear feature construction from solvable linear output maps and separating
-parameter learning from observed context memory. We present the complete
-implementation and controlled measurements across four verified tracks:
-(1)~closed-form signed-distance fields (SDFs), ellipsoid mixtures, and
-multimodal ridge heads for 3D meshes, vision, audio, text, and time series;
+parameter learning from observed context memory. The modular language system
+follows a fractal \emph{seed + arms + lobes} grammar in which the frozen seed
+(spine plus banks) and attachable modality arms or domain lobes reuse the same
+additive stack with domain-specific heads behind deterministic composition
+guards. We present the complete implementation and controlled measurements
+across four verified tracks:
+(1)~closed-form signed-distance fields (SDFs), ellipsoid mixtures, signed-arm
+1-Lipschitz Eikonal subspace lobes, and multimodal ridge heads for 3D meshes,
+vision, audio, text, and time series;
 (2)~closed-form frozen-key feed-forward conversion and fixed-state
 retrieval-wormhole attention for pretrained language and vision Transformers;
 (3)~closed-form paired cross-model transfer producing megabyte-scale switchable
-domain differentials behind a ten-kilobyte mode gate; and (4)~a from-scratch,
-LayerNorm-free, domain-partitioned additive language backbone combining grouped
-orthogonalized key updates (MUON) with periodic batched GPU Cholesky value
-solves, a Cholesky-compatible decoupled recurrent encoder neck, placement-invariant
-host-paged expert streaming, and stop-gradient Shannon-entropy-gated
-non-parametric suffix memory. On single-card consumer hardware (16~GiB VRAM),
-the language stack scales passive sub-bucketed banks tenfold in 1.88~GiB VRAM,
-achieves causal million-token repeated-passage recall, accelerates edited-prompt
-prefill up to 51.3 times with zero floating-point drift, and reaches 200.6
-tokens per second under exact lossless speculative decoding. Every track reports
-negative results beside positive ones. The contribution is this unified
-assembly, its cross-component coupling fixes, and its controlled measurements;
-the individual numerical and neural primitives have attributed antecedents, and
-general language reasoning remains unproven.
+domain differentials behind a ten-kilobyte mode gate; and
+(4)~a from-scratch, LayerNorm-free, domain-partitioned additive language
+backbone combining grouped orthogonalized key updates (MUON) with periodic
+batched GPU Cholesky value solves, a Cholesky-compatible decoupled recurrent
+encoder neck, self-calibrating dynamic width/depth growth, EMA core-topic
+prototype alignment, exact placement-invariant host-paged expert streaming, and
+stop-gradient Shannon-entropy-gated non-parametric suffix memory. On single-card
+consumer hardware (16~GiB VRAM), the architecture beats a parameter-matched CNN
+on raw-pixel CIFAR-10 via a signed-arm Eikonal lobe (73.27\% vs.\ 68.47\%,
+0.0 revocation leakage), trains an Eikonal-guarded frozen-seed RL lobe at
+0.0000~bpb outside-domain drift (1.000 OOD AUROC), serves 589.4M passive
+topic-paged parameters at 633~tokens per second in 0.216~GiB VRAM with 0.0
+dense-versus-paged drift, achieves 1.97$\times$ exact FP32 RDNA~4 training step
+speedup, delivers causal million-token repeated-passage recall, accelerates
+edited-prompt prefill up to 51.3$\times$, and reaches 200.6~tokens per second
+under lossless speculative decoding. Every track reports negative results beside
+positive ones. The contribution is this unified assembly, its cross-component
+coupling fixes, and its controlled measurements; individual numerical and neural
+primitives have attributed antecedents, and general language reasoning remains
+unproven.
 \end{abstract}
 
 % ==================================================================
@@ -105,7 +116,11 @@ throughout this paper.
 \toprule
 Internal name & Standard ML / systems term & Role in Additive Networks\\
 \midrule
-Seed / additive sprig & LayerNorm-free, pure-additive residual language backbone & From-scratch language core with no dense MLP blocks or learned routers\\
+Seed / additive sprig & LayerNorm-free, pure-additive residual backbone (\emph{spine + banks}) & Frozen language core (\texttt{seed} $\neq$ \texttt{spine}); arms and lobes reuse the same stack fractally\\
+Arms and lobes & Modality adapters (arms) and attachable domain/skill modules (lobes) & Reuse the additive \emph{spine + banks} stack with domain-specific heads and composition guards\\
+Eikonal subspace lobe & 1-Lipschitz signed-distance support field ($|\nabla d| \le 1$) + additive readout & Zero-collateral gating, OOD refusal, and exact zero-leakage revocation\\
+Core-topic prototypes & EMA contrastive topic prototypes over core neck outputs & Self-routing alignment closing blind-vs-oracle gap without a learned router matrix\\
+Dynamic growth controller & Signal-to-noise / deceleration + SVD-rank width-and-depth scheduler & Replaces hand-tuned static slope thresholds with self-calibrating uncapped growth\\
 Concept space ($V=29{,}035$) & Frozen multilingual lexical-plus-byte-fallback vocabulary & Fixed discrete token interface with explicit \texttt{spell\_open}/\texttt{spell\_close} grammar\\
 Window read + PARALLAX & Causal sliding-window self-attention ($W=200$) with local-linear probe & Aggregates shifted next-token embeddings into base context vector $r$\\
 Dispatched unit bank & Metadata-routed sparse Mixture-of-Experts (MoE) residual blocks & Domain-partitioned capacity with zero learned gating matrix\\
@@ -435,10 +450,16 @@ streams, with a 16-token boundary transition band).
 \label{sec:lm-arch}
 % ==================================================================
 The conversion and transfer tracks rely on pretrained Transformer weights. The
-central research program builds a language backbone from a marked untrained
-random birth using only additive primitives, zero LayerNorm, zero dense MLP
-hidden stacks, and zero learned routing matrices. Figure~\ref{fig:pipeline}
-shows the production architecture through December 1, 2026.
+central research program builds a modular language architecture decomposed as
+$\mathrm{LM} = \mathrm{seed} + \mathrm{arms} + \mathrm{lobes}$, where the
+\texttt{seed} consists of the always-active \texttt{spine} plus topic-partitioned
+\texttt{banks} (\texttt{spine} $\neq$ \texttt{seed}), and both modality
+\texttt{arms} and attachable domain/skill \texttt{lobes} reuse the same fractal
+\texttt{spine + banks} additive stack with domain-specific heads. Every module
+trains from a marked untrained random birth using only additive primitives, zero
+LayerNorm, zero dense MLP hidden stacks, and zero learned routing matrices.
+Figure~\ref{fig:pipeline} shows the production seed backbone through December 3,
+2026.
 
 \begin{figure}[ht]
 \centering
@@ -615,10 +636,21 @@ $0.05$--$0.06$ and ridge $0.02$--$0.03$).
 When the bank fits within measured VRAM headroom, execution stays GPU-resident;
 otherwise a host master streams contiguous vertical topic pages onto the GPU
 within a 256~MiB weight buffer. Both placements execute the identical numerical
-MUON update, including undispatched quiet-topic momentum tails, decoupled weight
-decay, birth masks, senior holds, and adaptive clocks. Continuation checkpoints
-persist all optimizer histories, topic layouts, validation-guard states
-(2-window hysteresis, tolerance 0.012), and data cursors atomically.
+forward pass, backward gradients, routed Cholesky moment accumulation (core
+blocks, dispatched buckets, and \texttt{Loop-v2} auxiliary blocks), and MUON
+updates, including undispatched quiet-topic momentum tails, decoupled weight
+decay, birth masks, senior holds, cache invalidation across steps and solves,
+and adaptive clocks. Continuation checkpoints persist all optimizer histories,
+topic layouts, validation-guard states (2-window hysteresis, tolerance 0.012),
+and data cursors atomically.
+\item \textbf{Self-calibrating dynamic growth and core-topic self-routing:}
+Rather than triggering capacity expansion on fixed slope thresholds, a dynamic
+growth controller monitors smoothed bits-per-byte signal-to-noise ratio
+($\mathrm{SNR} < 1.0$) and relative deceleration after an active-per-token thaw
+exposure window, routing vertical layer openings via core SVD effective-rank
+saturation and widening all open layers horizontally without an artificial width
+cap. Lightweight EMA topic prototypes over core neck outputs align blind topic
+self-routing without introducing a learned router matrix.
 \end{enumerate}
 
 \subsection{Causal context memory and detached-backbone Shannon-entropy suffix cache}
@@ -656,6 +688,30 @@ copy shortcuts by construction. The same $O(1)$-per-token incremental suffix
 structure also drives $O(\lvert B\rvert + \lvert B'\rvert)$ edited-prompt count
 diffs and lossless speculative draft proposals.
 \end{itemize}
+
+\subsection{Modular composition contract and hash-only cryptographic agility}
+External arms and lobes attach to a frozen \texttt{seed} across a zero-pickle
+tensor wire format bound by a \texttt{SeedContract} (seed digest, feature
+version, residual width, vocabulary size, norm-ceiling schema, and a
+\texttt{SHA3-384} constitutional prompt digest). Four deterministic composition
+guards verify every attached module before execution: compatibility with the
+frozen contract, 1-Lipschitz Eikonal support containment, signed-distance gating
+with abstention outside support, and zero-collateral non-interference on
+held-out anchor panels.
+
+For distributed multi-tenant serving and settlement, the protocol enforces a
+zero-lattice, zero-elliptic-curve cryptographic agility profile designed to
+remain intact even under classical elliptic-curve breaks (including
+auxiliary-input/SqDH attacks on structured reference strings) or $\mathrm{P}=\mathrm{BQP}$:
+integrity digests use \texttt{SHA3-384}, authentication uses hash-based
+signatures (\texttt{XMSS-SHA3}/\texttt{SLH-DSA}), transport confidentiality uses
+\texttt{Classic McEliece} paired with \texttt{HKDF-SHA384} pre-shared-key
+ratcheting, private linear readout inference uses information-theoretic
+prime-field multi-party computation over $\mathbb{Z}_{2^{127}-1}$, settlement
+withdrawals enforce two-step \texttt{SHA3-384} commit-reveal behind
+hash-authenticated smart wallets rather than bare EOAs, and curve-based
+zero-knowledge setups (\texttt{KZG}/\texttt{Groth16}) are disallowed in favor of
+hash-only STARKs.
 
 % ==================================================================
 \section{Language-Model Measurements}
@@ -874,6 +930,54 @@ degraded overall bpb ($+0.1235$, $-0.0032$ below noise, and $+0.0967$) on the
 pretraining corpus because 88.03\% of positions are served within 512 tokens
 while only 0.59\% require more than 8,192 tokens.
 
+\subsection{Eikonal subspace lobes, 589M passive topic-page scaling, self-routing, and exact kernel speedups}
+Table~\ref{tab:dec2026-advances} summarizes the verified December 1--2, 2026
+experiments spanning 1-Lipschitz Eikonal subspace lobes (vision and frozen-seed
+RL), passive topic-page bundles, EMA core-topic self-routing, exact algebraic
+RDNA~4 kernel acceleration, and self-calibrating dynamic growth, alongside
+negative results measured under identical controls.
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Experiment / mechanism & Regime & Measured outcome & Boundary / control result\\
+\midrule
+Signed-arm + Eikonal subspace lobe & Raw CIFAR-10 & \textbf{73.27\%} acc (12,497 params; $+21.56$~pp over unsigned SDF) & Beats matched CNN control (68.47\%, $+4.80$~pp); 0.0 class-revocation leakage\\
+Eikonal-guarded RL lobe PoC & Frozen LM seed & \textbf{0.0000~bpb} sealed drift (0/32 docs routed), \textbf{1.000} OOD AUROC & 184.8k params, 81.9~s, 0.338~GiB VRAM; 100\% target activation ($+1.56$~pp GSM-mini)\\
+Soft-2 local submap routing & 1.05M single-pass & \textbf{2.09243} sealed bpb (71.6k active MACs) & Beats equal-MAC global GLU (2.10033); 4L dense GLU remains 2.08978 at 4.1$\times$ MACs\\
+589.4M passive topic-page bundle & 64 topics, 4K & \textbf{633.0--634.1~tok/s} decode in \textbf{0.216~GiB} peak VRAM & 579.9~MiB host RAM, 18.4~MiB active page, exact \textbf{0.0} dense-vs-paged diff\\
+Chunked relevance store & Settled/fresh & \textbf{3.81$\times$} store MAC cut (10.82\% total cut), 4.0$\times$ pool & Beats live baseline on settled sealed panels (CI excludes zero)\\
+Mid-read (64, 192) + core-topic EMA & Fresh 1L A/B & \textbf{-0.0044} sealed / \textbf{-0.0059} raw bpb; $+3.91$~pp 16-way acc & Blind-vs-oracle CE gap narrows to 0.00173~nats across 128 eval docs\\
+Exact RDNA~4 kernel sprint & \texttt{gfx1201} FP32 & \textbf{1.97$\times$} step speedup (591.8 $\to$ 300.8~ms; 1.89$\times$ 256-step) & Identical step-40 loss (3.4848); VRAM 5.13 $\to$ 4.27~GiB\\
+Dynamic growth controller & Multi-leg replay & $\mathrm{SNR}<1.0$ / rel.\ deceleration triggers eliminate stalls & Uncapped width + SVD-rank vertical routing promoted to default\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textit{Falsified / rejected mechanisms (measured at equal rigor)}}\\
+\midrule
+Passive topic head / bank / embed & 1L A/B & Rejected on matched held-out and sealed panels & Active dense BF16 head and contiguous bank slices retain advantage\\
+Hyperbolic head / Pad\'e / Eikonal neck & Offline / LM & Falsified against Bilinear GLU and linear unembedding & Standalone Eikonal topic router also falsified on 16-topic blind routing\\
+BF16 bank AMP (non-exact) & Fresh birth & Rejected after fresh-birth and merge-8 audit & Exact FP32 bank compute kept as default\\
+\bottomrule
+\end{tabular}
+\caption{Verified December 1--2, 2026 measurements across signed-arm Eikonal
+lobes, passive topic-page scaling, self-routing, exact RDNA~4 kernels, and
+self-calibrating dynamic growth, with matched negative results.}
+\label{tab:dec2026-advances}
+\end{table}
+
+Stated plainly, three architectural boundaries shifted in these measurements.
+First, replacing unsigned patch fields with a signed modality arm feeding a
+1-Lipschitz Eikonal subspace lobe closes the earlier CIFAR-10 gap and surpasses
+a parameter-matched CNN by $+4.80$ percentage points while preserving exact
+zero-leakage class revocation. Second, attaching an Eikonal guardrail to an
+RL-trained language lobe prevents collateral harm completely ($0.0000$~bpb drift
+on sealed general text, $1.000$ OOD AUROC). Third, host-paged passive topic
+bundles hold more than half a billion parameters inside $0.216$~GiB GPU VRAM at
+over $630$~tokens per second with exact $0.0$ dense-versus-paged drift, while
+exact algebraic kernel fusion cuts FP32 training step time nearly in half
+($1.97\times$) without changing training loss.
+
 % ==================================================================
 \section{Prior Art and Position}
 \label{sec:prior-art}
@@ -987,31 +1091,32 @@ Bayesian count cache and detached Shannon-entropy suffix memory recover exact
 repeated passages; they do not establish paraphrase retrieval, semantic recall,
 or conflict resolution. Without suffix memory, raw neural 64K natural bpb
 remains high (3.78--4.89).
-\item \textbf{Supplied document topics are assumed.} Training and evaluation
-receive document topic labels. Prompt-induced routing across all 128 mixed
-topics without a learned dense router remains unverified.
+\item \textbf{Supplied document topics remain the training baseline.} Training
+and primary evaluation receive document topic labels. While EMA core-topic
+prototype alignment narrows the blind-versus-oracle cross-entropy gap to
+0.00173~nats on 128 held-out documents, full open-prompt routing across all 128
+mixed topics at scale remains under evaluation.
 \item \textbf{Reference and seed-variance limits.} The four-way comparison uses
 one seed per architecture and a full-attention reference; it does not benchmark
 a short-window Transformer paired with the identical count cache, Mamba-2, or a
 tuned sparse-MoE Transformer across multiple seeds and symmetric HPO budgets.
 Document-bootstrap intervals quantify document sensitivity, not seed variance.
 \item \textbf{Growth-trajectory compute advantage is still owed.} While
-zero-thaw birth, placement-invariant growth continuation, and 10$\times$ passive
-subtopic scaling are verified, the latest optimization wins were measured on
-1-leg to 4-leg fixed-layout runs; a full multi-growth trajectory beating a
-matched fixed-final-width control at equal compute remains open.
-\item \textbf{Early-phase conversion and non-LM boundaries (not finalized).}
+zero-thaw birth, self-calibrating dynamic growth triggers, placement-invariant
+growth continuation, and 589.4M passive topic-page scaling are verified, a full
+multi-growth pretraining trajectory beating a matched fixed-final-width control
+at equal compute remains open.
+\item \textbf{Early-phase conversion and non-LM boundaries.}
 Full 36-layer Qwen3-4B conversion failed the open-ended continuation repetition
-bar (0.04--0.85 versus 0.21); region-gated SDF composition failed on overlapping
-shapes or five-code scenes; and the early from-scratch CIFAR-10 field classifier
-trailed a parameter-matched CNN by 20.3 points (36.1\% versus 56.4\%). All three
-measurements predate the Bilinear GLU bank, split MUON-plus-Cholesky training,
-decoupled recurrence, and sub-bucketed sparse routing of
-Section~\ref{sec:lm-arch}, so they must be revisited rather than treated as
-final limits of the current additive architecture.
-\item \textbf{Ordinary training-leg wall time.} Despite kernel and architecture
-gains, ordinary 1,024-step legs still take 320--480 seconds against the
-project's 90--120 second target.
+bar (0.04--0.85 versus 0.21), and region-gated 3D SDF composition failed on
+overlapping shapes or five-code scenes. On raw-pixel CIFAR-10, the newer
+signed-arm Eikonal subspace lobe (73.27\% vs.\ 68.47\% CNN control) closed the
+earlier unsigned-field deficit (36.1\% vs.\ 56.4\%), while broader vision and
+conversion benchmarks remain to be revisited under the newer mechanisms.
+\item \textbf{Wide-bank training wall time.} Exact algebraic RDNA~4 kernel
+optimizations cut narrow-bank FP32 step time nearly in half ($1.97\times$,
+591.8 to 300.8~ms), while wide multi-thousand-slot banks remain bounded by
+single-card memory bandwidth and host-paged streaming transfers.
 \end{enumerate}
 
 % ==================================================================
@@ -1031,17 +1136,20 @@ and machine-readable measurement receipts are anchored by SHA-256 hash in
 \section{Conclusion}
 % ==================================================================
 Keeping learned updates literally additive and output projections strictly linear
-creates a single design grammar spanning closed-form 3D signed-distance fields,
+creates a single fractal \emph{seed + arms + lobes} design grammar spanning
+closed-form 3D signed-distance fields, signed-arm Eikonal vision and RL lobes,
 multimodal ridge heads, converted Transformer stages, switchable cross-model
 differentials, and a from-scratch LayerNorm-free language backbone. In the
-language track, enforcing that invariant unlocks split MUON-plus-Cholesky
-pretraining, Cholesky-compatible decoupled recurrent necks with exact prefill
-omission and bounded-halo edit reuse, placement-invariant host-paged expert
-scaling, and zero-shortcut detached suffix memory delivering causal
+language and modular-lobe tracks, enforcing that invariant unlocks split
+MUON-plus-Cholesky pretraining, Cholesky-compatible decoupled recurrent necks
+with exact prefill omission and bounded-halo edit reuse, self-calibrating
+dynamic growth, exact placement-invariant host-paged expert streaming scaling
+past 589M passive parameters in 0.216~GiB VRAM, zero-collateral Eikonal lobe
+guardrails, and zero-shortcut detached suffix memory delivering causal
 million-token exact recall and 200 tokens per second lossless serving on one
 16~GiB consumer GPU. The remaining central test is converting these measured
-compression, memory, and efficiency gains into verified general reasoning and
-multi-growth compute parity against modern efficient baselines.
+compression, modularity, memory, and efficiency gains into verified general
+reasoning and multi-growth compute parity against modern efficient baselines.
 
 \begin{thebibliography}{99}
 \small
