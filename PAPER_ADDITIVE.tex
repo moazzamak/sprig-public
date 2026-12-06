@@ -19,7 +19,7 @@
 \large Closed-Form Fields, Growing Language Backbones, Causal Memory, and Solvable Updates}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}}
-\date{December 3, 2026}
+\date{December 6, 2026}
 \begin{document}
 \maketitle
 
@@ -35,34 +35,34 @@ additive sum whose output projection enters strictly linearly, separating
 nonlinear feature construction from solvable linear output maps and separating
 parameter learning from observed context memory. The modular language system
 follows a fractal \emph{seed + arms + lobes} grammar in which the frozen seed
-(spine plus banks) and attachable modality arms or domain lobes reuse the same
-additive stack with domain-specific heads behind deterministic composition
-guards. We present the complete implementation and controlled measurements
-across four verified tracks:
+(spine plus internal topic groups), external versioned domain lobes, post-freeze
+closed-form episodic adapters, and private-readout modality arms share one
+additive stack behind deterministic composition guards and a zero-pickle
+\texttt{safetensors} contract. We present the complete implementation and
+controlled measurements across four verified tracks:
 (1)~closed-form signed-distance fields (SDFs), ellipsoid mixtures, signed-arm
-1-Lipschitz Eikonal subspace lobes, and multimodal ridge heads for 3D meshes,
-vision, audio, text, and time series;
+1-Lipschitz Eikonal subspace lobes, and multimodal ridge heads;
 (2)~closed-form frozen-key feed-forward conversion and fixed-state
-retrieval-wormhole attention for pretrained language and vision Transformers;
-(3)~closed-form paired cross-model transfer producing megabyte-scale switchable
-domain differentials behind a ten-kilobyte mode gate; and
-(4)~a from-scratch, LayerNorm-free, domain-partitioned additive language
-backbone combining grouped orthogonalized key updates (MUON) with periodic
-batched GPU Cholesky value solves, a Cholesky-compatible decoupled recurrent
-encoder neck, self-calibrating dynamic width/depth growth, EMA core-topic
-prototype alignment, exact placement-invariant host-paged expert streaming, and
-stop-gradient Shannon-entropy-gated non-parametric suffix memory. On single-card
-consumer hardware (16~GiB VRAM), the architecture beats a parameter-matched CNN
-on raw-pixel CIFAR-10 via a signed-arm Eikonal lobe (73.27\% vs.\ 68.47\%,
-0.0 revocation leakage), trains an Eikonal-guarded frozen-seed RL lobe at
-0.0000~bpb outside-domain drift (1.000 OOD AUROC), serves 589.4M passive
-topic-paged parameters at 633~tokens per second in 0.216~GiB VRAM with 0.0
-dense-versus-paged drift, achieves 1.97$\times$ exact FP32 RDNA~4 training step
-speedup, delivers causal million-token repeated-passage recall, accelerates
-edited-prompt prefill up to 51.3$\times$, and reaches 200.6~tokens per second
-under lossless speculative decoding. Every track reports negative results beside
-positive ones. The contribution is this unified assembly, its cross-component
-coupling fixes, and its controlled measurements; individual numerical and neural
+retrieval-wormhole attention for pretrained Transformers;
+(3)~closed-form paired cross-model transfer behind a ten-kilobyte mode gate; and
+(4)~a from-scratch, LayerNorm-free additive language backbone pairing grouped
+orthogonalized key updates (MUON) with periodic batched GPU Cholesky value
+solves, a decoupled recurrent encoder neck, dual-boundary multi-timescale
+latent prediction, zero-FLOP intermediate-surprise nutrient gating, bilingual
+append-only concept compaction with an exact mode-partitioned output head,
+conservation-transfer sleep consolidation, and stop-gradient suffix memory. On
+consumer GPUs, the system beats a parameter-matched CNN on raw-pixel CIFAR-10
+(73.27\% vs.\ 68.47\%), achieves super-additive pretraining gains ($-0.0375$~bpb
+and $-0.1226$ concept nats in 19.8\% less wall time), compacts the bilingual
+corpus by 33.0\% with $1.59\times$--$2.66\times$ exact output-head acceleration,
+binds novel domains in milliseconds ($23\times$--$60\times$ faster than dense
+AdamW with zero forgetting), transfers 68.7\% shared bank variance into the
+spine at $+0.000058$--$0.000206$~bpb invariance, indexes 1,000 lobes $65.8\times$
+faster with bitwise identity, serves 589.4M passive parameters in 0.216~GiB VRAM
+at 633~tok/s, and achieves $4.99\times$ lossless brainstem-draft cortex speedup
+and causal million-token exact recall. Every track reports negative results
+beside positive ones. The contribution is this unified assembly, its
+cross-component coupling fixes, and its controlled measurements; individual
 primitives have attributed antecedents, and general language reasoning remains
 unproven.
 \end{abstract}
@@ -117,11 +117,15 @@ throughout this paper.
 Internal name & Standard ML / systems term & Role in Additive Networks\\
 \midrule
 Seed / additive sprig & LayerNorm-free, pure-additive residual backbone (\emph{spine + banks}) & Frozen language core (\texttt{seed} $\neq$ \texttt{spine}); arms and lobes reuse the same stack fractally\\
-Arms and lobes & Modality adapters (arms) and attachable domain/skill modules (lobes) & Reuse the additive \emph{spine + banks} stack with domain-specific heads and composition guards\\
+Topic groups vs.\ lobes vs.\ episodic adapters & Internal frozen seed partitions vs.\ external versioned experts vs.\ 60~ms closed-form adapters & Separates immutable seed memory from traded domain lobes and post-freeze adaptation\\
+Arms and lobes & Modality adapters (arms) and attachable domain/skill modules (lobes) & Reuse the additive \emph{spine + banks} stack with private readouts and composition guards\\
 Eikonal subspace lobe & 1-Lipschitz signed-distance support field ($|\nabla d| \le 1$) + additive readout & Zero-collateral gating, OOD refusal, and exact zero-leakage revocation\\
 Core-topic prototypes & EMA contrastive topic prototypes over core neck outputs & Self-routing alignment closing blind-vs-oracle gap without a learned router matrix\\
 Dynamic growth controller & Signal-to-noise / deceleration + SVD-rank width-and-depth scheduler & Replaces hand-tuned static slope thresholds with self-calibrating uncapped growth\\
-Concept space ($V=29{,}035$) & Frozen multilingual lexical-plus-byte-fallback vocabulary & Fixed discrete token interface with explicit \texttt{spell\_open}/\texttt{spell\_close} grammar\\
+Concept space \& mode head & Append-only multilingual concept registry ($V=29{,}035 \to 61{,}803$) + factorized softmax & Eliminates byte-spelling waste and cuts output-head MACs without approximation error\\
+Dual-boundary JEPA \& ZPD gate & Multi-timescale latent prediction (0 serving MACs) + bell-curve learnability weighting & Shapes latent trajectories while concentrating gradients on learnable tokens\\
+Conservation sleep \& incubation & Exact per-layer bank-to-spine projection transfer + dual-gate centered-cosine clustering & Frees shared bank variance at near-zero drift and rejects noise before minting adapters\\
+Brainstem-cortex runtime & Entropy reflex bypass, orthogonal/chained lobe deliberation, speculative verify, 2-GEMM index & Composes up to 1,000 lobes at sub-millisecond indexing and $4.99\times$ lossless speedup\\
 Window read + PARALLAX & Causal sliding-window self-attention ($W=200$) with local-linear probe & Aggregates shifted next-token embeddings into base context vector $r$\\
 Dispatched unit bank & Metadata-routed sparse Mixture-of-Experts (MoE) residual blocks & Domain-partitioned capacity with zero learned gating matrix\\
 Gated bank slots & $\tanh$-bounded Bilinear Gated Linear Unit (Bilinear GLU) experts & Nonlinear feature gating keeping residual output projection $W_2$ linear\\
@@ -452,14 +456,19 @@ streams, with a 16-token boundary transition band).
 The conversion and transfer tracks rely on pretrained Transformer weights. The
 central research program builds a modular language architecture decomposed as
 $\mathrm{LM} = \mathrm{seed} + \mathrm{arms} + \mathrm{lobes}$, where the
-\texttt{seed} consists of the always-active \texttt{spine} plus topic-partitioned
-\texttt{banks} (\texttt{spine} $\neq$ \texttt{seed}), and both modality
-\texttt{arms} and attachable domain/skill \texttt{lobes} reuse the same fractal
-\texttt{spine + banks} additive stack with domain-specific heads. Every module
-trains from a marked untrained random birth using only additive primitives, zero
-LayerNorm, zero dense MLP hidden stacks, and zero learned routing matrices.
-Figure~\ref{fig:pipeline} shows the production seed backbone through December 3,
-2026.
+\texttt{seed} consists of the always-active \texttt{spine} plus internal
+topic-partitioned \texttt{banks} (\texttt{spine} $\neq$ \texttt{seed}), and both
+modality \texttt{arms} and attachable domain/skill \texttt{lobes} reuse the same
+fractal \texttt{spine + banks} additive stack with domain-specific heads. Three
+memory scopes are kept strictly distinct: internal \emph{topic groups} inside an
+unfrozen seed become immutable once the seed digest is frozen; external
+\emph{domain lobes} are versioned, zero-pickle \texttt{safetensors} modules
+mounted on top of the frozen seed; and lightweight post-freeze \emph{episodic
+adapters} absorb live novelty in milliseconds without mutating frozen topic
+groups. Every module trains from a marked untrained random birth using only
+additive primitives, zero LayerNorm, zero dense MLP hidden stacks, and zero
+learned routing matrices. Figure~\ref{fig:pipeline} shows the production seed
+backbone through December 6, 2026.
 
 \begin{figure}[ht]
 \centering
@@ -469,7 +478,7 @@ Figure~\ref{fig:pipeline} shows the production seed backbone through December 3,
 \node[box,right=of input] (read) {PARALLAX window read\\($W=200$, $\langle\text{SEP}\rangle$ mask)\\+ RelevanceMemory};
 \node[box,right=of read] (neck) {Loop-v2 core neck\\Layers 0--3, bilinear GLU\\Decoupled $W_2^{(r)}$ Cholesky};
 \node[box,below=of neck] (bank) {Topic-dispatched bank\\Layers 4--12 + shared spine\\Cross-only \texttt{mid\_read\_9}};
-\node[box,left=of bank] (output) {Linear head $U$\\($29{,}035 \times 385$)\\Fused legality CE};
+\node[box,left=of bank] (output) {Linear $U$ or\\ExclusiveModeHead\\($V=29\text{K}\to61.8\text{K}$)};
 \node[box,left=of output] (suffix) {Detached suffix cache\\Orders 2--8, $H(p)$ gate\\(zero GPU VRAM)};
 \draw[->] (input) -- (read);
 \draw[->] (read) -- (neck);
@@ -478,16 +487,18 @@ Figure~\ref{fig:pipeline} shows the production seed backbone through December 3,
 \draw[->] (output) -- (suffix);
 \draw[->] (input) -- (suffix);
 \end{tikzpicture}
-\caption{From-scratch additive language backbone as verified on December 1, 2026.
+\caption{From-scratch additive language backbone as verified on December 6, 2026.
 The lower core neck (layers 0--3) supports Cholesky-exact multi-pass recurrence
-(\texttt{Loop-v2}); upper layers (4--12) combine hard-routed domain slices with
-an always-active shared expert slice and read cross-only over neck states $z_t$;
-non-parametric suffix memory blends in logit space with the backbone detached.}
+(\texttt{Loop-v2}) and fast-timescale latent prediction; upper layers (4--12)
+combine hard-routed domain slices with an always-active shared expert slice and
+read cross-only over neck states $z_t$; the output head supports flat or exact
+mode-partitioned softmax; non-parametric suffix memory blends in logit space
+with the backbone detached.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Frozen lexical-plus-byte-fallback vocabulary and PARALLAX window read}
-The input stream uses a frozen vocabulary of $V = 29{,}035$ discrete IDs
+\subsection{Dynamic lexical-plus-byte-fallback vocabulary, mode-partitioned head, and PARALLAX window read}
+The base input stream uses a vocabulary of $V = 29{,}035$ discrete IDs
 comprising one document separator (\texttt{SEP}, ID 0), 8,051 bound concept
 units, two explicit spelling delimiters (\texttt{spell\_open},
 \texttt{spell\_close}), 256 UTF-8 byte units, 12,018 promoted concept units, 51
@@ -500,6 +511,29 @@ Chinese Wikipedia, and Project Gutenberg), Chinese articles inherit their topic
 IDs from English counterparts through Wikipedia interlanguage links (shared
 topics 0--31, Chinese-only topic 63, reserved lobe range 64--111, Gutenberg
 Library of Congress strata 112--127), preventing cross-lingual knowledge splits.
+
+Auditing the base encoder revealed that plain digits, curly apostrophes,
+attached punctuation, and unsegmented Chinese character runs pushed 40.1\% of
+evaluation sequence units (and 61.1\% of the bilingual pretraining stream) into
+byte-spelled fallback spans. The updated \texttt{v4.1} encoder removes this
+sensory-boundary waste without breaking existing token IDs: it applies lossless
+contraction and possessive hygiene, segments Chinese character runs using longest-match dictionary
+segmentation over the public CC-CEDICT lexicon (forward maximum matching, FMM),
+and appends frequent spelled spans through a deterministic, append-only dynamic concept registry (expanding
+$V = 29{,}035 \to 61{,}803$). Because a flat unembedding matrix $U \in
+\mathbb{R}^{V \times (2d+1)}$ scales active output-head compute linearly with
+vocabulary size, the \texttt{ExclusiveModeHead} partitions the vocabulary into
+mutually exclusive output modes (such as concept tokens versus spelling bytes,
+or additional modality modes) scored by a compact mode classifier followed by a
+mode-local linear softmax:
+\begin{equation}
+P(y \mid h) = P\bigl(m(y) \mid h\bigr)\, P\bigl(y \mid m(y),\, h\bigr),
+\label{eq:mode-head}
+\end{equation}
+where $m(y)$ is the unique mode containing token $y$. This factorization
+(adapted from hierarchical softmax~\cite{morin2005}) defines an exact normalized
+probability distribution over all $V$ tokens while restricting backward and
+forward matrix multiplications to the active mode slice.
 
 Given input embedding matrix $E \in \mathbb{R}^{V \times d}$ ($d = 192$) and
 unembedding matrix $U \in \mathbb{R}^{V \times (2d+1)}$, each position forms
@@ -651,6 +685,19 @@ exposure window, routing vertical layer openings via core SVD effective-rank
 saturation and widening all open layers horizontally without an artificial width
 cap. Lightweight EMA topic prototypes over core neck outputs align blind topic
 self-routing without introducing a learned router matrix.
+\item \textbf{Dual-boundary multi-timescale latent prediction, ZPD nutrient
+gating, and key-norm capping:} To shape global representations without adding
+inference operations, a training-only Joint-Embedding Predictive Architecture
+(JEPA~\cite{ijepa}, zero serving MACs) attaches low-rank predictors at two
+matched timescales: a fast predictor at the core-neck exit (horizons 4 and 8,
+every step) and a slow predictor at topic-bank output (horizons 16 and 32, every
+fourth step), with its variance floor calibrated directly to the residual bus's
+natural standard deviation ($0.18$) rather than unit variance. A zero-parameter
+Zone-of-Proximal-Development (ZPD) bell-curve nutrient gate~\cite{oudeyer2007}
+weights token gradients toward intermediate learnable surprise while
+down-weighting already-mastered tokens and incompressible outliers, and an
+explicit dispatched key-norm ceiling ($\lVert w_{1}\rVert_2 \le 3.0$) prevents
+outlier bank keys from drifting far above the active scale.
 \end{enumerate}
 
 \subsection{Causal context memory and detached-backbone Shannon-entropy suffix cache}
@@ -689,15 +736,67 @@ structure also drives $O(\lvert B\rvert + \lvert B'\rvert)$ edited-prompt count
 diffs and lossless speculative draft proposals.
 \end{itemize}
 
+\subsection{Complementary-learning sleep consolidation and brainstem-cortex serving}
+Because the frozen seed exposes a single 385-dimensional residual bus and every
+bank output enters linearly, continual adaptation and multi-expert serving rely
+on four strictly additive, zero-learned-router primitives inspired by
+Complementary Learning Systems (CLS~\cite{cls}):
+\begin{enumerate}
+\item \textbf{Exact per-layer conservation-transfer sleep:} Periodic offline
+consolidation captures true per-layer hidden activations $h_\ell$ on a short
+replay sweep, projects the cross-topic mean bank output onto the linear span of
+the compact 256-slot \texttt{shared\_spine}, and executes a balanced
+conservation transfer:
+\begin{equation}
+W_{2,\mathrm{spine},\ell} \leftarrow W_{2,\mathrm{spine},\ell} + \alpha \Delta_{\mathrm{spine},\ell},
+\qquad
+W_{2,\mathrm{bank},\ell g} \leftarrow W_{2,\mathrm{bank},\ell g} - \alpha \Delta_{\mathrm{proj},\ell g},
+\label{eq:conservation-sleep}
+\end{equation}
+keeping the net layer output nearly invariant while freeing shared cross-topic
+redundancy inside the specialized topic banks with zero new training data.
+\item \textbf{Dual-gate centered-cosine frontier incubation and closed-form
+episodic binding:} Novel inputs that fall outside existing support wait in an
+incubation buffer rather than being overwritten or discarded. During offline
+sleep, subtracting the global brainstem mean vector removes representation
+anisotropy~\cite{allbutthetop}, while a companion raw-cosine floor prevents
+zero-mean random noise from collapsing onto the negated mean direction $-\mu$;
+complete-linkage clustering then separates tight proto-topics cleanly without
+single-linkage chaining. Coherent clusters or few-shot examples bind in
+milliseconds through a closed-form FP64 Cholesky solve paired with an analytical
+SVD 1-Lipschitz Subspace-SDF gate and truncated low-rank SVD factorization
+(\texttt{OneShotLobe}, $r=16$ or $32$, tens of kilobytes in FP16
+\texttt{safetensors}).
+\item \textbf{Autonomic escalation, multi-step deliberation, and arbitrary
+concept-space lobe topologies:} At inference time, the lightweight frozen seed
+acts as a fast reflex brainstem. A zero-parameter entropy threshold bypasses
+cortical lobes completely on low-uncertainty tokens and escalates only high-entropy
+positions. When multiple lobes fire on the same position, confidence-ordered
+Gram-Schmidt orthogonal null-space projection prevents conflicting axes from
+canceling; iterating this update for two passes over the 385-dimensional bus
+implements blackboard deliberation, and a sequential chain interface
+(\texttt{forward\_chain}) composes arbitrary ordered lobe pipelines in concept
+space without fixing a single topology. For large mounted pools ($N \ge 8$), a
+vectorized two-GEMM \texttt{CapsuleLobeIndex} pre-filters candidate lobes with
+exact bitwise parity against scalar evaluation.
+\item \textbf{Lossless brainstem-draft verification and private modality arms:}
+Because the brainstem and mounted cortex share identical embeddings, unembedding
+head, and bus coordinates, the brainstem serves as a zero-mismatch draft model
+for exact lossless Leviathan speculative verification~\cite{specdecode} against
+the full multi-lobe cortex. External non-text modality output arms attach their
+own private linear readout matrix $U_{\mathrm{arm}}$ to the shared 385-dimensional
+bus, guaranteeing zero readout interference with the text arm by construction.
+\end{enumerate}
+
 \subsection{Modular composition contract and hash-only cryptographic agility}
 External arms and lobes attach to a frozen \texttt{seed} across a zero-pickle
-tensor wire format bound by a \texttt{SeedContract} (seed digest, feature
-version, residual width, vocabulary size, norm-ceiling schema, and a
-\texttt{SHA3-384} constitutional prompt digest). Four deterministic composition
-guards verify every attached module before execution: compatibility with the
-frozen contract, 1-Lipschitz Eikonal support containment, signed-distance gating
-with abstention outside support, and zero-collateral non-interference on
-held-out anchor panels.
+\texttt{safetensors} wire format bound by a \texttt{SeedContract} (SHA3-384 seed
+digest, feature version, residual width, vocabulary size, norm-ceiling schema,
+and a \texttt{SHA3-384} constitutional prompt digest), bridged directly into the
+multi-lobe serving gateway. Four deterministic composition guards verify every
+attached module before execution: compatibility with the frozen contract,
+1-Lipschitz Eikonal support containment, signed-distance gating with abstention
+outside support, and zero-collateral non-interference on held-out anchor panels.
 
 For distributed multi-tenant serving and settlement, the protocol enforces a
 zero-lattice, zero-elliptic-curve cryptographic agility profile designed to
@@ -978,6 +1077,122 @@ over $630$~tokens per second with exact $0.0$ dense-versus-paged drift, while
 exact algebraic kernel fusion cuts FP32 training step time nearly in half
 ($1.97\times$) without changing training loss.
 
+\subsection{Pretraining efficiency, bilingual \texttt{v4.1} compaction, mode-partitioned head, and calibrated rulers}
+Before testing new training objectives, we calibrated the evaluation ruler
+directly against open-weight Transformers on the exact same 4,144-document
+sealed panel. Two accounting facts separate raw published numbers from
+apples-to-apples comparisons. First, the base \texttt{v4} evaluator strips
+whitespace before counting bytes ($13.44\text{M}$ non-whitespace bytes versus
+$16.00\text{M}$ raw UTF-8 bytes), so a non-whitespace reading of 1.736~bpb
+corresponds to roughly 1.45--1.48 raw UTF-8~bpb. Second, a 16.5M-MAC seed
+spends 11.2M active MACs per token in its output head $U$, leaving only 5.3M
+active neural body MACs per token. Scored on identical non-whitespace bytes at
+context 200 (and full context), GPT-2 (124.4M) reads 1.1963 (1.0690 at 1K;
+1.0050 / 0.8980 raw), Qwen2.5-0.5B (494.0M) reads 0.7965 at 2K (0.6683 raw),
+Qwen2.5-1.5B (1.54B) reads 0.8117 (0.6851 at 2K; 0.6810 / 0.5748 raw), and
+Qwen2.5-7B (7.62B) reads 0.7190 (0.5946 at 2K; 0.6032 / 0.4988 raw). Auditing
+400 evaluation documents simultaneously exposed a severe sensory-boundary tax:
+only 7.3\% of words fell into the byte-spelled fallback range, yet they consumed
+40.1\% of all sequence units (30.6\% plain digits and 17.3\% attached
+punctuation).
+
+Table~\ref{tab:v315-pretrain} summarizes the verified December 5--6, 2026
+measurements addressing pretraining efficiency, bilingual vocabulary compaction,
+exact output-head factorization, and the matched-data efficient-transformer
+control. All 6-leg pretraining arms are scored on the full 4,144-document sealed
+benchmark ($4.46\text{M}$ positions for \texttt{v4}; $3.73\text{M}$ positions
+for compacted \texttt{v4.1}).
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Experiment / mechanism & Regime & Measured outcome & Boundary / control result\\
+\midrule
+Dual-boundary multi-timescale JEPA & 6-leg A/B (\texttt{v4}) & \textbf{1.916166}~bpb (\textbf{-0.023448}), \textbf{-0.039390} concept nats & Beats control (1.939614 / 5.627650) in 47.5 vs.\ 48.8~min; 0 serving MACs\\
+ZPD bell-curve nutrient gate & 6-leg A/B (\texttt{v4}) & \textbf{1.918892}~bpb (\textbf{-0.020722}), \textbf{-0.053849} concept nats & 0 extra params / FLOPs; 46.6~min wall ($-2.1$~min vs.\ control)\\
+Combined \texttt{v3.15} ($B=16{,}384$, 512 steps) & 6-leg A/B (\texttt{v4}) & \textbf{1.902078}~bpb (\textbf{-0.037536}), \textbf{-0.122634} concept nats & Super-additive past both solo arms in 39.1~min (\textbf{-19.8\%} wall time)\\
+Dispatched key-norm ceiling ($\le 3.0$) & Live mature seed & \textbf{-0.000045}~bpb, \textbf{-0.000175} concept nats (0 retrain) & Caps 158 outlier slots (max norm $9.694 \to 3.000$) immediately\\
+Spelling hygiene + dynamic registry & 400-doc audit & Spell share $40.02\% \to \mathbf{19.96\%}$ (\textbf{-20.08\%} total units) & 1,444 concepts ($V=30{,}479$); hygiene alone cuts $-3.17\%$ units\\
+Full bilingual \texttt{v4}$\to$\texttt{v4.1} compaction & 7.41M docs & $9.40\text{B} \to \mathbf{6.30\text{B}}$ units (\textbf{-33.0\%}), 17.5 $\to$ 11.7~GiB & 25.85M CJK spans segmented; 32,768 concepts ($V=61{,}803$); exact val bytes\\
+\texttt{ExclusiveModeHead} (2 / 5 modes) & RX 9070 XT & \textbf{1.59$\times$} (26.9~ms) / \textbf{2.66$\times$} (16.0~ms) vs.\ flat 42.7~ms & Exact softmax ($1.91\times10^{-6}$ FP32 NLL diff); 0.73$\times$ / 0.27$\times$ MACs; smoke pass\\
+Matched-data Transformer control & 6-leg (\texttt{v4.1}) & \textbf{2.055052}~bpb, 5.969985 concept nats (429.2~s) & 37.97M RoPE SwiGLU (6.33M body, 22.67M MACs/tok) on identical \texttt{v4.1} stream\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textit{Falsified / diagnostic negative pretraining results (measured at equal rigor)}}\\
+\midrule
+Uncalibrated single-boundary JEPA & 6-leg A/B (\texttt{v4}) & $-0.001288$~bpb but \textbf{+0.043179} concept-nats regression & Unit variance target ($1.0 > 0.18$ bus std) blurred $t+1$ readout\\
+Combined \texttt{v3.15} at $B=8{,}192$ & 6-leg A/B (\texttt{v4}) & 1.928244~bpb ($+0.012078$ vs.\ solo dual JEPA) & Higher step variance triggered rate cuts; solved by $B=16{,}384$\\
+\bottomrule
+\end{tabular}
+\caption{Verified December 5--6, 2026 pretraining, sensory-hygiene, output-head
+factorization, and matched-data control measurements. Every \texttt{v4} 6-leg
+arm is evaluated on the full 4,144-document sealed benchmark.}
+\label{tab:v315-pretrain}
+\end{table}
+
+\subsection{Complementary-learning sleep, one-shot binding, and brainstem-cortex composition}
+Table~\ref{tab:brainstem-cortex} reports the verified December 5--6, 2026
+measurements on continual adaptation, offline sleep consolidation, mounted-lobe
+teacher distillation, multi-lobe composition topologies, and zero-pickle runtime
+serving on frozen mature seeds.
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Experiment / mechanism & Regime & Measured outcome & Boundary / control result\\
+\midrule
+Closed-form 1/3/5-shot binding & 6 held-out domains & $K=1/3/5$: \textbf{-0.00090 / -0.00346 / -0.00615}~bpb (54--72~ms) & 6-lobe union \textbf{-0.008946}~bpb; Qwen2.5-0.5B AdamW: $+0.214/+0.333$ ($23$--$60\times$ slower)\\
+Exact per-layer conservation sleep & Frozen seed, 0 data & \textbf{+0.000058 / +0.000121 / +0.000206}~bpb ($\alpha=0.15/0.30/0.50$) & 68.65\% shared bank variance in 4.7~s; \textbf{1,015$\times$--1,953$\times$} tighter than proxy\\
+Frontier incubation + autonomous sleep & 16 unseen + noise & 4 tight cliques (0/3 noise); \textbf{3} auto-minted adapters & \textbf{-0.004414}~bpb unseen held-out, \textbf{-0.004446}~bpb 60-doc canary (0 rejects)\\
+Mounted \texttt{r=32} lobe distillation & Qwen2.5-7B teacher & Teacher-only: \textbf{-0.013466}~bpb, \textbf{-0.024174} concept nats & Beats corpus-only by \textbf{+10.4\%} concept nats; 0 forgetting; combo \textbf{-0.013857}~bpb\\
+Orthogonal intersection vs.\ CSG / Product of Experts & 6 mounted lobes & \textbf{-0.009484} query / \textbf{-0.010076} panel bpb & Beats CSG union ($+11.7\%$) and inverse-SDF Product of Experts ($+17.8\%$)\\
+2-step deliberation + entropy reflex & 6 mounted lobes & \textbf{-0.011171} query / \textbf{-0.012457} panel (\textbf{1.89$\times$} over 1-step) & $H \ge 4.5$ bypasses \textbf{36.8\%} tokens while beating always-on 1-step by \textbf{+38\%}\\
+Speculative brainstem-draft verify & 6 lobes, L4 GPU & \textbf{97.03\%} lossless accept; \textbf{8.20} tok/call ($K=8$) & \textbf{4.99$\times$} live wall speedup ($8.30 \to 1.67$~ms/tok at $r=16$); 13.5~ms 2K prefill\\
+Low-rank SVD \texttt{OneShotLobe} & FP16 \texttt{safetensors} & $r=32$: 61.9~KB (\textbf{99.5\%} parity); $r=16$: 37.9~KB (\textbf{98.7\%}) & $4.9\times$ / $8.0\times$ smaller than full; 1,000 adapters fit in $\sim 37$~MB, 0 pickle\\
+2-GEMM \texttt{CapsuleLobeIndex} & CUDA ($N=512, 1\text{K}$) & \textbf{49.22$\times$} ($75.8 \to 1.54$~ms) / \textbf{65.77$\times$} ($146.9 \to 2.23$~ms) & Exact \textbf{0.0} bitwise max-abs diff against scalar lobe evaluation\\
+First non-text parametric arm & 6 guarded lobes & Held-out \textbf{$R^2 = 0.6932$} parametric reconstruction & Bitwise \textbf{0.0} max-abs interference on text output arm\\
+100K needle recall & 100,080 distractors & \textbf{100\%} (16/16) Recall@1 (NLL $19.78 \to 1.40$, 78.4~MB) & Brainstem-only scores 0\% Recall@1 on identical 16 needles\\
+Zero-pickle ABI + topology drill & Frozen seed (905~MB) & Parallel: $-0.013178$~bpb vs.\ \textbf{Chain A$\to$B / B$\to$A: -0.018673 / -0.018674} & 203 tensors load in 3.1~s (SHA3-384); chaining \textbf{+41.7\%} stronger at equal 86--89~ms\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textit{Falsified / diagnostic negative sleep, distillation, and downstream results (measured at equal rigor)}}\\
+\midrule
+Naive additive bank-to-spine sleep & Frozen seed, 0 data & \textbf{+0.154576}~bpb regression ($1.7491 \to 1.9037$) & Adding to spine without subtracting from banks double-counted residual\\
+Global-$U$ teacher distillation & Qwen2.5-7B teacher & $-0.015274$ concept nats but \textbf{+0.004339} surface bpb regression & Clean teacher prose shifted global byte-spelling rows; fixed in mounted lobes\\
+Unguarded centered-cosine sleep & 24 docs + 3 noise & Purity $71.6\% \to 78.6\%$ (3/4 pure), but \textbf{3/3 noise leaked} & Zero-mean noise collapsed onto $-\mu$; fixed by dual raw+centered gate (0 noise)\\
+4-way MC cloze (48 items) & Mature seed + 6 lobes & Margin $+0.0063$~nats, Brier $0.5097 \to 0.5077$, \textbf{flat 32/48 (66.7\%)} & Probability calibration improved without flipping discrete argmax accuracy\\
+\bottomrule
+\end{tabular}
+\caption{Verified December 5--6, 2026 measurements on closed-form few-shot
+binding, conservation-transfer sleep, autonomous frontier incubation, mounted
+lobe distillation, multi-lobe composition topologies, speculative serving,
+vectorized lobe indexing, and zero-pickle \texttt{safetensors} ABI parity.}
+\label{tab:brainstem-cortex}
+\end{table}
+
+Stated plainly, four practical barriers fell in the December 5--6 experiments.
+First, pairing calibrated dual-boundary latent prediction with zero-FLOP ZPD
+nutrient gating and key-norm capping at batch 16,384 cuts both overall sealed
+bpb ($-0.0375$) and substantive concept loss ($-0.1226$~nats) while cutting wall
+time by 19.8\%, and bilingual \texttt{v4.1} compaction removes one-third of all
+pretraining units while \texttt{ExclusiveModeHead} accelerates the expanded
+vocabulary $1.59\times$--$2.66\times$ exactly. Second, closed-form Cholesky
+binding adapts to novel domains in 54--72~milliseconds with zero forgetting
+($23\times$--$60\times$ faster than dense AdamW, which catastrophically
+overfits), and exact per-layer conservation transfer shifts 68.7\% shared bank
+variance into the spine in under five seconds at $+0.000058$--$0.000206$~bpb
+invariance. Third, distilling a 7B teacher strictly into mounted rank-32 lobes
+eliminates the surface byte regression of global readout updates and outperforms
+raw corpus targets by $+10.4\%$ on substantive concepts with zero forgetting.
+Fourth, the frozen brainstem serves as a zero-mismatch draft model for its own
+multi-lobe cortex ($4.99\times$ live lossless speedup), a two-GEMM index scales
+exact lobe filtering to 1,000 lobes in 2.23~milliseconds ($65.8\times$ speedup,
+zero diff), and sequential concept-space lobe chaining outperforms parallel
+composition by $+41.7\%$ at identical latency behind a zero-pickle
+\texttt{safetensors} ABI.
+
 % ==================================================================
 \section{Prior Art and Position}
 \label{sec:prior-art}
@@ -1055,6 +1270,24 @@ drafting. Retrieval wormholes combine attention sinks~\cite{xiao2023}, clustered
 attention~\cite{vyas2020clustered}, and Barnes--Hut far-field
 monopoles~\cite{barnes1986}.
 
+\paragraph{Latent prediction, curriculum weighting, sleep consolidation, and speculative cortex serving.}
+Latent target prediction without pixel or token reconstruction descends from
+Joint-Embedding Predictive Architectures~\cite{ijepa} and hierarchical
+predictive coding~\cite{raoballard}; intermediate-difficulty learnability
+weighting descends from intrinsic-motivation and Zone-of-Proximal-Development
+curriculum systems~\cite{oudeyer2007}; factorized output vocabularies descend
+from hierarchical softmax~\cite{morin2005}; fast-versus-slow memory
+consolidation descends from Complementary Learning Systems~\cite{cls};
+mean-centered cosine similarity descends from anisotropy
+postprocessing~\cite{allbutthetop}; and draft-then-verify lossless serving
+descends from speculative decoding~\cite{specdecode}. We claim no novelty for
+those individual ideas. Our contribution is diagnosing their concrete failure
+modes on a LayerNorm-free additive bus (variance-floor mismatch in single-boundary
+JEPA, residual double-counting in naive bank-to-spine sleep, negated-mean noise
+collapse under centered cosine, and global-head byte regression under teacher
+distillation) and assembling the exact additive fixes into one zero-pickle
+brainstem-cortex runtime.
+
 \paragraph{Cross-model alignment and closed-form weight consolidation.}
 Cross-model representation correspondence is established in model stitching,
 relative representations~\cite{moschella2022}, and MEMIT~\cite{memit}. Two
@@ -1083,24 +1316,34 @@ Every result in this paper carries explicit boundaries:
 \begin{enumerate}
 \item \textbf{General language reasoning is unproven.} Raw pretrained seeds
 score near chance on the sealed 256-item MMLU exam (28\%--33\% versus 25\%
-chance, compared with 55.9\% for Qwen3-4B), and the factual Cloze panel has only
-24 items. Lower bpb measures compression on charged text, not instruction
-following, reasoning, or world knowledge.
+chance, compared with 55.9\% for Qwen3-4B), the factual Cloze panel has only
+24 items, and 2-step multi-lobe deliberation improved 4-way MC-cloze margin
+($+0.0063$~nats) and probability calibration (Brier score $0.5097 \to 0.5077$) without changing discrete
+accuracy (32/48, 66.7\%). On the calibrated 4,144-document ruler, raw 5.3M-MAC
+seeds remain well behind 124M--7.6B open-weight Transformers trained on orders
+of magnitude more compute. Lower bpb measures compression on charged text, not
+instruction following, reasoning, or world knowledge.
 \item \textbf{Million-token recall is exact-match, not semantic.} Both the
 Bayesian count cache and detached Shannon-entropy suffix memory recover exact
-repeated passages; they do not establish paraphrase retrieval, semantic recall,
-or conflict resolution. Without suffix memory, raw neural 64K natural bpb
-remains high (3.78--4.89).
+repeated passages (including 100\% Recall@1 across 100,080 distractors); they do
+not establish paraphrase retrieval, semantic recall, or conflict resolution.
+Without suffix memory, raw neural 64K natural bpb remains high (3.78--4.89).
+Similarly, in the closed-form few-shot binding test, setting the SDF quantile to
+0.90 on shared English prose let lobes fire broadly and act partly as a global
+bus-to-readout calibrator; stricter domain isolation requires tighter SDF radii.
 \item \textbf{Supplied document topics remain the training baseline.} Training
 and primary evaluation receive document topic labels. While EMA core-topic
 prototype alignment narrows the blind-versus-oracle cross-entropy gap to
 0.00173~nats on 128 held-out documents, full open-prompt routing across all 128
 mixed topics at scale remains under evaluation.
 \item \textbf{Reference and seed-variance limits.} The four-way comparison uses
-one seed per architecture and a full-attention reference; it does not benchmark
-a short-window Transformer paired with the identical count cache, Mamba-2, or a
-tuned sparse-MoE Transformer across multiple seeds and symmetric HPO budgets.
-Document-bootstrap intervals quantify document sensitivity, not seed variance.
+one seed per architecture and a full-attention reference. A 6-leg matched-data
+efficient-transformer control (37.97M RoPE SwiGLU) is now measured on the
+compacted \texttt{v4.1} corpus (2.055052~bpb), establishing the exact
+byte-matched reference anchor, while the corresponding matched \texttt{v4.1}
+\texttt{v3.15} seed run, multi-seed variance sweeps, and symmetric HPO against
+Mamba-2 or sparse-MoE Transformers remain to be completed. Document-bootstrap
+intervals quantify document sensitivity, not seed variance.
 \item \textbf{Growth-trajectory compute advantage is still owed.} While
 zero-thaw birth, self-calibrating dynamic growth triggers, placement-invariant
 growth continuation, and 589.4M passive topic-page scaling are verified, a full
@@ -1141,15 +1384,21 @@ closed-form 3D signed-distance fields, signed-arm Eikonal vision and RL lobes,
 multimodal ridge heads, converted Transformer stages, switchable cross-model
 differentials, and a from-scratch LayerNorm-free language backbone. In the
 language and modular-lobe tracks, enforcing that invariant unlocks split
-MUON-plus-Cholesky pretraining, Cholesky-compatible decoupled recurrent necks
-with exact prefill omission and bounded-halo edit reuse, self-calibrating
-dynamic growth, exact placement-invariant host-paged expert streaming scaling
-past 589M passive parameters in 0.216~GiB VRAM, zero-collateral Eikonal lobe
-guardrails, and zero-shortcut detached suffix memory delivering causal
-million-token exact recall and 200 tokens per second lossless serving on one
-16~GiB consumer GPU. The remaining central test is converting these measured
-compression, modularity, memory, and efficiency gains into verified general
-reasoning and multi-growth compute parity against modern efficient baselines.
+MUON-plus-Cholesky pretraining, super-additive dual-boundary JEPA and ZPD
+nutrient gating, bilingual \texttt{v4.1} compaction with exact mode-partitioned
+softmax, Cholesky-compatible decoupled recurrent necks with exact prefill
+omission and bounded-halo edit reuse, self-calibrating dynamic growth,
+exact per-layer conservation-transfer sleep, millisecond zero-forgetting
+closed-form few-shot binding, mounted-lobe teacher distillation, exact
+placement-invariant host-paged expert streaming scaling past 589M passive
+parameters in 0.216~GiB VRAM, vectorized 1,000-lobe indexing at $65.8\times$
+speedup, lossless $4.99\times$ brainstem-draft cortex serving behind a
+zero-pickle \texttt{safetensors} ABI, and zero-shortcut detached suffix memory
+delivering causal million-token exact recall and 200~tokens per second serving
+on one 16~GiB consumer GPU. The remaining central test is converting these
+measured compression, continual-adaptation, modularity, memory, and efficiency
+gains into verified general reasoning and full-scale \texttt{v4.1} compute
+parity against modern efficient baselines.
 
 \begin{thebibliography}{99}
 \small
@@ -1215,5 +1464,12 @@ reasoning and multi-growth compute parity against modern efficient baselines.
 \bibitem{memit} K. Meng et al. \emph{Mass-Editing Memory in a Transformer}. ICLR, 2023. \href{https://arxiv.org/abs/2210.07229}{arXiv:2210.07229}.
 \bibitem{platoskey} Cheng, Liu, Yau, and R\'e (Hazy Research). \emph{Plato's Key}. November 25, 2026. \href{https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key}{hazyresearch.stanford.edu/blog/2026-11-25-platos-key}.
 \bibitem{platosimprint} N. Vernij (Divergent Labs). \emph{Plato's Imprint: Closed-Form Cross-Model Knowledge Transfer Across Language Models}. November 30, 2026. \href{https://divergentlabs.xyz/blog/platos-imprint}{divergentlabs.xyz/blog/platos-imprint}.
+\bibitem{ijepa} M. Assran et al. \emph{Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture}. CVPR, 2023. \href{https://arxiv.org/abs/2301.08243}{arXiv:2301.08243}.
+\bibitem{raoballard} R. P. N. Rao and D. H. Ballard. \emph{Predictive Coding in the Visual Cortex: A Functional Interpretation of Some Extra-Classical Receptive-Field Effects}. Nature Neuroscience 2(1), 79--87, 1999.
+\bibitem{oudeyer2007} P.-Y. Oudeyer, F. Kaplan, and V. V. Hafner. \emph{Intrinsic Motivation Systems for Autonomous Mental Development}. IEEE Trans. Evolutionary Computation 11(2), 265--286, 2007.
+\bibitem{morin2005} F. Morin and Y. Bengio. \emph{Hierarchical Probabilistic Neural Network Language Model}. AISTATS, 2005.
+\bibitem{cls} J. L. McClelland, B. L. McNaughton, and R. C. O'Reilly. \emph{Why There Are Complementary Learning Systems in the Hippocampus and Neocortex: Insights from the Successes and Failures of Connectionist Models of Learning and Memory}. Psychological Review 102(3), 419--457, 1995.
+\bibitem{allbutthetop} J. Mu and P. Viswanath. \emph{All-but-the-Top: Simple and Effective Postprocessing for Word Representations}. ICLR, 2018. \href{https://arxiv.org/abs/1702.01417}{arXiv:1702.01417}.
+\bibitem{specdecode} Y. Leviathan, M. Kalman, and Y. Matias. \emph{Fast Inference from Transformers via Speculative Decoding}. ICML, 2023. \href{https://arxiv.org/abs/2211.17192}{arXiv:2211.17192}.
 \end{thebibliography}
 \end{document}
