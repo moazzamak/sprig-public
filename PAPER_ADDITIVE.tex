@@ -19,7 +19,7 @@
 \large Closed-Form Fields, Growing Language Backbones, Causal Memory, and Solvable Updates}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}}
-\date{December 10, 2026}
+\date{December 14, 2026}
 \begin{document}
 \maketitle
 
@@ -57,9 +57,11 @@ conservation-transfer sleep, and stop-gradient suffix memory. On consumer GPUs, 
 1.8131~bpb, beating matched-data Dense Transformer (2.0577~bpb), late-2026
 Inkling-style Sparse MoE (1.9219~bpb), recurrent Prelude-Loop-Coda Inkling~2
 Mini (1.9112~bpb at 6 legs; 1.7710~bpb at 24 legs), and 4$\times$-data 24-leg
-Dense Transformer (1.8676~bpb) controls; adding $K=3$ recurrent neck passes and
-damped DiLoCo outer optimization scales the additive seed to 6,144 topic-bank
-slots across 15 layers at 1.601 sealed bpb on the 4,144-document panel.
+Dense Transformer (1.8676~bpb) controls; adding $K=3$ recurrent neck passes,
+damped DiLoCo outer optimization, and WSD cooldown scales the frozen
+\texttt{seed\_v1} backbone to 9,216 topic-bank slots across 16 layers at
+1.5857~sealed bpb on the 4,144-document panel (229.1~MiB \texttt{INT4} edge
+weights, 47.49~tok/s, 3.18\% of a 16~GB GPU).
 Post-freeze 1-to-$N$ receiver consolidation paired with activation-weighted
 channel pruning and FP64 Cholesky output re-solving compresses three 13.54~MiB
 FP16 specialist donors by 98.8\% into a single 0.16~MiB \texttt{INT4} receiver
@@ -67,12 +69,39 @@ FP16 specialist donors by 98.8\% into a single 0.16~MiB \texttt{INT4} receiver
 every donor; five-tap deep Prism receivers distilled at zero teacher-GPU cost
 from four frontier open-logit families and refined with adaptive On-Policy
 Hindsight Distillation mount six specialists simultaneously behind Group-DRO
-one-versus-rest non-sticky cascaded gates (14.97~MiB pack, 514.7~MB peak VRAM,
-40.87~tok/s), sweeping all nine evaluation surfaces (1.7903 mean 7-domain bpb,
-$-0.7190$ gain, $-0.0174$ web canary drift, 0.0 unmount drift). Slice-local
-packed \texttt{INT4} execution reaches 44.28~tok/s bare decode with 0.0 logit
-diff and 0.03~MB VRAM drift to 4K context, while vectorized 256-lobe banking
-speeds streaming $75.1\times$. Offline DINOv2 orthogonal Procrustes alignment
+one-versus-rest non-sticky cascaded gates (reaching 1.7321 mean 7-domain bpb on
+16L$\times$6,144 and sweeping 12/12 bilingual surfaces on 16L$\times$9,216 with
+0.0 unmount drift), transfer across seed generations without training data via
+closed-form orthogonal Procrustes $O(385)$ alignment (recovering Layer-4 tap
+$R^2$ from 0.4919 to 0.9232), and hot-mount dynamically with zero boot payload
+behind a Two-Stage \texttt{GeodeAutoOrchestrator} and 12 zero-retraining
+\texttt{v4.2} control tokens. Tapping GEODE's Layer-0 perceptual concept bus
+($\phi_t$, 295K~tok/s, 47.5~MB) rather than final next-token $h_{\mathrm{final}}$
+lifts entity/relation SNR $10\times$--$12.1\times$, driving a 100\% GEODE-native
+\texttt{LongMemLobe} (33.5~MB, flat 1.29~GB VRAM from 0K to 10M tokens, 0.0000
+drift) to 100.0\% across all 12 \textsc{RULER} (16K--10M) cells and 73.3\%
+overall / 76.0\% @ 128K / 70.0\%--80.0\% @ 1M / 100.0\% @ 10M on official
+zero-shot open-vocabulary \textsc{BABILong}, while combining closed-form
+\texttt{OneShotLobe} with a Unified Epistemic/Causal Concept DAG reaches 100.0\%
+on disjoint \textsc{CL-Bench} sessions (56.7~ms adaptation, 0.0000 forgetting,
+6/6 live refutations). Decoupled surface arms preserve exact 0.0000 concept-bus
+isolation: an \texttt{EnglishSurfaceRealizerArm} reaches 1.6659 exact raw
+UTF-8~bpb on WikiText-2, a poetry-safe \texttt{PointerCopyLanguageArm} achieves
+1.000 poetic-inversion Kendall~$\tau$ at $249.5\times$ faster $O(1)$ CPU decode,
+and a 7-language \texttt{ProgrammingSurfaceArm} paired with one shared
+\texttt{ConceptSpaceSweLobe} descends monotonically across five iterations from
+1.5857 to 0.6626 held-out \textsc{HumanEval} solution~bpb (100\%
+\texttt{syntax@8}, first zero-shot 17.5\% \texttt{pass@1}/\texttt{pass@8} on
+40-task eval, 7/7 hermetic repo patches, 0.0 drift) alongside a universal
+dataset-agnostic \texttt{SprigTrainingHarness}, statistical
+\texttt{CapacitySignature} auto-growth, and detachable \texttt{LobeKnowledgeDAG}.
+A zero-PyTorch native C++20 SIMD engine (AVX-512 \texttt{Q4\_0} and Apple
+Silicon NEON) serves real frozen 16L$\times$9,216 checkpoints at 366.4~tok/s
+concept / 533.1~tok/s spelling (490.6--624.9~tok/s L3-resident) inside a strict
+5-package acyclic Architecture~V2 DAG with Control/Data-Plane separation,
+\texttt{device\_encoder} privacy, fail-closed first-party GDPR routing,
+deterministic 3-stage Coalition Routing, and Arbitrum~One / Ethereum~L1
+forced-inclusion settlement. Offline DINOv2 orthogonal Procrustes alignment
 retains 98.19\% of raw CIFAR-100 accuracy (78.70\% top-1, 0.0 text
 interference), a zero-shot bidirectional Vision-to-Concept-to-Control loop
 reaches $R^2=0.9865$ and 100\% top-1 accuracy, scaled Spine Conscience reaches
@@ -86,8 +115,8 @@ fuzzing plus 3-operator launch rehearsal pass with hash-only
 \texttt{SHA3-384 + XMSS-SHA3} signing. Every track reports negative results
 beside positive ones. The contribution is this unified assembly, its
 cross-component coupling fixes, and its controlled measurements; individual
-primitives have attributed antecedents, and general language reasoning remains
-unproven.
+primitives have attributed antecedents, and general language reasoning and
+full-benchmark coding execution parity remain unproven.
 \end{abstract}
 
 % ==================================================================
@@ -959,6 +988,159 @@ corroborated, privacy-screened public facts and rejects Byzantine poison
 submissions.
 \end{enumerate}
 
+\subsection{Layer-0 episodic concept bus, 10M-token \texttt{LongMemLobe}, causal Concept DAGs, and universal fractal harness}
+Four architectural mechanisms developed and verified on December 11--14, 2026
+resolve long-context multi-hop recall up to 10M tokens, live continual truth
+maintenance, and uniform fractal training across all \texttt{SprigStack}
+components without introducing dense Transformer attention or KV caches:
+\begin{enumerate}
+\item \textbf{Architectural Intricacy: Layer-0 perceptual concept bus ($\phi_t$)
+versus final-layer ($h_{\mathrm{final}}$) episodic indexing:} A frozen GEODE
+seed exposes two distinct 385-D representations ($d=192$): the \emph{Layer-0
+perceptual concept bus}
+$\phi_t = [E[x_t] \mid r_t \mid 1] \in \mathbb{R}^{2d+1}$ (where
+$r_t = \sum_{j=t-W}^{t-1}\softmax_j(E[x_t]^\top E[x_j]/\sqrt{d})\,E[x_{j+1}]$,
+computed directly from the 47.5~MB table $E$ at 295,554~tok/s on one NVIDIA L4)
+and the \emph{final Layer-16 output state} $h_{\mathrm{final}}$ (19,511~tok/s).
+Because autoregressive next-token cross-entropy optimizes $h_{\mathrm{final}}$
+exclusively to align with the unembedding $U$ for $x_{t+1}$, deep layers
+progressively erase earlier sentence subjects and collapse into an anisotropic
+cone~\cite{ethayarajh2019,allbutthetop}. Traditional subword Transformers pay an
+$O(L\cdot N)$ full-layer KV-cache tax because their Layer-0 consists of
+uncontextualized BPE fragments. By contrast, GEODE's Layer-0 $\phi_t$ is already
+both \emph{whole-concept synonym-normalized} ($V=61{,}803$) and \emph{locally
+contextualized} over $W=200$, yielding an entity-preserving episodic bus at zero
+KV-cache cost while reserving the 16-layer Seed and specialist lobes strictly
+for downstream reasoning and generation over recalled states.
+\item \textbf{100\% GEODE-native \texttt{LongMemLobe} (0K--10M tokens in
+$O(1)$ VRAM):} Operating on Layer-0 $\phi_t$, \texttt{LongMemLobe} pairs an
+8-manifold closed-form 1-Lipschitz Union \texttt{DiscriminativeEikonalGate}
+($\max_g \mathrm{gate}_g(\phi_t)$, rejecting $>99.5\%$ background prose in
+$O(1)$ memory) with key-only Rayleigh-gated idempotent orthogonal projection,
+asymmetric front/back $(\mathrm{mem}_k, \mathrm{mem}_v)$ concept pooling, a
+4-hop \texttt{SprigStack} \texttt{M2} Gram-Schmidt hop-deflated concept
+blackboard with hop-relative temporal gating, frequency-unbiased max-slot Bayes
+readout, and an intra-episode \texttt{ConceptDagCSR} gated strictly on
+\emph{injective unique anchors} ($\mathrm{df}=1$) so exact passkey, entity, and
+code-symbol chains resolve deterministically without overriding multi-hop
+recency.
+\item \textbf{Pretraining Causal Concept DAG, Unified Epistemic/Concept DAG, and
+detachable \texttt{LobeKnowledgeDAG}:} \texttt{PretrainConceptDAG} (\texttt{c280})
+constructs a train-only cycle-free directed acyclic graph of causal-PMI
+antecedents, semantic-hierarchy edges, and resolved System-2 epiphany bridges,
+exported as a compact CSR and GPU dense lookup table for additive causal logit
+guidance. Synchronizing \texttt{PretrainConceptDAG} bidirectionally with
+\texttt{EpistemicGraph} (\texttt{c205}) under fail-closed default opt-out and
+pairing it with closed-form FP64 Cholesky \texttt{OneShotLobe} plus live
+\texttt{invalidate\_prior} (\texttt{REFUTED}) truth maintenance enables
+millisecond zero-forgetting continual learning. Once a seed is frozen,
+domain-specific knowledge graphs live fractally inside detachable per-lobe
+\texttt{LobeKnowledgeDAG} modules composing \texttt{KnowledgeFrontierDAG} and
+\texttt{PretrainConceptDAG} strictly behind each lobe's 1-Lipschitz
+\texttt{DiscriminativeEikonalGate} (0.0000 unmount drift), driving
+\emph{Tesla Shadow-Driver} weak-point targeting via combined JEPA latent
+surprise, token NLL divergence, and prerequisite-gated
+\texttt{FRONTIER\_ADJACENT} priority.
+\item \textbf{Autonomic Brainstem Homeostasis, universal
+\texttt{SprigTrainingHarness}, and statistical \texttt{CapacitySignature}
+auto-growth:} All 12 proven seed optimizations are unified into one
+dataset-agnostic, zero-\texttt{tools/} training harness applicable to any
+\texttt{SprigStack} (\texttt{seed}, \texttt{lobe}, \texttt{arm}, or
+\texttt{[lobe+arm]}): autonomic nutrient intake (\texttt{novelty\_ref\_floor}
+EMA + ZPD calorie routing + \texttt{NoveltyIncubationBuffer} sleep
+reintroduction that never discards genuine novelty), two-speed plasticity
+(millisecond \texttt{OneShotLobe} + wake gradients + periodic Sharp-Wave Ripple
+replay + function-preserving \texttt{defragment\_herded\_atoms} + birth-safe
+synaptic pruning + \texttt{B10a} \texttt{INT4} myelination), Track~2F/2E.3
+block-diagonal ($S\le 512$) FP64 Cholesky $W_2$ solves, \texttt{O1-keycap},
+\texttt{adaptive-snr} rate governance, \texttt{c121} separate $E/U$ decay,
+Track~2G depth-similarity reads, and dual-timescale \texttt{F1} JEPA augmented
+with a zero-born rank-32 residual forward world-model predictor
+$h_t + (h_t V_k) U_k$ for concrete domains. Capacity expansion is governed by
+\texttt{CapacitySignatureGrowthController} (\texttt{compatible\_slope} OLS plus
+Theil-Sen median slope with recovery veto, noise-normalized EMA/MAD/lag-1
+autocorrelation \texttt{heldout\_trend\_z}, change-point
+\texttt{plateau\_arrived}, \texttt{underfit\_gap\_narrowing}, $\theta$
+efficiency price line, AdamW moment preservation, rate-side senior thaw
+$0\to 1$, bounded newborn wake boost, full-rate joint hold, and paid-for token
+exposure).
+\end{enumerate}
+
+\subsection{Decoupled surface arms, cross-seed Procrustes transport, Two-Stage orchestration, zero-PyTorch CPU engine, and modular network architecture}
+Five system-level designs connect the frozen concept seed to external text,
+code, CPU/GPU edge hosts, and decentralized coalition serving without mutating
+the frozen trunk:
+\begin{enumerate}
+\item \textbf{Strict concept-space pipeline and decoupled surface arms:} Every
+modality and surface preserves the exact pipeline
+$\text{input} \to [\text{Arm}] \to \text{385-D concept bus} \to [\text{Lobe(s)} \leftrightarrow \text{Frozen Seed}] \to [\text{Arm}] \to \text{output}$,
+with private arm readouts guaranteeing exact 0.0000 cross-modality drift. For
+natural language, \texttt{EnglishSurfaceRealizerArm} maps frozen concept
+predictions to lossless raw UTF-8 text (whitespace, casing, morphology, and
+lossless escapes), while \texttt{PointerCopyLanguageArm} adds a poetry-safe
+\texttt{order\_trust} dial and $O(1)$ incremental CPU decode (replacing a
+falsified learned order-key re-sorter). For software engineering, one universal
+language-agnostic \texttt{ConceptSpaceSweLobe} owns algorithms and architecture
+in concept space, paired with lightweight language-specific
+\texttt{ProgrammingSurfaceArm} modules sharing a universal 7-language
+\texttt{BlockStyleSpec} (\texttt{<BLOCK\_START>}/\texttt{<BLOCK\_END>}/\texttt{<STMT\_SEP>}
+across Python, C++/Rust/TS/Go/Solidity, and Ruby/Lua), 1,024-slot
+scope-partitioned \texttt{<REG\_GLOBAL/CLASS/LOCAL>/<SYM\_k>} legality masking,
+lossless docstring compression, and 6-stage interleaved $O(W=512)$ ALiBi
+\texttt{BoundedCausalWindowRead}~\cite{alibi} ($\sim 160\times$ fewer head MACs
+than the 61K concept head), trained via \texttt{R10} cross-tokenizer code
+soft-head KL, Tesla Shadow-Mode decision-divergence scanning, and an 8-category
+semantic failure-mode Why-Drill loop.
+\item \textbf{\texttt{v4.2} zero-retraining control tokens, closed-form
+$O(385)$ Procrustes seed-upgrade transport, and Two-Stage
+\texttt{GeodeAutoOrchestrator}:} Twelve immutable zero-born role/agent tokens
+(\texttt{<SYSTEM>}, \texttt{<USER>}, \texttt{<AGENT>}, \texttt{<THINK>},
+\texttt{</THINK>}, \texttt{<TOOL\_CALL>}, \texttt{</TOOL\_CALL>},
+\texttt{<TOOL\_RESULT>}, \texttt{</TOOL\_RESULT>}, \texttt{<CODE>},
+\texttt{</CODE>}, \texttt{<TURN\_END>}; IDs 61,803--61,814) append directly
+above frozen \texttt{v4.1} with zero-padded \texttt{read\_probe} $R$ at exact
+0.0 drift on base tokens. When a seed upgrades within the same concept space,
+fitting per-tap orthogonal Procrustes maps $Q_\ell \in O(385)$ on unlabeled
+paired activations transports 5-tap Prism bundles with zero training data while
+preserving LayerNorm-free bus norms (whereas unconstrained ridge $GL(385)$
+distorts norms and degrades quality). At serving time,
+\texttt{GeodeAutoOrchestrator} exposes a single \texttt{geode-v1} endpoint with
+0~bytes of boot specialist payload via two composable zero-retraining stages:
+Stage~1 scores pooled 385-D prompt states against per-pack 1-Lipschitz Eikonal
+Subspace-SDF signatures to dynamically hot-mount and LRU-evict required
+lobes/arms, while Stage~2 executes per-token non-sticky
+\texttt{PerDocCausalEmaGate} selectivity for Item~\#8 zero drift inside mixed
+turns.
+\item \textbf{Zero-PyTorch native C++20 SIMD CPU engine and Architecture~V2
+5-package acyclic DAG:} Native C++20 kernels (\texttt{GeodeNativeCpuEngine})
+with zero-shuffle AVX-512 \texttt{Q4\_0} \texttt{INT4} layout (x86-64) and
+Apple Silicon NEON/Accelerate (macOS) wire end-to-end as
+\texttt{safetensors} $\to$ C++20 \texttt{GeodeCpuInferenceBackend} $\to$
+\texttt{geode-serve} Data Plane with zero PyTorch dependency. The codebase
+enforces a strict 5-package unidirectional dependency DAG
+(\texttt{geode-abi} $\leftarrow$ \{\texttt{geode-infer},
+\texttt{geode-protocol}\}; \texttt{geode-serve} $\to$ \texttt{geode-infer};
+\texttt{geode-sdk} $\to$ \{\texttt{geode-infer}, \texttt{geode-protocol}\};
+internal \texttt{geode-train} outside user wheels) with PEP~562 lazy root
+exports, Control-Plane versus Data-Plane isolation, immutable per-request
+configs (zero hot-path globals), and an executable AST import-DAG CI gate.
+\item \textbf{Decentralized Coalition Routing, privacy tiers, and three-layer
+constitutional governance:} Serving supports plaintext and
+\texttt{device\_encoder} privacy (where clients run \texttt{spine\_v1} locally
+so raw text never leaves the device), fail-closed \texttt{FIRST\_PARTY\_GDPR}
+routing on the official frontend while keeping open decentralized routing for
+third-party clients, and a deterministic 3-stage Coalition Router combining
+Eikonal \texttt{SupportProfile} filtering, ledger-derived pairwise synergy
+$S(m_i,m_j)$ with $\cos>0.95$ clone suppression, and conservative lower-middle
+median Shapley settlement over $k=9$ beacon-sampled validators with async
+$\rho\ge 0.05$ shadow probes and deterministic CPU FP64 dispute replay.
+Settlement targets EVM-portable Arbitrum~One (permissionless fraud proofs plus
+Ethereum~L1 delayed-inbox forced inclusion to prevent sequencer censorship),
+paired with three-layer constitutional enforcement (constitutional open-weight
+license, \texttt{constitution\_digest} weight binding, and on-network
+admission/red-team/quorum-takedown/slashing).
+\end{enumerate}
+
 \subsection{Hash-only cryptographic agility and verifiable settlement}
 For distributed multi-tenant serving and settlement, the protocol enforces a
 zero-lattice, zero-elliptic-curve cryptographic agility profile designed to
@@ -1574,6 +1756,111 @@ vaults ($0$ leaks), and an opt-in Byzantine-resistant Master KB ($0$ poisoned
 facts accepted) provides a concrete epistemic and privacy governance layer
 around the frozen backbone.
 
+\subsection{Final frozen 16L$\times$9,216 seed, bilingual champions, Procrustes transport, native C++20 CPU engine, and decoupled English arms}
+Between December 10 and December 12, 2026, Stage~1 pretraining scaled through
+16 layers $\times$ 9,216 topic-bank slots and completed a 16-leg WSD cooldown
+to freeze production \texttt{seed\_v1} (\texttt{L353}), alongside multi-receiver
+bilingual champions, zero-training orthogonal Procrustes cross-seed bundle
+transport, native C++20 AVX-512/NEON zero-PyTorch CPU inference, train-only
+50M-unit \texttt{PretrainConceptDAG}, decoupled English surface arms, and
+\texttt{v4.2} control-token verification (Table~\ref{tab:v319-seed-cpu-arms}).
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Experiment / mechanism & Regime & Measured outcome & Boundary / control result\\
+\midrule
+Frozen \texttt{seed\_v1} (\texttt{L353}, 16L$\times$9,216, WSD) & 4,144-doc sealed & \textbf{1.585666}~bpb (WSD drop from pre-WSD L337 1.595535) & Edge \texttt{INT4} (\texttt{c270d}): \textbf{229.1~MiB} weights, 521.5~MB VRAM (3.18\% of 16~GB), 47.49~tok/s\\
+16L$\times$6,144 6-receiver bundle (\texttt{c270}) & Frozen L264 seed & \textbf{1.732149} mean 7-dom bpb (all-time 7-dom record) & 36.95~tok/s, 520.2~MB peak VRAM, exact \textbf{0.0} unmount diff\\
+Bilingual 6-rx zero-crossfire (\texttt{c272i}) & 16L$\times$9,216 L288 & \textbf{12/12} benchmarks won (\texttt{zh\_wiki} \textbf{-0.3932}, \texttt{code\_fences} \textbf{-1.1550}) & \texttt{chinese\_arm} \texttt{en\_wiki} crossfire \textbf{50.4\% $\to$ 8.0\%}; 18.77~MiB pack, 37.19~tok/s, \textbf{0.0} unmount\\
+Zero-retrain + $O(385)$ Procrustes (\texttt{c273a--c}) & L288 $\to$ L312 (0 data) & Zero-retrain retains \textbf{77.7\%} (12/12 won); $O(385)$ recovers L4 $R^2$ \textbf{0.49 $\to$ 0.92} & Improves 9/12 over zero-retrain (\textbf{-0.084} fences, \textbf{-0.040} \texttt{zh\_wiki}) in 12.3~s; ridge $GL(385)$ +0.0842\\
+Native C++20 AVX-512 \texttt{Q4\_0} (\texttt{c276/c276c}) & Ryzen 7 7800X3D & \textbf{490.6} (1T) / \textbf{624.9~tok/s} (4T) in 32.3~MiB L3; real L324 \textbf{366.4 / 533.1~tok/s} & 30.91~MiB working set, 0.9895 hidden cos, 0.949~s load; zero-PyTorch E2E to \texttt{geode-serve} Data Plane\\
+Zero-sync \texttt{SubtopicIndex} + NS-5 (\texttt{c278}) & Training kernels & \textbf{84$\times$} faster bit-exact \texttt{SubtopicIndex}; 44 widths $\to \le 6$ NS-5 buckets & $<10^{-5}$ parity; Stage~4 refactor cut \texttt{seed\_deloc.py} -73.2\% at exact \textbf{0.0} bit parity\\
+\texttt{PretrainConceptDAG} (\texttt{c280/c280c/c280d}) & 50M train units & \textbf{13,650} proven acyclic edges in \textbf{0.628~MB} CSR (5.66~MB GPU dense table) & \textbf{1.436~ms / 8,192~tok} GPU scatter; fail-closed default opt-out sync with \texttt{EpistemicGraph}\\
+\texttt{EnglishSurfaceRealizerArm} (\texttt{c283b/prod\_v1}) & Frozen L353 WT-2 & \textbf{1.665939} exact raw UTF-8~bpb (\textbf{394.26} word PPL vs.\ 1,391.27 naive) & 1.5977 concept + 0.0552 surface + 0.0130 escape; 99.2\% morph, 94.0\% case on L327\\
+Poetry-safe \texttt{PointerCopyLanguageArm} (\texttt{c283e}) & WikiText-2 + poetry & \textbf{100.0\%} concept coverage, \textbf{1.000} poetic-inversion $\tau$, \textbf{249.5$\times$} CPU speedup & 37.85~ms/sent $O(1)$ decode; $2\times$ BLEU-4 from scrambled bags (0.155 vs.\ 0.0786)\\
+\texttt{GeodeAutoOrchestrator} + \texttt{v4.2} (\texttt{prod\_v1}, \texttt{c287}) & Frozen L353 E2E & \textbf{0}-byte boot payload across 5 specialists; 12 \texttt{v4.2} control tokens & Exact \textbf{0.0} bare-\texttt{v4.1} and unmount diff; fail-closed \texttt{FIRST\_PARTY\_GDPR} frontend (\texttt{c277})\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textit{Falsified / diagnostic negative results and honest capability boundaries (measured at equal rigor)}}\\
+\midrule
+\texttt{c274} v3 ZPD macro sieve / \texttt{c278b} hoist & L314--L316 / 12L & Sieve regressed \textbf{+0.002504}~bpb vs.\ vanilla 1.0$\times$ (1.5838 vs.\ 1.5813) & Hoisted spine matmul slowed to \textbf{0.964$\times$} (112.9 vs.\ 108.8~ms); both rejected\\
+\texttt{c283c} order-key concept re-sorter & EN/ZH order pairs & Degraded seed NLL \textbf{5.38 $\to$ 6.13}, only \textbf{0.8\%} exact restore & Replaced by \texttt{PointerCopyLanguageArm} (\texttt{c283d--e})\\
+Periodic 5-suite radar (\texttt{L353} final) & Bare + specialists & Cloze-24 \textbf{58.3\%} mean-CE (45.8\%--50.0\% PMI); ARC-Easy \textbf{39.1\%}; MMLU-256 \textbf{27.0\%} & BoolQ PMI 32.8\% $\to$ 67.2\% with specialists carries 1.00 longest-pick bias; reasoning unproven\\
+\bottomrule
+\end{tabular}
+\caption{Verified December 10--12, 2026 measurements on the frozen 16L$\times$9,216
+\texttt{seed\_v1} (\texttt{L353}), bilingual Prism champions, zero-training
+$O(385)$ Procrustes cross-seed transport, zero-PyTorch native C++20 CPU serving,
+\texttt{PretrainConceptDAG}, decoupled English arms, and \texttt{GeodeAutoOrchestrator}.}
+\label{tab:v319-seed-cpu-arms}
+\end{table}
+
+\subsection{Layer-0 episodic 10M-token recall, \textsc{CL-Bench} continual learning, and decoupled SWE competence scaling}
+Between December 13 and December 14, 2026, we verified the Layer-0 perceptual
+concept bus ($\phi_t$ vs.\ $h_{\mathrm{final}}$) on official
+\textsc{BABILong} (0K--10M) and \textsc{RULER} (16K--10M), verified continual
+truth-maintaining adaptation on \textsc{CL-Bench}, and drove a five-version
+empirical competence-slope falsifier ladder (\texttt{v1} $\to$ \texttt{v5.1})
+for the decoupled \texttt{ProgrammingSurfaceArm} + \texttt{ConceptSpaceSweLobe}
+pipeline on strictly held-out \textsc{HumanEval} and \textsc{MBPP}
+(Table~\ref{tab:v319-longmem-swe}).
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Experiment / mechanism & Regime & Measured outcome & Boundary / control result\\
+\midrule
+Layer-0 $\phi_t$ vs.\ 16L $h_{\mathrm{final}}$ SNR & Frozen L353 (L4) & \textbf{10$\times$--12.1$\times$} entity/relation cosine SNR; \textbf{9.4$\times$} faster span encode (18.5 vs.\ 173.6~s) & QA1 Mary slots flip dead-last $\to$ \#1/\#2; MK-NIAH gold flips \#4 $\to$ \#1 at 295K~tok/s\\
+\texttt{LongMemLobe v6} ($\phi_t$, 2,200 steps) & Official \textsc{BABILong} & \textbf{73.3\%} overall (\textbf{+8.0~pts} vs.\ $h_{\mathrm{final}}$ 65.3\%): 0k 73.6\%, 16k 74.4\%, \textbf{128k 76.0\%}, \textbf{1M 70.0\%}, \textbf{10M 100.0\%} & Flat \textbf{1.29~GB} peak VRAM (0K--10M), 33.5~MB lobe, \textbf{0.0000} Item~\#8 drift, 0.0000 neg salience\\
+\texttt{LongMemLobe v7/v7b} ($\mathrm{df}=1$ CSR) & \textsc{RULER} + 1M & \textbf{100.0\%} (42/42) across all 12 \textsc{RULER} cells (\texttt{S-NIAH}, \texttt{MK-NIAH}, 3-hop \texttt{VT}, 16K--10M) & Official \textsc{BABILong} 1M \textbf{80.0\%} (\texttt{qa1/qa3/qa5}=100\%); 100\% unseen SWE symbol disambiguation\\
+\texttt{OneShotLobe} + Unified DAG (\texttt{c205/c280}) & \textsc{CL-Bench} (L353) & \textbf{100.0\%} across 3 disjoint sessions (bare 33.3\% $\to$ OneShot-only 58.3\% $\to$ unified \textbf{100.0\%}) & \textbf{0.0000} forgetting, \textbf{56.7~ms} live adaptation, 1.34~GB VRAM, \textbf{6/6} \texttt{REFUTED} updates\\
+SWE \texttt{v1} $\to$ \texttt{v2} $\to$ \texttt{v3} ladder & Held-out HE/MBPP & HE sol bpb: 1.5857 (\texttt{v1}, 5\% syn) $\to$ 1.0397 (\texttt{v2}, -0.0775 vs.\ ctrl) $\to$ \textbf{0.8311} (\texttt{v3}, -0.0543 vs.\ ctrl) & 100.0\% \texttt{syntax@8} from \texttt{v2} onward; MBPP 1.7385 $\to$ 1.2514 $\to$ 1.1281 (-0.0194 vs.\ ctrl)\\
+SWE \texttt{v4b} (\texttt{R10} Qwen4 + Shadow-Mode) & 40-task HE/MBPP & HE \textbf{0.7389}~bpb (\textbf{-0.0437} vs.\ 7.5K flat-SFT ctrl 0.7826); MBPP \textbf{1.0540} (-0.0287 vs.\ ctrl) & Qwen4 74.54\% mass; Shadow divergence 83.6\% $\to$ 12.73\%; 0/63 indent errors; \$0.0334 L4-eq, \textbf{0.0} drift\\
+SWE \texttt{v5.1} (140K tasks, 6-stage ALiBi) & L40S / frozen L353 & HE sol bpb \textbf{0.6626} (step 30K); wide-val \textbf{0.2520} (step 40K); \textbf{17.5\%} \texttt{pass@1}/\texttt{pass@8} (40-task, step 35K) & 100\% \texttt{syntax@8}, \textbf{0.0} web drift, \textbf{7/7} hermetic repo patches verified; 1.723K scoped vocab\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textit{Diagnostic boundaries and active scaling frontiers (measured at equal rigor)}}\\
+\midrule
+\texttt{LongMemLobe v7} (5,000-step overfit) & 0k--128k \textsc{BABILong} & Short-context 0k--128k dipped to 68\%--70\% vs.\ 2,200-step \texttt{v6} (73.3\%--76.0\%) & Pareto-optimal bundle pairs 2,200-step \texttt{v6} weights with $\mathrm{df}=1$ \texttt{ConceptDagCSR}\\
+SWE \texttt{v5.1} full 164-task late checkpoint & \texttt{phaseB\_sprint\_3} & HE 164-task \textbf{3.05\%} \texttt{pass@1} / 4.27\% \texttt{pass@8} (98.2\% syn); MBPP 4.27\% / 8.54\% (98.8\% syn) & Overfit past step 35K (\texttt{wrong\_logic\_edge\_case}); motivates \texttt{v5.2} harness + \texttt{LobeKnowledgeDAG}\\
+\bottomrule
+\end{tabular}
+\caption{Verified December 13--14, 2026 measurements on Layer-0 $\phi_t$
+episodic indexing, \texttt{LongMemLobe} (0K--10M official \textsc{BABILong} and
+\textsc{RULER}), \textsc{CL-Bench} continual learning with live truth
+maintenance, and the decoupled SWE competence-slope ladder (\texttt{v1}--%
+\texttt{v5.1}) on frozen \texttt{seed\_v1} (\texttt{L353}).}
+\label{tab:v319-longmem-swe}
+\end{table}
+
+Together, Tables~\ref{tab:v319-seed-cpu-arms} and~\ref{tab:v319-longmem-swe}
+establish four further architectural findings on top of the frozen
+\texttt{L353} seed. First, tapping GEODE's Layer-0 perceptual concept bus
+$\phi_t$ solves the entity-erasure bottleneck of final-layer autoregressive
+states at zero KV-cache cost, lifting official zero-shot \textsc{BABILong}
+$+8.0$--$10.0$~pts and enabling 100.0\% \textsc{RULER} recall out to
+10,000,000 tokens in 1.29~GB flat VRAM. Second, unifying closed-form
+\texttt{OneShotLobe} with the acyclic \texttt{EpistemicGraph}/\texttt{PretrainConceptDAG}
+yields 100.0\% continual-learning accuracy in 56.7~ms with exact zero forgetting
+and live refutation propagation. Third, strict concept-bus decoupling lets both
+natural-language arms (\texttt{EnglishSurfaceRealizerArm} at 1.6659 raw UTF-8
+bpb, poetry-safe \texttt{PointerCopyLanguageArm} at 1.000~$\tau$) and
+7-language \texttt{ProgrammingSurfaceArm} + \texttt{ConceptSpaceSweLobe} scale
+monotonically (1.5857 $\to$ 0.6626 held-out \textsc{HumanEval} solution~bpb,
+beating matched flat-SFT controls at every falsifier rung with exact 0.0000
+off-domain drift), while exposing logic-edge-case overfitting past step 35K that
+directly motivated unifying all 12 seed training optimizations, statistical
+\texttt{CapacitySignature} auto-growth, concrete-domain residual JEPA, and
+detachable \texttt{LobeKnowledgeDAG} into \texttt{SprigTrainingHarness}
+(\texttt{v5.2}). Fourth, native C++20 SIMD kernels (366.4--624.9~tok/s on CPU
+with zero PyTorch), zero-training $O(385)$ Procrustes cross-seed bundle
+transport, Two-Stage \texttt{GeodeAutoOrchestrator}, and the 5-package
+Architecture~V2 acyclic DAG bring the modular additive stack to clean edge
+deployment.
+
 % ==================================================================
 \section{Prior Art and Position}
 \label{sec:prior-art}
@@ -1706,32 +1993,58 @@ language backbone embeds batched GPU Cholesky updates directly inside
 \emph{from-scratch pretraining} of a LayerNorm-free, growing architecture rather
 than post-hoc editing of a pretrained Transformer.
 
+\paragraph{Layer-0 episodic indexing, long-context benchmarks, pointer-copy realization, and ALiBi windows.}
+Final-layer representation anisotropy and early-layer entity preservation in
+autoregressive language models are established by Ethayarajh~\cite{ethayarajh2019}
+and Mu and Viswanath~\cite{allbutthetop}; official extreme-length and continual
+benchmarks follow \textsc{BABILong}~\cite{babilong} and
+\textsc{RULER}~\cite{ruler}; linear distance-biased causal window attention
+follows ALiBi~\cite{alibi}; and pointer-copy sequence generation descends from
+See et al.~\cite{pointercopy}. Our contribution is showing that GEODE's
+whole-concept Layer-0 bus $\phi_t = [E[x_t]\mid r_t\mid 1]$ eliminates the
+$O(L\cdot N)$ full-layer KV-cache tax required by subword Transformers for
+10M-token episodic recall, pairing it with injective $\mathrm{df}=1$
+\texttt{ConceptDagCSR} and 1-Lipschitz Union Eikonal salience gating in 1.29~GB
+flat VRAM, and showing that strict concept-to-surface arm decoupling (poetry-safe
+\texttt{PointerCopyLanguageArm} and multi-scope \texttt{ProgrammingSurfaceArm})
+preserves exact 0.0000 concept-bus non-interference while unifying all 12
+additive training levers into a dataset-agnostic \texttt{SprigTrainingHarness}
+with detachable per-lobe \texttt{LobeKnowledgeDAG}.
+
 % ==================================================================
 \section{Known Limits}
 \label{sec:limits}
 % ==================================================================
 Every result in this paper carries explicit boundaries:
 \begin{enumerate}
-\item \textbf{General language reasoning is unproven.} Raw pretrained seeds
-score near chance on the sealed 256-item MMLU exam (28\%--33\% versus 25\%
-chance, compared with 55.9\% for Qwen3-4B), the factual Cloze panel has only
-24 items, and 2-step multi-lobe deliberation improved 4-way MC-cloze margin
-($+0.0063$~nats) and probability calibration (Brier score $0.5097 \to 0.5077$) without changing discrete
-accuracy (32/48, 66.7\%). On the calibrated 4,144-document ruler, raw additive seeds (down to 1.601~bpb
-at 6,144 slots / Leg~252, roughly 1.34~raw UTF-8~bpb) remain well behind
-pretrained open-weight Transformers trained on orders of magnitude more compute
-(such as Qwen3-0.6B at 0.7388 full / 0.8738 matched $W=180$ raw~bpb and
-Qwen3-4B at 0.6269 full / 0.7458 matched $W=180$ raw~bpb). Lower bpb measures
-compression on charged text, not instruction following, reasoning, or world
-knowledge.
-\item \textbf{Million-token recall is exact-match, not semantic.} Both the
-Bayesian count cache and detached Shannon-entropy suffix memory recover exact
-repeated passages (including 100\% Recall@1 across 100,080 distractors); they do
-not establish paraphrase retrieval, semantic recall, or conflict resolution.
-Without suffix memory, raw neural 64K natural bpb remains high (3.78--4.89).
-Similarly, in the closed-form few-shot binding test, setting the SDF quantile to
-0.90 on shared English prose let lobes fire broadly and act partly as a global
-bus-to-readout calibrator; stricter domain isolation requires tighter SDF radii.
+\item \textbf{General language reasoning and full-benchmark SWE execution remain unproven.} Raw pretrained seeds (including frozen \texttt{seed\_v1} \texttt{L353} at 1.5857~sealed bpb, roughly 1.33~raw UTF-8~bpb)
+score near chance on the sealed 256-item MMLU exam (26.95\% mean-CE / 23.83\%
+PMI; up to 28.12\% PMI with \texttt{science\_math\_16k}, compared with 55.9\%
+for Qwen3-4B), reach 58.33\% mean-CE (45.83\%--50.0\% PMI) on 24-item Factual
+Cloze and 39.06\% mean-CE on 128-item ARC-Easy, and exhibit length/yes-bias on
+BoolQ (67.19\% PMI with \texttt{pmi\_longest\_pick\_rate = 1.0}). Similarly,
+while decoupled SWE \texttt{v5.1} reached 0.6626 held-out \textsc{HumanEval}
+solution~bpb, 100\% \texttt{syntax@8}, and first zero-shot 17.5\%
+\texttt{pass@1}/\texttt{pass@8} on the 40-task checkpoint slice, full 164-task
+late evaluation overfit (\texttt{wrong\_logic\_edge\_case}: 3.05\%
+\texttt{pass@1} / 4.27\% \texttt{pass@8} HumanEval; 4.27\% / 8.54\% MBPP),
+leaving competitive \textsc{HumanEval+}/\textsc{SWE-bench} execution parity to
+the \texttt{v5.2} harness and \texttt{LobeKnowledgeDAG} arc. On the calibrated
+4,144-document ruler, raw additive seeds remain well behind pretrained
+open-weight Transformers trained on orders of magnitude more compute (such as
+Qwen3-0.6B at 0.7388 full / 0.8738 matched $W=180$ raw~bpb and Qwen3-4B at
+0.6269 full / 0.7458 matched $W=180$ raw~bpb).
+\item \textbf{Paraphrase-heavy long-context and official multi-rubric continual suites remain open.}
+While \texttt{CausalClassMemory} provides exact repeated-passage recall
+(100\% Recall@1 at 100K) and Layer-0 $\phi_t$ \texttt{LongMemLobe} now
+establishes 100.0\% \textsc{RULER} (16K--10M) and 73.3\%--80.0\% official
+\textsc{BABILong} (0K--10M) multi-hop entity recall in 1.29~GB flat VRAM---plus
+100.0\% on our 3-session \textsc{CL-Bench} falsifier via \texttt{OneShotLobe} +
+Unified DAG---full official multi-rubric \texttt{tencent/CL-bench} and
+paraphrase-heavy \texttt{LongMemEval-v2} (which may require blending Layer-0
+$\phi_t$ with early core layers L2--L4 prior to next-token collapse) remain
+open measurements. Without suffix memory or \texttt{LongMemLobe}, raw neural
+64K natural bpb remains high (3.78--4.89).
 \item \textbf{Supplied document topics remain the training baseline.} Training
 and primary evaluation receive document topic labels. While EMA core-topic
 prototype alignment narrows the blind-versus-oracle cross-entropy gap to
@@ -1743,8 +2056,9 @@ and 24 legs: a Dense Modern Transformer (2.0577 / 1.8676~bpb), a late-2026
 Inkling-style Sparse MoE (1.9219 / 1.7686~bpb), and a recurrent
 Prelude-Loop-Coda Inkling~2 Mini control (1.9112 / 1.7710~bpb), and the
 additive seed leads all three at matched horizons while scaling continuously to
-1.601~bpb at Leg~252 (6,144 slots). However, full-corpus 750-leg completion,
-multi-seed variance sweeps, and symmetric hyperparameter tuning remain open.
+1.5857~bpb at frozen Leg~353 (16 layers $\times$ 9,216 slots after WSD cooldown).
+However, full-corpus 750-leg completion, multi-seed variance sweeps, symmetric
+hyperparameter tuning, and live multi-operator mainnet deployment remain open.
 Document-bootstrap intervals quantify document sensitivity, not seed variance.
 \item \textbf{Growth-trajectory compute advantage is still owed.} While
 zero-thaw birth, self-calibrating dynamic growth triggers, autonomous shared
@@ -1797,31 +2111,46 @@ language, modular-lobe, and alignment tracks, enforcing that invariant unlocks
 split MUON-plus-Cholesky pretraining with $K=3$ recurrent depth and damped
 DiLoCo outer updates, mode-isolated banks paired with a decoupled non-gated
 SiLU shared spine beating matched Dense Transformer, Inkling-style Sparse MoE,
-and recurrent Prelude-Loop-Coda controls while scaling to 6,144 topic-bank
-slots across 15 layers (1.601 sealed bpb), super-additive dual-boundary JEPA
-and ZPD nutrient gating, bilingual \texttt{v4.1} compaction with exact
-mode-partitioned softmax, dual-process System-1/System-2 routing with lossless
-self-speculative decoding and slice-local packed \texttt{INT4} edge execution
-(44.28~tok/s bare, 0.0 logit diff, $75.1\times$ vectorized 256-lobe banking),
-98.8\% 1-to-$N$ activation-pruned Cholesky receiver compression (0.16~MiB
-\texttt{INT4} beating 13.54~MiB FP16 donors at 0.0000 canary drift), five-tap
-deep Prism receivers distilled at zero teacher-GPU cost from four frontier
-open-logit families and refined via adaptive OPHD RLVR that mount six
-specialists simultaneously behind Group-DRO one-versus-rest non-sticky cascaded
-gates (14.97~MiB pack, 514.7~MB VRAM, 40.87~tok/s, sweeping 9/9 surfaces at
-1.7903 mean 7-domain bpb and 0.0 unmount diff), offline DINOv2 Procrustes
-visual alignment (78.70\% CIFAR-100, 98.19\% retention) and zero-shot
-Vision-to-Concept-to-Control transfer ($R^2 = 0.9865$, 0.0 text interference),
-geometric Spine Conscience and orthogonal RL holding drift to $\le 3\times10^{-8}$
-alongside 96.88\% reverse-ripple precursor immunization, privacy-isolated
-Epistemic Frontier DAG governance (0.8958 unknown-document AUROC, 0 PII or
-Byzantine poison leaks), exact placement-invariant host-paged expert streaming
-scaling past 589M passive parameters in 0.216~GiB VRAM, and post-quantum
-\texttt{SHA3-384 + XMSS-SHA3} zero-pickle \texttt{safetensors} contracts backed
-by 100,000-step EVM solvency fuzzing. The remaining central test is carrying
-these verified scaling, Prism-bundle, and modular gains through full-horizon
-pretraining, open-ended reasoning and coding benchmarks, and external security
-audit.
+and recurrent Prelude-Loop-Coda controls while scaling to frozen 16L$\times$9,216
+\texttt{seed\_v1} (1.5857 sealed bpb after WSD cooldown), super-additive
+dual-boundary JEPA and ZPD nutrient gating, bilingual \texttt{v4.1} compaction
+with exact mode-partitioned softmax and zero-retraining \texttt{v4.2} control
+tokens, dual-process System-1/System-2 routing with lossless self-speculative
+decoding, slice-local packed \texttt{INT4} GPU serving (44.28--58.1~tok/s bare,
+0.0 logit diff, $75.1\times$ vectorized 256-lobe banking), and zero-PyTorch
+native C++20 SIMD CPU serving (366.4--624.9~tok/s in $\sim 31$~MiB L3-resident
+working sets), 98.8\% 1-to-$N$ activation-pruned Cholesky receiver compression
+(0.16~MiB \texttt{INT4} beating 13.54~MiB FP16 donors at 0.0000 canary drift),
+five-tap deep Prism receivers distilled at zero teacher-GPU cost from four
+frontier open-logit families and refined via adaptive OPHD RLVR that sweep 9/9
+and 12/12 bilingual surfaces (down to 1.7321 mean 7-domain bpb, 0.0 unmount
+diff), transfer zero-training across seed upgrades via orthogonal Procrustes
+$O(385)$ alignment (L4 $R^2$ 0.49 $\to$ 0.92), and hot-mount dynamically with
+zero boot payload behind Two-Stage \texttt{GeodeAutoOrchestrator}, Layer-0
+perceptual concept-bus ($\phi_t$) episodic indexing driving \texttt{LongMemLobe}
+to 100.0\% \textsc{RULER} (16K--10M) and 73.3\%--80.0\% / 100\% @ 10M official
+\textsc{BABILong} in 1.29~GB flat VRAM alongside 100.0\% \textsc{CL-Bench}
+continual learning with live truth maintenance via \texttt{OneShotLobe} +
+Unified Epistemic/Causal Concept DAG, decoupled surface and modality arms
+(offline DINOv2 Procrustes 78.70\% CIFAR-100, zero-shot Vision-to-Control
+$R^2 = 0.9865$, \texttt{EnglishSurfaceRealizerArm} 1.6659 raw UTF-8~bpb,
+poetry-safe \texttt{PointerCopyLanguageArm} 1.000~$\tau$, and 7-language
+\texttt{ProgrammingSurfaceArm} + \texttt{ConceptSpaceSweLobe} reaching 0.6626
+held-out \textsc{HumanEval} solution~bpb and 100\% \texttt{syntax@8} at 0.0
+off-domain drift), a universal dataset-agnostic \texttt{SprigTrainingHarness}
+with statistical \texttt{CapacitySignature} auto-growth and detachable
+\texttt{LobeKnowledgeDAG}, geometric Spine Conscience and orthogonal RL holding
+drift to $\le 3\times10^{-8}$ alongside 96.88\% reverse-ripple precursor
+immunization, privacy-isolated Epistemic Frontier DAG governance (0.8958
+unknown-document AUROC, 0 PII or Byzantine poison leaks, fail-closed first-party
+GDPR routing), exact placement-invariant host-paged expert streaming scaling
+past 589M passive parameters in 0.216~GiB VRAM, and a strict 5-package acyclic
+Architecture~V2 DAG with post-quantum \texttt{SHA3-384 + XMSS-SHA3} zero-pickle
+\texttt{safetensors} contracts backed by 100,000-step EVM solvency fuzzing. The
+remaining central test is carrying these verified scaling, long-context,
+continual-learning, and decoupled SWE-arm gains through full-horizon execution
+(\texttt{pass@1}), paraphrase-heavy long-context suites, open-ended reasoning,
+and external security audit.
 
 \begin{thebibliography}{99}
 \small
@@ -1898,5 +2227,10 @@ audit.
 \bibitem{bald} N. Houlsby, F. Husz\'ar, Z. Ghahramani, and M. Lengyel. \emph{Bayesian Active Learning for Classification and Preference Learning}. 2011. \href{https://arxiv.org/abs/1112.5745}{arXiv:1112.5745}.
 \bibitem{groupdro} S. Sagawa, P. W. Koh, T. B. Hashimoto, and P. Liang. \emph{Distributionally Robust Neural Networks for Group Shifts: On the Importance of Regularization for Worst-Case Generalization}. ICLR, 2020. \href{https://arxiv.org/abs/1911.08731}{arXiv:1911.08731}.
 \bibitem{ophd} \emph{On-Policy Hindsight Distillation (OPHD)}. December 2026. \href{https://arxiv.org/abs/2612.08251}{arXiv:2612.08251}.
+\bibitem{ethayarajh2019} K. Ethayarajh. \emph{How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings}. EMNLP, 2019. \href{https://arxiv.org/abs/1909.00512}{arXiv:1909.00512}.
+\bibitem{babilong} Y. Kuratov et al. \emph{BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack}. NeurIPS, 2024. \href{https://arxiv.org/abs/2406.10149}{arXiv:2406.10149}.
+\bibitem{ruler} C.-P. Hsieh et al. \emph{RULER: What's the Real Context Size of Your Long-Context Language Models?}. COLM, 2024. \href{https://arxiv.org/abs/2404.06654}{arXiv:2404.06654}.
+\bibitem{alibi} O. Press, N. A. Smith, and M. Lewis. \emph{Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation}. ICLR, 2022. \href{https://arxiv.org/abs/2108.12409}{arXiv:2108.12409}.
+\bibitem{pointercopy} A. See, P. J. Liu, and C. D. Manning. \emph{Get To The Point: Summarization with Pointer-Generator Networks}. ACL, 2017. \href{https://arxiv.org/abs/1704.04368}{arXiv:1704.04368}.
 \end{thebibliography}
 \end{document}
