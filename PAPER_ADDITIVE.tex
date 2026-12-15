@@ -18,16 +18,17 @@
 \newcommand{\stale}[1]{\textnormal{\footnotesize\textcolor{muted}{[\textbf{Stale:} #1]}}}
 
 \hypersetup{
-  pdftitle={Additive Networks: Solvable Linear-in-Output Architectures for Growing Language Backbones, Constant-Memory Episodic Recall, and Modular Specialization},
+  pdftitle={Additive Networks: Master Technical Report},
   pdfauthor={Moazzam Abdullah Khan},
-  pdfsubject={Scientific inquiry into LayerNorm-free additive architectures, closed-form Cholesky training, Horvitz-Thompson selective pretraining, Layer-0 episodic memory, and zero-interference modular composition}
+  pdfsubject={Master Technical Report on LayerNorm-free additive architectures, closed-form Cholesky training, Horvitz-Thompson selective pretraining, Layer-0 episodic memory, and zero-interference modular composition}
 }
 
-\title{\bfseries Additive Networks\\[0.4em]
+\title{\bfseries Additive Networks: Master Technical Report\\[0.4em]
 \large Solvable Linear-in-Output Architectures for Growing Language Backbones,\\
-Constant-Memory Episodic Recall, and Zero-Interference Modularity}
+10M-Token Episodic Memory, Selective Pretraining, and Zero-Interference Modularity}
 \author{Moazzam Abdullah Khan\\[0.3em]
-\normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}}
+\normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
+\footnotesize\textcolor{muted}{Machine-Learning Research Technical Report (Pre-Release Working Draft --- Revision r42)}}
 \date{December 15, 2026}
 
 \begin{document}
@@ -57,6 +58,44 @@ $0.11$--$0.24$~bpb; matched single-worker 24-leg parity, re-verification of
 early pre-Leg-200 auxiliary claims on finished seeds, and frontier-scale
 pretraining remain open and are explicitly scoped.
 \end{abstract}
+
+\vspace{0.5em}
+\noindent\fcolorbox{accent!45}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Document Role, Verification Policy, and Conference Spin-Out Map.}
+This document serves as the \textbf{Master Technical Report} for the
+\emph{Additive Networks} machine-learning research program, consolidating the
+full integrated architecture, controlled ablations, and explicitly falsified
+hypotheses in one timestamped record (decentralized network serving, privacy
+vaults, and post-quantum settlement are separated into the companion system
+whitepaper, \texttt{WHITEPAPER\_GEODE}). All auxiliary claims originally
+measured on pre-Leg-200 checkpoints are marked \stale{pre-L200} pending
+finished-seed re-execution, and \emph{every} claim and evaluation harness will
+undergo an independent end-to-end re-audit prior to public archival release.
+For peer-reviewed 8--9 page conference submissions (NeurIPS/ICML/ICLR), each
+core scientific contribution isolates cleanly into a focused standalone paper:
+\begin{center}
+\vspace{-0.35em}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\bfseries}l >{\raggedright\arraybackslash}p{7.8cm} l @{}}
+\toprule
+Spin-Out Track & Focused Single-Hypothesis Conference Paper & Report Sections\\
+\midrule
+Paper A (Memory) & Layer-0 perceptual concept buses vs.\ autoregressive cone collapse (10M recall in 1.25~GB VRAM) & \S\ref{sec:memory}, \S\ref{sec:results}\\
+Paper B (Pretraining) & \texttt{S1-HT}: forgetting-free selective pretraining via spine screening \& Horvitz--Thompson anchors & \S\ref{sec:decision19}, Fig.~\ref{fig:s1ht-plot}\\
+Paper C (Architecture) & Minimal LayerNorm-free linear-in-output backbone with split Muon + Cholesky \& \texttt{Loop-v2} & \S\ref{sec:backbone}, \S\ref{sec:results}\\
+Paper D (Modularity) & Zero-interference Eikonal lobes, real-donor Cholesky pruning, $O(D)$ Procrustes \& \texttt{DSReg} folding & \S\ref{sec:modularity}, Table~\ref{tab:modularity-summary}\\
+\bottomrule
+\end{tabular}
+\vspace{-0.35em}
+\end{center}
+\end{minipage}}
+
+\vspace{0.4em}
+{\small\setcounter{tocdepth}{2}\tableofcontents}
+\vspace{0.6em}
 
 % ==================================================================
 \section{Introduction: Four Coupled Failures and One Invariant}
