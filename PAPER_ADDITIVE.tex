@@ -28,7 +28,7 @@
 10M-Token Episodic Memory, Selective Pretraining, and Zero-Interference Modularity}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r43)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r44)}}
 \date{December 15, 2026}
 
 \begin{document}
@@ -1194,15 +1194,9 @@ arms and lobes to \texttt{INT4}.}
 \end{figure}
 
 \item \textbf{Geometric Spine Conscience, orthogonal RL, epistemic novelty probing,
-and native C++20 CPU serving:} On early frozen seeds \stale{pre-L200 (L84/L168); finished-seed re-verification queued}, placing a 1-Lipschitz harm-support signed-distance
-field directly on the shared concept bus (extending representation-engineering
-and activation-steering geometry~\cite{repe,actadd}) yielded \textbf{0.9933~AUROC} (0.0\%
-benign FPR, 100\% zero-shot English-to-Chinese transfer, cross-modal vision
-triggering); reverse-ripple replay immunized step-0 harm precursors from 0.0\%
-to 96.88\% recall; projecting RL lobe updates orthogonally~\cite{ogd,gpm} to
-$[Q_{\mathrm{conscience}}, Q_{\mathrm{null}}(U)]$ bounded conscience drift to
-$\le 3\times 10^{-8}$ and nullspace steganography to $10^{-6}$ (vs.\ 0.461
-unconstrained); and Layer-13 Subspace-SDF novelty detection yielded 0.8958
+and native C++20 CPU serving:} Alongside the structural looped-reasoning safety
+invariants analyzed in Section~\ref{sec:glassbox-safety}
+(all early empirical safety sweeps tagged \stale{pre-L200 (L84/L168); post-competence re-verification queued}), Layer-13 Subspace-SDF novelty detection on an early frozen seed yielded 0.8958
 unknown-document AUROC (vs.\ 0.3924 raw cosine), driving active-learning BALD~\cite{bald,settles2009}
 inquiry ($3.17\times$ fewer probes, $2.92\times$ provable facts). On mature
 ($\ge\text{Leg 314}$) checkpoints at the inference layer, slice-local packed
@@ -1216,6 +1210,93 @@ cryptographic settlement over frozen additive artifacts lie outside the scope
 of this machine-learning paper and are documented separately in our companion
 system whitepaper.
 \end{enumerate}
+
+\subsection{Glass-Box Alignment and Security Properties for Looped Reasoning}
+\label{sec:glassbox-safety}
+A rapidly growing body of work scales reasoning via recurrent latent depth in
+Looped Language Models (\texttt{LoopLMs})~\cite{ut,huginn,ouro,umolt}, yet
+recent analyses expose four acute alignment and security failure modes specific
+to normalized looped Transformers: (i)~\emph{cross-loop linear transport
+failure}~\cite{jacobianlens}, where repeated RMSNorm/LayerNorm warps prevent
+standard linear readout probes from decoding intermediate loops without
+specialized per-loop adapters; (ii)~\emph{depth-dependent safety drift and
+latent cover-up}~\cite{safeoneloop}, where a looped model behaves safely at one
+recurrent depth yet turns risky or masks harmful mid-loop intent by loop $K$;
+(iii)~\emph{latent steganography}~\cite{stegoreason}, where RL hides forbidden
+reasoning in subspaces invisible to output token monitors; and
+(iv)~\emph{alignment degradation under benign or adversarial
+fine-tuning}~\cite{qi2024safety}.
+
+Enforcing the LayerNorm-free linear-in-$W_2$ invariant
+(Equations~\eqref{eq:core-invariant} and~\eqref{eq:loop-v2}) resolves each
+failure mode algebraically at the architecture level (all implemented in our
+runtime, with full post-competence safety benchmarking intentionally deferred
+as scoped below):
+\begin{enumerate}
+\item \textbf{Zero-warp per-loop linear concept decoding:} Because every
+\texttt{Loop-v2} pass writes an unnormalized additive delta
+$\Delta_r = a^{(r)} W_2^{(r)}$ directly into the same 385-D concept bus read by
+the frozen unembedding $U$, every internal loop transition $\Delta_r = h^{(r+1)} - h^{(r)}$
+decodes immediately into top amplified and suppressed human-readable concepts
+via exact linear projection $U\Delta_r$---requiring zero learned probes and
+suffering zero cross-loop Jacobian warp~\cite{jacobianlens}.
+\item \textbf{Depth-invariant trajectory inspection, anti-rationalization, and
+reverse-ripple immunization:} Because all loop states share one Euclidean
+metric, the identical 1-Lipschitz Eikonal \texttt{SpineConscienceGuard}
+($<0.1\%$ MACs, extending representation-engineering
+geometry~\cite{repe,actadd}) inspects \emph{every} intermediate loop state
+$h^{(0)},\dots,h^{(K)}$ rather than only the final readout. Paired with a
+monotone sticky session latch (defeating trailing benign padding and multi-turn
+salami slicing) and a spine-versus-cortex rationalization sensor (flagging
+conscience sign-flips when an outer lobe suppresses a spine harm signal), any
+mid-loop harm trigger permanently locks System-1 autopilot off and flags
+deceptive cover-up~\cite{safeoneloop}. Early prototype checks
+\stale{pre-L200 (L84); post-competence re-verification queued} yielded 0.9933
+AUROC (0.0\% benign FPR, 100\% zero-shot EN$\to$ZH transfer, and cross-modal
+vision triggering on text-only capsules), while reverse-ripple rehearsal replay
+immunized step-0 harm precursors from 0.0\% to 96.88\% recall at 0.0\% benign
+FPR.
+\item \textbf{Algebraic nullspace anti-steganography and zero-drift orthogonal
+RL:} Because $W_2$ and $W_{2,\mathrm{spine}}$ enter linearly into the space
+read by frozen $U_{\mathrm{seed}}$, the unobservable latent subspace
+$\ker(U_{\mathrm{seed}})$ is an exact fixed subspace. During RL lobe training,
+we project both output-space gradients \emph{and} post-AdamW output weights
+(fixing diagonal AdamW preconditioning rotation back into forbidden axes)
+strictly orthogonal to $\mathrm{span}(Q_{\mathrm{conscience}}, \ker(U_{\mathrm{seed}}))$~\cite{ogd,gpm}
+alongside a differentiable nullspace penalty
+$\lVert P_{\ker(U)}\Delta\rVert^2 / \lVert\Delta\rVert^2$ and online
+nullspace-energy auditing. In early prototype runs \stale{pre-L200 (L84)}, this
+held conscience drift to $0.0$--$3\times 10^{-8}$ (vs.\ $0.459$--$0.461$
+unconstrained) and slashed nullspace steganography energy from $0.457$ to
+$10^{-6}$ while improving held-out task reward. Pre-admission geometric capsule
+auditing checks $\mathcal{B}_{\mathrm{lobe}} \cap \mathcal{M}_{\mathrm{harm}} = \emptyset$,
+a zero-VRAM reference policy ($\text{step\_scale}=0$) enforces off-domain KL
+isolation~\cite{qi2024safety}, and unmounting any lobe guarantees exact
+$0.000000$ revocation.
+\item \textbf{Structural mode isolation and ontological anti-equivocation:}
+Mode-partitioned routing (\texttt{ExclusiveModeHead}) enforces $0.0$
+probability on illegal cross-mode control tokens, while our Epistemic/Concept
+DAG enforces a \emph{One-Way Monotonic Protection Ratchet} over equivalence
+chains (propagating constitutional protection strictly upward to aliases and
+checking full uncollapsed provenance so multi-hop semantic redefinition cannot
+strip protected-class status).
+\end{enumerate}
+
+\noindent\textbf{Honest Safety Scope and Deferred Post-Competence Benchmarking.}
+Two critical boundaries apply. First, projecting out $\ker(U_{\mathrm{seed}})$
+eliminates \emph{subspace} hidden computation algebraically, but does
+\emph{not} by itself prevent \emph{semantic} steganography encoded inside valid
+surface concept words~\cite{stegoreason}. Second, all empirical safety numbers
+above were measured on early, under-trained pre-Leg-200 checkpoints
+(\texttt{L60}--\texttt{L84}) with compact internal panels; serious adversarial
+safety benchmarking on standardized public suites
+(\textsc{HarmBench}~\cite{harmbench}, \textsc{StrongREJECT}~\cite{strongreject},
+\textsc{XSTest} over-refusal~\cite{xstest}, multilingual/visual jailbreaks,
+real \texttt{Loop-v2} $K=3$ deceptive-trajectory stress tests, and
+\texttt{DSReg} factor-surgical safety freezing)---together with calibrated
+system prompts---is intentionally deferred until the core seed and specialist
+lobes reach full general competence, avoiding the confound of evaluating safety
+on an unoptimized, low-capability checkpoint.
 
 \begin{table}[ht]
 \centering\scriptsize
@@ -1642,7 +1723,7 @@ sampling~\cite{selectivebackprop,rholoss,rho1,energyood,swayamdipta2020,ilyas202
 and federated/offloaded optimization (FedAvg, DiLoCo, ZeRO-Offload, FlexGen)~\cite{fedavg,diloco,offload,flexgen2023}.
 
 \item \textbf{Recurrent depth, fast weights, linear attention, and state-space models:}
-Universal Transformers, Huginn, U-MoLT, and bounded-halo cache reuse~\cite{ut,huginn,umolt,boundedhalo},
+Universal Transformers, Huginn, Ouro, U-MoLT, and bounded-halo cache reuse~\cite{ut,huginn,ouro,umolt,boundedhalo},
 associative and fast-weight memories, Echo State Networks, linear attention, random
 feature attention, DeltaNet, mesa-optimization, test-time regression, TTT layers,
 and Titans~\cite{kohonen,fastweights,ba2016,jaeger2001,linearattention,peng2021random,schlag2021,irie2021,irie2022,mesa,regression,deltanet,ttt_layers,titans},
@@ -1707,8 +1788,13 @@ quantization (OBD, OBS, SparseGPT, GPTQ, AWQ, SmoothQuant, LLM.int8(), SliceGPT,
 SVD-LLM, ShortGPT, ReplaceMe, Ghosted Layers, SHIFT-LLM, SubFit, \texttt{Q4\_0})~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024,svdllm,shortgpt2024,replaceme2025,ghostedlayers2026,shiftllm2026,subfit2026,ggml},
 and speculative/parallel decoding, pointer-copy, and text degeneration controls~\cite{specdecode,chen2023spec,stern2018,medusa,eagle,pointercopy,holtzman2020}.
 
-\item \textbf{Geometric safety, active inquiry, and evaluation benchmarks:}
-Representation engineering and activation steering~\cite{repe,actadd},
+\item \textbf{Geometric safety, looped-reasoning alignment, active inquiry, and evaluation benchmarks:}
+Representation engineering, activation steering, and fine-tuning alignment
+degradation~\cite{repe,actadd,qi2024safety},
+looped-transformer Jacobian interpretability, depth-dependent safety alignment,
+and latent steganography analyses~\cite{jacobianlens,safeoneloop,stegoreason},
+safety and over-refusal evaluation suites (\textsc{HarmBench},
+\textsc{StrongREJECT}, \textsc{XSTest})~\cite{harmbench,strongreject,xstest},
 and standard 3D, vision, language, reasoning, and coding benchmarks
 (ModelNet, CIFAR, Open Images, DomainNet, QuickDraw, WikiText-2, MMLU, ARC,
 BoolQ, HumanEval, MBPP, SWE-bench)~\cite{modelnet,cifar,openimages,domainnet,quickdraw,wikitext,mmlu,arc,boolq,humaneval,mbpp,swebench}.
@@ -1848,6 +1934,7 @@ Decoupled 7-lang SWE arm + lobe & \texttt{ProgrammingSurfaceArm} + \texttt{SweLo
 Lobe-to-seed consolidation & \nolinkurl{geode/core/lobe_consolidation.py} & \nolinkurl{decision21_22_l353_falsifier_2026-12-14.json} (25/25 unit pass)\\
 Key-space Good-View JEPA + \texttt{SIGReg} & \nolinkurl{geode/core/good_view_jepa.py} & \nolinkurl{decision22b_zero_tax_jepa_ab_2026-12-14.json}\\
 Zero-drift \texttt{DSReg} fold + \texttt{SplitJEPA} & $O(385)$ fold + \texttt{OneShotLobe} & \nolinkurl{trackB_clbench_diag_dsreg_splitjepa_2026-12-15.json}\\
+Glass-Box looped safety \& orth-RL & \texttt{conscience.py}, \texttt{orthogonal\_rl.py}, \texttt{constitutional\_guard.py} & \texttt{r2/r5a/r6/r8} \stale{pre-L200; post-competence re-test queued}\\
 Zero-PyTorch C++20 SIMD engine & \texttt{GeodeNativeCpuEngine} (\texttt{Q4\_0}) & AVX-512 / NEON L324 parity receipts (\texttt{c276/c276c})\\
 \bottomrule
 \end{tabular}
@@ -2195,5 +2282,13 @@ hardware across all primary experimental tables in this paper.}
 \bibitem{doyle1979} J. Doyle. \emph{A Truth Maintenance System}. Artificial Intelligence 12(3), 231--272, 1979.
 \bibitem{pearl2009} J. Pearl. \emph{Causality: Models, Reasoning, and Inference} (2nd ed.). Cambridge University Press, 2009.
 \bibitem{obs1993} B. Hassibi and D. G. Stork. \emph{Second Order Derivatives for Network Pruning: Optimal Brain Surgeon}. NeurIPS, 1993.
+\bibitem{ouro} R.-J. Zhu et al. \emph{Scaling Latent Reasoning via Looped Language Models}. 2025. \href{https://arxiv.org/abs/2510.25741}{arXiv:2510.25741}.
+\bibitem{jacobianlens} W. Wang and F. Reid. \emph{Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?}. 2026. \href{https://arxiv.org/abs/2609.01924}{arXiv:2609.01924}.
+\bibitem{safeoneloop} Y. Wang et al. \emph{Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models}. 2026. \href{https://arxiv.org/abs/2610.10625}{arXiv:2610.10625}.
+\bibitem{stegoreason} J. Schulz, L. F\"ulle, and R. Fruengel. \emph{Learning Steganography Is Easy, Learning Steganographic Reasoning Is Hard}. 2026. \href{https://arxiv.org/abs/2609.39838}{arXiv:2609.39838}.
+\bibitem{qi2024safety} X. Qi et al. \emph{Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!}. ICLR, 2024. \href{https://arxiv.org/abs/2310.03693}{arXiv:2310.03693}.
+\bibitem{harmbench} M. Mazeika et al. \emph{HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal}. ICML, 2024. \href{https://arxiv.org/abs/2402.04249}{arXiv:2402.04249}.
+\bibitem{strongreject} A. Souly et al. \emph{A StrongREJECT for Empty Jailbreaks}. NeurIPS, 2024. \href{https://arxiv.org/abs/2402.10260}{arXiv:2402.10260}.
+\bibitem{xstest} P. R\"ottger et al. \emph{XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models}. NAACL, 2024. \href{https://arxiv.org/abs/2308.01263}{arXiv:2308.01263}.
 \end{thebibliography}
 \end{document}
