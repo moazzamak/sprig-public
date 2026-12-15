@@ -1035,14 +1035,19 @@ $+0.16$~bpb even with 58\% more parameters. Exploiting linearity in
 $W_3$ (in the lineage of second-order Hessian pruning~\cite{lecun1990,obs1993,sparsegpt,slicegpt2024}
 and post-training activation-aware quantization~\cite{gptq,awq,smoothquant,llmint8}), a \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted
 joint channel pruning followed by an exact FP64 Cholesky re-solve of $W_3$
-before blockwise \texttt{INT4} packing. On early small-slice donors
-($\sim 200\text{K}$ tokens; tool slice entropy $0.070$~bpb), this compressed
-three over-allocated 13.54~MiB FP16 receivers by 98.8\% into one 0.16~MiB
-\texttt{INT4} receiver ($84\times$ smaller, $8\times$ fewer MACs, 0.0000 canary
-drift); crucially, 90.6\% of that byte cut came from merging three over-allocated
-donors plus $4\times$ \texttt{INT4} quantization, so real high-entropy donor
-re-verification (expected lossless knee $\sim 70\%$--$85\%$ vs.\ FP16, or
-$2\times$--$4\times$ past \texttt{INT4} PoE) is queued before public release.
+before blockwise \texttt{INT4} packing. While an early small-slice prototype
+(\texttt{L97}/\texttt{L155}, $\sim 200\text{K}$ low-entropy tokens) reached
+98.8\% byte reduction ($13.54\to 0.16$~MiB \texttt{INT4}, 90.6\% from merging
+three over-allocated donors plus $4\times$ \texttt{INT4}), we explicitly retire
+that figure as a lossless compression headline: a subsequent domain-routed
+zero-SGD FP64 Cholesky sweep on four lightweight 6-layer \texttt{L353} donors
+(28.39~MB FP16 / 7.98~MB \texttt{INT4} PoE total) retained $\sim 70\%$--$76\%$
+of multi-domain gain in seconds at $-71.9\%$ to $-85.9\%$ vs.\ FP16 ($1\times$--$2\times$
+vs.\ \texttt{INT4} PoE, 0.0000 unmount drift), but trailed separate gated
+specialists by $+0.105$ to $+0.292$~bpb without key-polish SGD. True
+frontier-scale donor compression (distilling top-5 2026 frontier models such as
+Qwen4-35B, DeepSeek~V4.1~Flash, and GLM-5.3 against separate gated \texttt{INT4}
+PoE) is queued post-competence.
 
 \item \textbf{Zero-GPU cross-tokenizer open-logit distillation~\cite{hinton2015} and hindsight
 Reinforcement Learning with Verifiable Rewards (RLVR):} Collapsing multi-subtoken BPE teacher distributions onto exact
@@ -1080,19 +1085,22 @@ Every surface modality attaches via private readouts so text interference stays
 exact $0.0000$, turning the frozen LayerNorm-free seed into a permanent
 \emph{Freeze-and-Snap} shared concept hub (anchored on bilingual EN/ZH concepts
 in September 2026; contrasted with joint multimodal pretraining~\cite{clip,imagebind,platonic}).
-On early frozen seeds (\texttt{L60}--\texttt{L118}) \stale{pre-L200; finished-seed re-snap queued}, an
-RMS-matched \texttt{DINOv2}~\cite{dinov2} vision arm mapped raw images directly
-onto frozen text concept coordinates at \textbf{91.7\% nearest-concept top-1}
-($\cos=0.9369$, $R^2=0.7849$, 0.0 text interference); offline \texttt{DINOv2}
-orthogonal Procrustes alignment retained 98.19\% of raw CIFAR-100 accuracy
-(78.70\% top-1, 95.75\% top-5, $4.2\times 10^{-14}$ orthogonality error, and
-0.9599 mean cosine / 75\% top-5 on 80$\to$20 unseen classes); and an
-independently trained vision arm drove a 32-D control output arm
-\emph{zero-shot} through the frozen concept bus with \textbf{0 joint multimodal
-training steps} ($R^2=0.9865$, 100\% top-1, 0.0 text interference). On the
-finished Leg-353 seed, a 104~ms closed-form Procrustes snap already verifies
-zero-training \texttt{DINOv2} $\to$ concept retrieval ($R@1=16.0\%$, $32\times$
-chance; $R@10=54.5\%$). Inside
+On our frozen GA \texttt{seed\_v2} (\texttt{L353} consolidated spine, zero
+multimodal pretraining), a single 188.4~ms closed-form FP64 orthogonal
+Procrustes bridge maps frozen \texttt{DINOv2-small}~\cite{dinov2} features onto
+frozen \texttt{seed\_v2} concept coordinates at \textbf{75.73\% top-1 / 92.80\%
+top-5} across all 10,000 official CIFAR-100 test images (\textbf{93.61\%}
+retention vs.\ an 80.90\% \texttt{DINOv2} linear probe, exact $0.0000$ text
+interference); attaching an independent 32-D \texttt{SprigStack} control output
+arm trained strictly on text concept embeddings (zero images seen) yields
+\textbf{62.50\% top-1 / 79.25\% top-5} ($62.5\times$ chance) \emph{zero-shot}
+100-class Vision$\to$Concept$\to$Control transfer ($6\times 10^{-7}$
+\texttt{safetensors} roundtrip diff, $0.0000$ text drift); and on
+\texttt{Flickr8k} ($N{=}200$ held-out), a 21.5~ms Procrustes snap hits 11.5\%
+$R@1$ ($23\times$ chance) / 44.5\% $R@10$ (16.0\% $R@1$ / 54.5\% $R@10$ on
+104~ms \texttt{L353} $\phi_t$). Earlier smaller-scale prototypes
+(\texttt{L60}--\texttt{L118}) had shown 91.7\% 10-class vision-to-concept top-1
+and 100\% 10-class zero-shot control transfer. Inside
 \texttt{SprigStack} itself (on finished Leg-353), applying Good-View invariance plus uncentered
 \texttt{scalar\_rms} Epps--Pulley~\cite{eppspulley1983} \texttt{SIGReg}~\cite{lejepa,lejepaworld,platonicjepa}
 (building on covariance/redundancy collapse regularizers~\cite{vicreg,barlowtwins}
@@ -1271,10 +1279,17 @@ FPR.
 RL:} Because $W_2$ and $W_{2,\mathrm{spine}}$ enter linearly into the space
 read by frozen $U_{\mathrm{seed}} \in \mathbb{R}^{V \times D}$, any
 unobservable or low-visibility readout directions form a fixed linear subspace.
-While tall production $U_{\mathrm{seed}}$ ($V \gg D$) is typically full column
-rank ($\ker(U_{\mathrm{seed}}) = \{0\}$), covert latent channels instead reside
-in its low-singular-value spectral tail
-$Q_{\mathrm{tail}} = \{v_j : \sigma_j < \tau_{\mathrm{tail}}\sigma_1\}$.
+While tall production $U_{\mathrm{seed}}$ ($V \gg D$) is full column
+rank---verified by exact FP64 thin SVD on GA \texttt{seed\_v2}'s trained
+\texttt{ExclusiveModeHead}: \texttt{mode\_0\_concept} ($61{,}546\times 385$) has
+$\mathrm{rank}{=}385$, $\dim\ker{=}0$, $\kappa{=}362.95$ ($\sigma_1{=}1{,}767.2$
+frequency-bias axis, 384 semantic axes spanning $81.5\to 4.87$), whereas
+small-vocab \texttt{mode\_1\_spelling} ($258\times 385$) exhibits a genuine
+\textbf{127-D exact nullspace} ($\mathrm{rank}{=}258$, $\dim\ker{=}127$)---covert
+latent channels reside in the low-singular-value spectral tail
+$Q_{\mathrm{tail}} = \{v_j : \sigma_j < \tau_{\mathrm{tail}}\sigma_2\}$ during
+concept mode and in exact $\ker(U_{\mathrm{mode}})$ during small-vocab control
+or spelling modes.
 During RL lobe training, we project both output-space gradients \emph{and}
 post-AdamW output weights (fixing diagonal AdamW preconditioning rotation back
 into forbidden axes) strictly orthogonal to
@@ -1351,11 +1366,12 @@ Key-space \texttt{SIGReg} + NCM-nullspace & L353 & GSM8K / HumanEval & $-0.0039$
 Zero-drift \texttt{DSReg} fold + \texttt{SplitJEPA} & \texttt{seed\_v2} & 24-task \textsc{CL-Bench} & $4\times 10^{-8}$ 6L fold drift; \texttt{hit@50} 29.9\%$\to$39.2\% (30.7~ms) & $4\times 10^{-8}$\\
 English / PointerCopy surface arms & L353 & WikiText-2 / poetic inv. & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ ($249.5\times$ CPU) & 0.0000\\
 Zero-PyTorch C++20 SIMD CPU engine & L324 & Real 16L$\times$9,216 & 366.4--533.1~tok/s (490.6--624.9 L3-resident; 30.9~MiB) & 0.0000\\
+DINOv2 Vision + 100-cls Control hub & \texttt{seed\_v2} & CIFAR-100 / Flickr8k & 75.73\% top-1 (93.6\% ret., 188~ms); 62.5\% 0-shot ctrl & 0.0000\\
+4-lobe zero-SGD Cholesky Pareto & L353 & 28.4~MB 4-dom lobes & 70\%--76\% gain at $-72\%$--$-86\%$ vs.\ FP16 ($+0.105$--$0.292$ vs.\ PoE) & 0.0000\\
+\texttt{ExclusiveModeHead} FP64 SVD & \texttt{seed\_v2} & Mode 0 / Mode 1 $U$ & Mode 0 rank 385 ($\kappa{=}363$); Mode 1 exact 127-D null & 0.0000\\
 \midrule
-\multicolumn{5}{@{}l@{}}{\textit{Early pre-Leg-200 auxiliary claims (explicitly tagged \texttt{[Stale: pre-L200]}; finished-seed re-verification queued)}}\\
+\multicolumn{5}{@{}l@{}}{\textit{Early pre-Leg-200 auxiliary claims (explicitly tagged \texttt{[Stale: pre-L200]}; post-competence re-verification queued)}}\\
 \midrule
-1-to-3 Cholesky pruning (\texttt{INT4}) & L97 / L155 & 200K small code/math/tool & 13.54$\to$0.16~MiB (98.8\%; 90.6\% merge+INT4) & 0.0000\\
-DINOv2 Vision + Control Procrustes hub & L60--L118 & CIFAR-10/100 + 32-D Ctrl & 91.7\% / 78.7\% top-1; 0-step $R^2{=}0.9865$ (L353 Flickr $R@10{=}54.5\%$) & 0.0000\\
 Spine Conscience + Orth-RL + SDF BALD & L84 / L168 & 240-pair harm / OOD DAG & 0.9933 AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD AUROC & 0.0000\\
 \bottomrule
 \end{tabular}%
@@ -1476,7 +1492,7 @@ Decoupled recurrent neck ($K=2$, $K=3$) & Settled / 6L & \textbf{-0.0133} ($K=2$
 Dual-boundary JEPA + ZPD gate ($B=16\text{K}$) & 6-leg A/B & \textbf{-0.03754~bpb}, \textbf{-0.1226} concept nats & $-19.8\%$ wall time; 0 serving MACs\\
 Detached Shannon-entropy suffix cache (2--8) & 1,024 steps & \textbf{-0.0598} sealed; \textbf{-1.784} @ 64K & Bit-identical backbone gradients\\
 Damped DiLoCo ($\eta=0.5, \beta=0.5$) + WSD & 2--4 workers & \textbf{1.7772~bpb} vs.\ FedAvg 1.7825 & Undamped outer Muon regressed 1.8359\\
-1-to-3 Cholesky channel pruning (\texttt{INT4}) & 3 FP16 donors & 0.16~MiB (98.8\% cut) \stale{pre-L200} & Small slices; real-donor re-test queued\\
+4-lobe zero-SGD Cholesky (\texttt{INT4}) & 28.4~MB FP16 & 7.98--3.99~MB ($-72\%$--$-86\%$) & 70--76\% gain vs.\ bare; frontier-donor sweep queued\\
 $O(385)$ Procrustes cross-seed transport & L288 $\to$ L312 & L4 $R^2$ \textbf{0.49 $\to$ 0.92} (12.3~s, 0 data) & Beats 9/12 zero-retrain; $GL(385)$ +0.084\\
 6-rx Group-DRO non-sticky bundle & 16L frozen seed & \textbf{1.7321} mean 7-dom; \textbf{12/12} bilingual & 514--520~MB VRAM, 37--41~tok/s, 0.0 diff\\
 Vectorized conservation-transfer sleep & 25 layers & \textbf{50,000$\times$} faster (150~s $\to$ 3~ms) & 68.7\% shared var at +0.000058~bpb\\
@@ -1530,8 +1546,9 @@ Official \textsc{BABILong} \texttt{qa3} (three-hop) & 58.0\% & 54.0\% & 58.0\% &
 Official \textsc{BABILong} \texttt{qa4} (relations) & 62.0\% & 61.0\% & 64.0\% & 63.0\% & 62.0\% & 50.0\% & -- & 60.3\% & 1.25~GB\\
 Official \textsc{BABILong} \texttt{qa5} (three args) & 94.0\% & 83.0\% & 91.0\% & 92.0\% & 91.0\% & 100.0\% & -- & 91.8\% & 1.25~GB\\
 \midrule
-\textbf{\textsc{BABILong} Avg (QA1--QA5, $N=2{,}554$)} & \textbf{69.4\%} & \textbf{66.6\%} & \textbf{69.8\%} & \textbf{69.6\%} & \textbf{70.0\%} & \textbf{70.0\%} & \textbf{75.0\%}$^{\star}$ & \textbf{69.2\%}$^{\dagger}$ & \textbf{1.25~GB}\\
-Ablation: 16-layer $h_{\mathrm{final}}$ encoder & \multicolumn{8}{c}{65.3\% vs.\ 73.3\% matched small-slice Layer-0 $\phi_t$ ($-8.0$~pts; $9.4\times$ slower; full-$N$ pending)} & 1.38~GB\\
+\textbf{\textsc{BABILong} \texttt{v7} Avg (\texttt{seed\_v1}, $N=2{,}554$)} & \textbf{69.4\%} & \textbf{66.6\%} & \textbf{69.8\%} & \textbf{69.6\%} & \textbf{70.0\%} & \textbf{70.0\%} & \textbf{75.0\%}$^{\star}$ & \textbf{69.2\%}$^{\dagger}$ & \textbf{1.25~GB}\\
+\textbf{\textsc{BABILong} \texttt{v8} Avg (\texttt{seed\_v2}, $N=2{,}570$)} & \textbf{68.6\%} & \textbf{68.0\%} & \textbf{70.0\%} & \textbf{69.6\%} & \textbf{69.4\%} & \textbf{76.0\%} & \textbf{75.0\%}$^{\ddagger}$ & \textbf{70.3\%}$^{\dagger}$ & \textbf{1.27~GB}\\
+Ablation: 16-layer $h_{\mathrm{final}}$ encoder & \multicolumn{8}{c}{65.3\% vs.\ 73.3\% matched small-slice Layer-0 $\phi_t$ ($-8.0$~pts; $9.4\times$ slower)} & 1.38~GB\\
 \midrule
 Held-out \textsc{RULER} \texttt{MK-NIAH} ($N=57$) & -- & -- & \textbf{100.0\%} & -- & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & 1.25~GB\\
 Held-out \textsc{RULER} 3-hop \texttt{VT} ($N=57$) & -- & -- & \textbf{100.0\%} & -- & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & 1.25~GB\\
@@ -1544,12 +1561,17 @@ Held-out \textsc{RULER} \texttt{S-NIAH} ($N=57$) & -- & -- & 96.0\% & -- & 96.0\
 (\texttt{INT4}, NVIDIA A40) with zero KV cache and zero task-specific regexes.
 Official \textsc{BABILong} evaluates $n=100$/task ($n=500$/length) across
 0K--128K and $n=10$/task ($n=50$) at 1M ($2{,}550$ complete-matrix examples).
-$^{\star}$At 10M, only $n=2$/task on \texttt{qa1--2} ($N=4$ total; 3/4 =
-75.0\%) was evaluated due to single-GPU runtime, so 10M is excluded from the
-five-task 0K--1M macro mean ($^{\dagger}$69.2\%; overall $N=2{,}554$ micro
-accuracy is 69.11\%). \textsc{RULER} evaluates $n=25$/task at 16K/128K,
+$^{\star}$For \texttt{v7}, 10M evaluated $N=4$ (\texttt{qa1--2}: 3/4 = 75.0\%);
+$^{\ddagger}$for \texttt{v8} (per-hop FP64 Cholesky key whitening on frozen GA
+\texttt{seed\_v2}, NVIDIA T4, flat 1,296.4~MB = 1.27~GB VRAM), 10M expanded
+$5\times$ to $N=20$ (\texttt{qa1}: 10/10 = 100.0\%, \texttt{qa2}: 5/10 = 50.0\%,
+avg 75.0\%), while the complete five-task 0K--1M macro mean crossed 70\%
+(\textbf{70.3\%}, \texttt{qa1} mean 88.5\% vs.\ 70.3\% for \texttt{v7}, 1M
+76.0\%, held-out \textsc{RULER} 98.83\% on $N=171$). 10M is excluded from the
+five-task 0K--1M macro mean ($^{\dagger}$69.2\% \texttt{v7} / 70.3\% \texttt{v8}).
+\textsc{RULER} evaluates $n=25$/task at 16K/128K,
 $n=5$/task at 1M, and $n=2$/task at 10M ($171$ total examples; 169/171 =
-98.83\% in 47.0~s). Peak GPU VRAM stays strictly flat at 1,278.31~MB (1.25~GB)
+98.83\% in 47.0~s). Peak GPU VRAM stays strictly flat at 1.25--1.27~GB
 across the entire 0K--10M range.}
 \label{tab:longmem}
 \end{table}
