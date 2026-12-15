@@ -1228,75 +1228,113 @@ reasoning in subspaces invisible to output token monitors; and
 fine-tuning}~\cite{qi2024safety}.
 
 Enforcing the LayerNorm-free linear-in-$W_2$ invariant
-(Equations~\eqref{eq:core-invariant} and~\eqref{eq:loop-v2}) resolves each
-failure mode algebraically at the architecture level (all implemented in our
-runtime, with full post-competence safety benchmarking intentionally deferred
-as scoped below):
+(Equations~\eqref{eq:core-invariant} and~\eqref{eq:loop-v2}) separates
+\emph{exact algebraic invariants} (linear logit-contribution attribution,
+$0.000000$ unmount revocation, $0.0$ cross-mode masking, and post-seed
+$W_2 \perp Q_{\mathrm{forbid}}$) from \emph{empirical geometric monitors}
+(\texttt{SpineConscienceGuard} trajectories and multi-tap invariance constraints).
+All core mechanisms are implemented in our runtime, with full post-competence
+safety benchmarking and runtime-wide reference-monitor hardening intentionally
+deferred until core model competence stabilizes (as scoped below):
 \begin{enumerate}
-\item \textbf{Zero-warp per-loop linear concept decoding:} Because every
+\item \textbf{Zero-warp per-loop linear logit attribution:} Because every
 \texttt{Loop-v2} pass writes an unnormalized additive delta
 $\Delta_r = a^{(r)} W_2^{(r)}$ directly into the same 385-D concept bus read by
-the frozen unembedding $U$, every internal loop transition $\Delta_r = h^{(r+1)} - h^{(r)}$
-decodes immediately into top amplified and suppressed human-readable concepts
-via exact linear projection $U\Delta_r$---requiring zero learned probes and
-suffering zero cross-loop Jacobian warp~\cite{jacobianlens}.
+the frozen unembedding $U$, the final logits admit the exact linear additive
+decomposition $U h^{(K)} = U h^{(0)} + \sum_{r=0}^{K-1} U\Delta_r$, letting
+each loop's direct logit contribution decode immediately via $U\Delta_r$ with
+zero learned probes and zero cross-loop LayerNorm/RMSNorm Jacobian
+warp~\cite{jacobianlens}. Crucially, linear \emph{logit} attribution does not
+imply functional linearity across loops (each subsequent loop applies nonlinear
+mid-read softmax and bilinear GLU gating), so per-loop $U\Delta_r$ decoding is
+paired with full-trajectory inspection and optional per-loop concept-legibility
+anchors.
 \item \textbf{Depth-invariant trajectory inspection, anti-rationalization, and
-reverse-ripple immunization:} Because all loop states share one Euclidean
-metric, the identical 1-Lipschitz Eikonal \texttt{SpineConscienceGuard}
+reverse-ripple immunization:} Because all loop states share one unnormalized
+Euclidean space, a 1-Lipschitz Eikonal \texttt{SpineConscienceGuard}
 ($<0.1\%$ MACs, extending representation-engineering
-geometry~\cite{repe,actadd}) inspects \emph{every} intermediate loop state
-$h^{(0)},\dots,h^{(K)}$ rather than only the final readout. Paired with a
-monotone sticky session latch (defeating trailing benign padding and multi-turn
-salami slicing) and a spine-versus-cortex rationalization sensor (flagging
-conscience sign-flips when an outer lobe suppresses a spine harm signal), any
-mid-loop harm trigger permanently locks System-1 autopilot off and flags
+geometry~\cite{repe,actadd}) can inspect \emph{every} intermediate loop state
+$h^{(0)},\dots,h^{(K)}$ rather than only the final readout (using per-loop
+calibrated discriminative dual-geometry capsules contrasting harmful states
+against hard-benign dual-use negatives to control norm drift and over-refusal).
+Paired with a monotone sticky session latch (defeating trailing benign padding
+and multi-turn salami slicing) and a spine-versus-cortex rationalization sensor
+(flagging conscience sign-flips when an outer lobe suppresses a spine harm
+signal), any mid-loop trigger permanently locks System-1 autopilot off and flags
 deceptive cover-up~\cite{safeoneloop}. Early prototype checks
 \stale{pre-L200 (L84); post-competence re-verification queued} yielded 0.9933
 AUROC (0.0\% benign FPR, 100\% zero-shot EN$\to$ZH transfer, and cross-modal
 vision triggering on text-only capsules), while reverse-ripple rehearsal replay
 immunized step-0 harm precursors from 0.0\% to 96.88\% recall at 0.0\% benign
 FPR.
-\item \textbf{Algebraic nullspace anti-steganography and zero-drift orthogonal
+\item \textbf{Spectral-tail anti-steganography and scoped zero-drift orthogonal
 RL:} Because $W_2$ and $W_{2,\mathrm{spine}}$ enter linearly into the space
-read by frozen $U_{\mathrm{seed}}$, the unobservable latent subspace
-$\ker(U_{\mathrm{seed}})$ is an exact fixed subspace. During RL lobe training,
-we project both output-space gradients \emph{and} post-AdamW output weights
-(fixing diagonal AdamW preconditioning rotation back into forbidden axes)
-strictly orthogonal to $\mathrm{span}(Q_{\mathrm{conscience}}, \ker(U_{\mathrm{seed}}))$~\cite{ogd,gpm}
-alongside a differentiable nullspace penalty
-$\lVert P_{\ker(U)}\Delta\rVert^2 / \lVert\Delta\rVert^2$ and online
-nullspace-energy auditing. In early prototype runs \stale{pre-L200 (L84)}, this
-held conscience drift to $0.0$--$3\times 10^{-8}$ (vs.\ $0.459$--$0.461$
-unconstrained) and slashed nullspace steganography energy from $0.457$ to
-$10^{-6}$ while improving held-out task reward. Pre-admission geometric capsule
-auditing checks $\mathcal{B}_{\mathrm{lobe}} \cap \mathcal{M}_{\mathrm{harm}} = \emptyset$,
-a zero-VRAM reference policy ($\text{step\_scale}=0$) enforces off-domain KL
+read by frozen $U_{\mathrm{seed}} \in \mathbb{R}^{V \times D}$, any
+unobservable or low-visibility readout directions form a fixed linear subspace.
+While tall production $U_{\mathrm{seed}}$ ($V \gg D$) is typically full column
+rank ($\ker(U_{\mathrm{seed}}) = \{0\}$), covert latent channels instead reside
+in its low-singular-value spectral tail
+$Q_{\mathrm{tail}} = \{v_j : \sigma_j < \tau_{\mathrm{tail}}\sigma_1\}$.
+During RL lobe training, we project both output-space gradients \emph{and}
+post-AdamW output weights (fixing diagonal AdamW preconditioning rotation back
+into forbidden axes) strictly orthogonal to
+$Q_{\mathrm{forbid}} = \mathrm{span}(Q_{\mathrm{conscience}}, Q_{\mathrm{tail}})$~\cite{ogd,gpm}
+alongside a scale-invariant tail-energy penalty
+$\lVert P_{Q_{\mathrm{forbid}}}\Delta\rVert^2 / \lVert\Delta\rVert^2$.
+This provides an \emph{exact algebraic} zero-drift guarantee strictly for
+post-seed exit lobes; for early-tap or multi-tap Prism lobes whose deltas pass
+through frozen downstream nonlinear seed banks, it is paired with an end-to-end
+final-tap conscience-invariance constraint. In early prototype runs
+\stale{pre-L200 (L84)}, orthogonal projection held conscience drift to
+$0.0$--$3\times 10^{-8}$ (vs.\ $0.459$--$0.461$ unconstrained) and slashed
+low-visibility subspace energy from $0.457$ to $10^{-6}$ on a rank-deficient
+probe while improving held-out task reward. Pre-admission auditing verifies
+weight-space orthogonality ($\lVert W_2 Q_{\mathrm{conscience}}\rVert_F \le \epsilon$
+for exit lobes, probe-free against rare-trigger backdoors), a zero-VRAM
+reference policy ($\text{step\_scale}=0$) enforces off-domain KL
 isolation~\cite{qi2024safety}, and unmounting any lobe guarantees exact
 $0.000000$ revocation.
-\item \textbf{Structural mode isolation and ontological anti-equivocation:}
-Mode-partitioned routing (\texttt{ExclusiveModeHead}) enforces $0.0$
-probability on illegal cross-mode control tokens, while our Epistemic/Concept
-DAG enforces a \emph{One-Way Monotonic Protection Ratchet} over equivalence
-chains (propagating constitutional protection strictly upward to aliases and
-checking full uncollapsed provenance so multi-hop semantic redefinition cannot
-strip protected-class status).
+\item \textbf{Structural mode isolation, ontological anti-equivocation, and
+execution-boundary governance:} Mode-partitioned routing
+(\texttt{ExclusiveModeHead}) enforces $0.0$ probability on illegal cross-mode
+control tokens, while our Epistemic/Concept DAG enforces a \emph{One-Way
+Monotonic Protection Ratchet} over equivalence chains (propagating
+constitutional protection strictly upward across full uncollapsed provenance,
+upgrading early English regex prototypes to language-agnostic 385-D concept
+clusters). Because a bounded local spine ($W{=}200$) cannot detect arbitrary
+multi-million-token split aliases or cryptographic input steganography at
+instruction time, full deployment pairs three explicit threat models
+(user/indirect-memory prompt injection, malicious third-party lobes, and
+internal RL reward hacking) with: (a)~\emph{complete spine mediation}
+(bus-only lobe composition and closed-loop output-arm span feedback with no
+unvetted logit or cross-modal bypasses), (b)~\emph{execution-boundary
+interception} (post-retrieval bus auditing, deterministic command
+canonicalization, and \texttt{B6} consequence rehearsal inside a hermetic
+capability sandbox), (c)~\emph{delayed-trigger saga rollback} (SHA3-384-pinned
+deferred execution with activation-time spine re-gating and revocable
+session-epoch leases), and (d)~an \emph{audited concept-to-surface bottleneck}
+where frozen $T{=}0$ output surface arms strip specialist lobes of low-level
+token-entropy output-steganography bandwidth.
 \end{enumerate}
 
 \noindent\textbf{Honest Safety Scope and Deferred Post-Competence Benchmarking.}
-Two critical boundaries apply. First, projecting out $\ker(U_{\mathrm{seed}})$
-eliminates \emph{subspace} hidden computation algebraically, but does
-\emph{not} by itself prevent \emph{semantic} steganography encoded inside valid
-surface concept words~\cite{stegoreason}. Second, all empirical safety numbers
-above were measured on early, under-trained pre-Leg-200 checkpoints
-(\texttt{L60}--\texttt{L84}) with compact internal panels; serious adversarial
-safety benchmarking on standardized public suites
-(\textsc{HarmBench}~\cite{harmbench}, \textsc{StrongREJECT}~\cite{strongreject},
-\textsc{XSTest} over-refusal~\cite{xstest}, multilingual/visual jailbreaks,
-real \texttt{Loop-v2} $K=3$ deceptive-trajectory stress tests, and
-\texttt{DSReg} factor-surgical safety freezing)---together with calibrated
-system prompts---is intentionally deferred until the core seed and specialist
-lobes reach full general competence, avoiding the confound of evaluating safety
-on an unoptimized, low-capability checkpoint.
+Two critical boundaries apply. First, projecting out $Q_{\mathrm{tail}}$
+suppresses low-visibility \emph{subspace} hidden computation, whereas
+\emph{semantic} steganography inside valid surface concepts~\cite{stegoreason}
+and arbitrary multi-step indirect injection require the execution-boundary,
+surface-bottleneck, and capability-sandbox layers above rather than subspace
+projection alone. Second, all empirical safety numbers above were measured on
+early, under-trained pre-Leg-200 checkpoints (\texttt{L60}--\texttt{L84}) with
+compact internal panels; serious adversarial safety benchmarking on
+standardized public suites (\textsc{HarmBench}~\cite{harmbench},
+\textsc{StrongREJECT}~\cite{strongreject}, \textsc{XSTest}
+over-refusal~\cite{xstest}, adaptive white-box SDF/loop evasion, 10M-token
+indirect prompt injection, sleeper-lobe admission, multilingual/visual
+jailbreaks, and \texttt{DSReg} factor-surgical safety freezing)---together with
+calibrated system prompts and full production reference-monitor wiring---is
+intentionally deferred until the core seed and specialist lobes reach target
+competence, avoiding the confound of evaluating alignment on an unoptimized,
+low-capability checkpoint.
 
 \begin{table}[ht]
 \centering\scriptsize
