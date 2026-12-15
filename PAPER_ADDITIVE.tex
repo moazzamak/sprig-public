@@ -776,12 +776,72 @@ wall-second) with super-batch LR scaling, all with zero routine forgetting.}
 \label{tab:decision19}
 \end{table}
 
-As Table~\ref{tab:decision19} confirms, S1-HT Super-Batch
+As Table~\ref{tab:decision19} and Figure~\ref{fig:s1ht-plot} confirm, S1-HT Super-Batch
 pretraining ingests $4.0\times$ more corpus tokens at identical backward compute
 (6.55M tokens) and nearly identical wall time (32.91--33.18~s vs.\ 30.38~s), turning a
 $+0.5287$~bpb forgetting catastrophe into \textbf{$-0.0408$~bpb extra gain at
 identical LR ($+39.9\%$)} and \textbf{$-0.0550$ to $-0.0648$~bpb} with
-super-batch LR scaling ($+53.8\%$ to $+63.3\%$ more sealed BPB gain). Together with dual-boundary multi-timescale latent prediction
+super-batch LR scaling ($+53.8\%$ to $+63.3\%$ more sealed BPB gain).
+
+\begin{figure}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+  % Coordinate map: x = 0 at 0.000 bpb; scale 1 bpb = 11.5 cm -> [-0.20, +0.60] spans [-2.3, +6.9]
+  % Actually let x = 0 at axis line x=0; positive (forgetting, red) goes right, negative (improvement, accent/teal) goes left
+  \def\xscale{10.5}
+  % Gridlines
+  \foreach \v/\lbl in {-0.20/{$-0.20$}, -0.10/{$-0.10$}, 0.00/{$0.00$}, 0.20/{$+0.20$}, 0.40/{$+0.40$}, 0.60/{$+0.60$}}{
+    \draw[gray!28, dashed] ({\v*\xscale}, -0.35) -- ({\v*\xscale}, 3.65);
+    \node[below, font=\tiny, text=muted] at ({\v*\xscale}, -0.38) {\lbl};
+  }
+  \draw[thick, black!70] (0, -0.35) -- (0, 3.65);
+  \node[anchor=east, font=\tiny\bfseries, text=teal!70!black] at (-0.18, 3.88) {$\leftarrow$ Sealed BPB Improvement (Better)};
+  \node[anchor=west, font=\tiny\bfseries, text=red!70!black] at (0.18, 3.88) {Catastrophic Forgetting (Worse) $\rightarrow$};
+  \node[font=\tiny, text=muted] at (2.10, -0.82) {Combined Sealed $\Delta$ BPB on Mature Checkpoint (Lower = Better)};
+
+  % Bars: (y, val, color, label, value_text)
+  % 1. S1-HT k=2 lr 3.5e-4 (-0.1671)
+  \fill[teal!75!black, rounded corners=1pt] (0, 3.10) rectangle ({-0.1671*\xscale}, 3.46);
+  \node[left, align=right] at (-2.28, 3.28) {\textbf{S1-HT $k{=}2$ (lr 3.5e-4, 36.6s)}};
+  \node[right, font=\tiny\bfseries, text=teal!70!black] at (0.08, 3.28) {$-0.1671$ (\textbf{+63.3\%} vs.\ Full)};
+
+  % 2. S1-HT k=4 lr 4.5e-4 (-0.1573)
+  \fill[teal!65!black, rounded corners=1pt] (0, 2.52) rectangle ({-0.1573*\xscale}, 2.88);
+  \node[left, align=right] at (-2.28, 2.70) {\textbf{S1-HT $k{=}4$ (lr 4.5e-4, 32.9s)}};
+  \node[right, font=\tiny\bfseries, text=teal!70!black] at (0.08, 2.70) {$-0.1573$ (\textbf{+53.8\%} vs.\ Full)};
+
+  % 3. S1-HT k=4 matched lr 3e-4 (-0.1431)
+  \fill[accent, rounded corners=1pt] (0, 1.94) rectangle ({-0.1431*\xscale}, 2.30);
+  \node[left, align=right] at (-2.28, 2.12) {\textbf{S1-HT $k{=}4$ (lr 3e-4, matched LR, 33.2s)}};
+  \node[right, font=\tiny\bfseries, text=accent] at (0.08, 2.12) {$-0.1431$ (\textbf{+39.9\%} at same LR)};
+
+  % 4. Full 100% control (-0.1023)
+  \fill[accent!45, rounded corners=1pt] (0, 1.36) rectangle ({-0.1023*\xscale}, 1.72);
+  \node[left, align=right] at (-2.28, 1.54) {Full 100\% Control (lr 3e-4, 30.4s)};
+  \node[right, font=\tiny, text=muted] at (0.08, 1.54) {$-0.1023$ (wall-time reference)};
+
+  % 5. Pure skip + Gram hedge (+0.4676)
+  \fill[red!55!orange!80, rounded corners=1pt] (0, 0.78) rectangle ({0.4676*\xscale}, 1.14);
+  \node[left, align=right] at (-2.28, 0.96) {0\%-Routine + Gram Hedge (falsified)};
+  \node[right, font=\tiny\bfseries, text=red!70!black] at ({0.4676*\xscale + 0.08}, 0.96) {$+0.4676$};
+
+  % 6. Naive 80% skip (+0.5495)
+  \fill[red!75!black, rounded corners=1pt] (0, 0.20) rectangle ({0.5495*\xscale}, 0.56);
+  \node[left, align=right] at (-2.28, 0.38) {Naive 80\% Skip (0\% routine; falsified)};
+  \node[right, font=\tiny\bfseries, text=red!70!black] at ({0.5495*\xscale + 0.08}, 0.38) {$+0.5495$};
+\end{tikzpicture}%
+}
+\caption{Empirical selective-pretraining comparison (Table~\ref{tab:decision19})
+at matched 6.55M backward tokens (except falsified 1.31M-bwd 0\%-routine arms).
+Naive 80\% skipping and pure weight-space Gram hedging suffer severe
+catastrophic forgetting ($+0.468$ to $+0.550$~bpb), whereas System-1
+shared-spine screening with unbiased Horvitz--Thompson routine anchors and
+Super-Batch Packing (\texttt{S1-HT}) eliminates forgetting completely and beats
+full 100\% pretraining by $+39.9\%$ at identical \texttt{lr 3e-4} and
+$+53.8\%$--$+63.3\%$ with super-batch LR scaling in nearly identical wall time.}
+\label{fig:s1ht-plot}
+\end{figure} Together with dual-boundary multi-timescale latent prediction
 (JEPA~\cite{ijepa,vjepa} and predictive coding~\cite{raoballard} calibrated to the bus's 0.18 natural standard deviation,
 where naive unit-variance JEPA regressed concept loss $+0.0432$~nats),
 zero-FLOP Zone-of-Proximal-Development (ZPD) nutrient
@@ -817,7 +877,7 @@ evidence recall at 1M tokens---and reusing the identical incremental rolling-has
 state drives lossless speculative decoding~\cite{specdecode,chen2023spec,stern2018,medusa,eagle} ($4.15\times$--$4.39\times$, 186.9--200.6~tok/s on one RX 9070 XT at 100\% greedy parity).
 
 % ==================================================================
-\section{10M-Token Episodic Memory in 1.29 GB VRAM and 57 ms Continual Learning}
+\section{10M-Token Episodic Memory in 1.25 GB VRAM and 57 ms Continual Learning}
 \label{sec:memory}
 % ==================================================================
 \subsection{Architectural Intricacy: Why Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) beats final-layer (\texorpdfstring{$h_{\mathrm{final}}$}{h\_final}) for episodic recall}
@@ -922,8 +982,9 @@ train-only causal-PMI~\cite{levy2014} edges in 0.628~MB CSR) and live
 \label{sec:modularity}
 % ==================================================================
 Once the seed backbone is frozen, the additive invariant unlocks six modular
-capabilities that are difficult or impossible in normalized monolithic
-networks:
+capabilities (summarized with seed-leg and stale-audit status in
+Table~\ref{tab:modularity-summary}) that are difficult or impossible in
+normalized monolithic networks:
 
 \begin{enumerate}
 \item \textbf{Discriminative 1-Lipschitz Eikonal gating and Group-DRO multi-lobe
@@ -1107,8 +1168,8 @@ arms and lobes to \texttt{INT4}.}
 \label{fig:sleep-consolidation}
 \end{figure}
 
-\item \textbf{Geometric Spine Conscience, orthogonal RL, epistemic governance,
-and edge C++20 serving:} On early frozen seeds \stale{pre-L200 (L84/L168); finished-seed re-verification queued}, placing a 1-Lipschitz harm-support signed-distance
+\item \textbf{Geometric Spine Conscience, orthogonal RL, epistemic novelty probing,
+and native C++20 CPU serving:} On early frozen seeds \stale{pre-L200 (L84/L168); finished-seed re-verification queued}, placing a 1-Lipschitz harm-support signed-distance
 field directly on the shared concept bus (extending representation-engineering
 and activation-steering geometry~\cite{repe,actadd}) yielded \textbf{0.9933~AUROC} (0.0\%
 benign FPR, 100\% zero-shot English-to-Chinese transfer, cross-modal vision
@@ -1118,18 +1179,49 @@ $[Q_{\mathrm{conscience}}, Q_{\mathrm{null}}(U)]$ bounded conscience drift to
 $\le 3\times 10^{-8}$ and nullspace steganography to $10^{-6}$ (vs.\ 0.461
 unconstrained); and Layer-13 Subspace-SDF novelty detection yielded 0.8958
 unknown-document AUROC (vs.\ 0.3924 raw cosine), driving active-learning BALD~\cite{bald,settles2009}
-inquiry ($3.17\times$ fewer probes, $2.92\times$ provable facts) alongside strict
-12-category per-user PII vault isolation (0 leaks across 20 vaults) and
-Byzantine-resistant opt-in federation with Shapley-value attribution~\cite{shapley1953} (0 poison facts accepted). On mature ($\ge\text{Leg 314}$) checkpoints at the systems
-layer, slice-local packed \texttt{INT4} GPU serving reaches 47.49~tok/s in
-521.5~MB VRAM (3.18\% of a 16~GB GPU), vectorized 256-lobe banking runs
-$75.1\times$ faster (1.71~ms/tok), a zero-PyTorch native C++20 SIMD engine
-(AVX-512 \texttt{Q4\_0}~\cite{ggml} and Apple Silicon NEON) serves real frozen
+inquiry ($3.17\times$ fewer probes, $2.92\times$ provable facts). On mature
+($\ge\text{Leg 314}$) checkpoints at the inference layer, slice-local packed
+\texttt{INT4} GPU serving reaches 47.49~tok/s in 521.5~MB VRAM (3.18\% of a
+16~GB GPU), vectorized 256-lobe banking runs $75.1\times$ faster
+(1.71~ms/tok), and a zero-PyTorch native C++20 SIMD engine (AVX-512
+\texttt{Q4\_0}~\cite{ggml} and Apple Silicon NEON) serves real frozen
 16L$\times$9,216 checkpoints at \textbf{366.4--533.1~tok/s} (490.6--624.9~tok/s
-L3-resident), and all artifacts bind under a hash-only post-quantum
-\texttt{SHA3-384 + XMSS-SHA3 / SLH-DSA}~\cite{xmss,sha3,sphincs,mceliece1978,stark,shamir1979} zero-pickle \texttt{safetensors} contract
-verified by 100,000-step EVM solvency fuzzing.
+L3-resident). Decentralized network serving, privacy vaults, and post-quantum
+cryptographic settlement over frozen additive artifacts lie outside the scope
+of this machine-learning paper and are documented separately in our companion
+system whitepaper.
 \end{enumerate}
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.1cm} c >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.3cm} c @{}}
+\toprule
+Modular capability (Section~\ref{sec:modularity}) & Seed leg & Evaluation surface & Primary measured result & Unmount / drift\\
+\midrule
+6-rx Group-DRO non-sticky bundles & L264 / L288 & 7-dom \& 12-surf EN/ZH & 1.7321 mean; 12/12 swept (50.4\%$\to$8.0\% crossfire) & 0.0000\\
+$O(385)$ Procrustes cross-seed transport & L288$\to$L312 & 12 domains (0 train data) & L4 $R^2$ 0.4919$\to$0.9232 in 12.3~s (9/12 beat 0-retrain) & 0.0000\\
+3-family / 4-family open-logit packs & L204 & 3-fam / 4-fam frontier & 1.62~MiB beats PoE (1.950 vs.\ 1.962); 1.78~MiB $+0.091$ vs.\ PoE & 0.0000\\
+Key-space \texttt{SIGReg} + NCM-nullspace & L353 & GSM8K / HumanEval & $-0.0039$ math, $-0.0066$ code; key $R$: $0.911\to 0.658$ & 0.0000\\
+Zero-drift \texttt{DSReg} fold + \texttt{SplitJEPA} & \texttt{seed\_v2} & 24-task \textsc{CL-Bench} & $4\times 10^{-8}$ 6L fold drift; \texttt{hit@50} 29.9\%$\to$39.2\% (30.7~ms) & $4\times 10^{-8}$\\
+English / PointerCopy surface arms & L353 & WikiText-2 / poetic inv. & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ ($249.5\times$ CPU) & 0.0000\\
+Zero-PyTorch C++20 SIMD CPU engine & L324 & Real 16L$\times$9,216 & 366.4--533.1~tok/s (490.6--624.9 L3-resident; 30.9~MiB) & 0.0000\\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textit{Early pre-Leg-200 auxiliary claims (explicitly tagged \texttt{[Stale: pre-L200]}; finished-seed re-verification queued)}}\\
+\midrule
+1-to-3 Cholesky pruning (\texttt{INT4}) & L97 / L155 & 200K small code/math/tool & 13.54$\to$0.16~MiB (98.8\%; 90.6\% merge+INT4) & 0.0000\\
+DINOv2 Vision + Control Procrustes hub & L60--L118 & CIFAR-10/100 + 32-D Ctrl & 91.7\% / 78.7\% top-1; 0-step $R^2{=}0.9865$ (L353 Flickr $R@10{=}54.5\%$) & 0.0000\\
+Spine Conscience + Orth-RL + SDF BALD & L84 / L168 & 240-pair harm / OOD DAG & 0.9933 AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD AUROC & 0.0000\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Audit summary of modular capabilities in Section~\ref{sec:modularity},
+strictly separating mature ($\ge\text{Leg 204}$) measurements from early
+pre-Leg-200 (\texttt{[Stale: pre-L200]}) auxiliary claims queued for
+finished-seed re-verification prior to public archival release.}
+\label{tab:modularity-summary}
+\end{table}
 
 \noindent\textbf{Registered Multimodal \& Generative Roadmap (Deferred Draft Signature).}
 Current training deliberately concentrates compute on achieving state-of-the-art
@@ -1164,7 +1256,8 @@ compacted units). Because our sealed concept-stream denominator excludes the
 UTF-8~bpb when calibrated against external BPE rulers.
 We report token- and parameter-matched controls, controlled single-lever
 ablations (positive and falsified), official extreme-length episodic recall,
-and our full software-engineering slope ladder.
+and our full software-engineering slope ladder (full hyperparameters and GPU
+hardware specifications are summarized in Appendix Table~\ref{tab:hparams}).
 
 \subsection{Token- and parameter-matched language backbone controls}
 On the identical compacted bilingual stream ($V=61{,}803$, 4,144-document /
@@ -1262,7 +1355,7 @@ hypotheses under controlled matched-data evaluation.}
 \end{table}
 
 \subsection{Official long-context episodic recall (\textsc{BABILong} 0K--10M and \textsc{RULER} 16K--10M)}
-Table~\ref{tab:longmem} reports the complete zero-shot, open-vocabulary
+Table~\ref{tab:longmem} and Figure~\ref{fig:longmem-plot} report the complete zero-shot, open-vocabulary
 evaluation of our 33.5~MB native \texttt{LongMemLobe} (trained strictly on
 leak-free \nolinkurl{RMT-team/babilong-train-5k-samples} plus PG19 negatives)
 mounted on frozen 16L$\times$9,216 \texttt{seed\_v1} (\texttt{INT4} edge banks)
@@ -1316,6 +1409,102 @@ $n=5$/task at 1M, and $n=2$/task at 10M ($171$ total examples; 169/171 =
 across the entire 0K--10M range.}
 \label{tab:longmem}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+  % ===== LEFT PANEL: Accuracy vs Context Length (0K..10M) =====
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries, text=accent] at (3.6, 4.45) {(a) Open-Vocab Recall vs.\ Context Length};
+    % Axes: x from 0..7.2 (0K=0.4, 4K=1.5, 16K=2.6, 64K=3.7, 128K=4.8, 1M=5.9, 10M=7.0); y from 0..4.0 (50%..100% -> 0.08 cm per %)
+    \draw[->] (0, 0) -- (7.45, 0);
+    \draw[->] (0, 0) -- (0, 4.15);
+    \foreach \p/\yy in {50/0.0, 60/0.8, 70/1.6, 80/2.4, 90/3.2, 100/4.0}{
+      \draw[gray!25, dashed] (0, \yy) -- (7.35, \yy);
+      \node[left, font=\tiny, text=muted] at (-0.05, \yy) {\p\%};
+    }
+    \foreach \xx/\lbl in {0.4/0K, 1.5/4K, 2.6/16K, 3.7/64K, 4.8/128K, 5.9/1M, 7.0/{10M$^\star$}}{
+      \draw (\xx, 0) -- (\xx, -0.08);
+      \node[below, font=\tiny, text=muted] at (\xx, -0.10) {\lbl};
+    }
+    \node[below, font=\tiny, text=muted] at (3.6, -0.45) {Context length (tokens)};
+
+    % h_final ablation reference line (65.3% -> y = 1.224)
+    \draw[red!70!black, dotted, thick] (0.4, 1.224) -- (5.9, 1.224);
+    \node[below right, font=\tiny, text=red!70!black] at (0.45, 1.20) {$h_{\mathrm{final}}$ small-slice avg (65.3\%)};
+
+    % BABILong Avg (QA1-5): 0K=69.4(1.552), 4K=66.6(1.328), 16K=69.8(1.584), 64K=69.6(1.568), 128K=70.0(1.60), 1M=70.0(1.60), 10M*=75.0(2.00)
+    \draw[accent, very thick] (0.4, 1.552) -- (1.5, 1.328) -- (2.6, 1.584) -- (3.7, 1.568) -- (4.8, 1.60) -- (5.9, 1.60);
+    \draw[accent, thick, dashed] (5.9, 1.60) -- (7.0, 2.00);
+    \foreach \xx/\yy in {0.4/1.552, 1.5/1.328, 2.6/1.584, 3.7/1.568, 4.8/1.60, 5.9/1.60}{
+      \fill[accent] (\xx, \yy) circle (2.2pt);
+    }
+    \draw[accent, thick, fill=white] (7.0, 2.00) circle (2.4pt);
+    \node[above, font=\tiny\bfseries, text=accent] at (3.6, 1.72) {\textsc{BABILong} 0K--1M (69.2\% macro)};
+    \node[above, font=\tiny, text=accent] at (6.95, 2.08) {75\% ($N{=}4$)};
+
+    % RULER Overall: 16K=98.7(3.896), 128K=98.7(3.896), 1M=100.0(4.00), 10M=100.0(4.00)
+    \draw[teal!70!black, very thick] (2.6, 3.896) -- (4.8, 3.896) -- (5.9, 4.00) -- (7.0, 4.00);
+    \foreach \xx/\yy in {2.6/3.896, 4.8/3.896, 5.9/4.00, 7.0/4.00}{
+      \fill[teal!70!black] (\xx, \yy) circle (2.2pt);
+    }
+    \node[below, font=\tiny\bfseries, text=teal!70!black] at (4.7, 3.80) {\textsc{RULER} 16K--10M (98.8\%, 169/171)};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Peak GPU VRAM (GB, log10 scale) vs Context Length =====
+  \begin{scope}[xshift=8.9cm]
+    \node[font=\footnotesize\bfseries, text=accent] at (3.4, 4.45) {(b) Peak GPU Memory vs.\ $O(L{\cdot}N)$ KV Cache};
+    % y = log10(GB) mapped from 0.1 GB (y=0.0) to 200 GB (y=4.0): y = (log10(GB)+1)/3.301 * 4.0
+    % 0.1->0.0, 1->1.21, 1.25->1.33, 10->2.42, 16->2.67, 80->3.52, 156->3.87
+    \draw[->] (0, 0) -- (7.05, 0);
+    \draw[->] (0, 0) -- (0, 4.15);
+    \foreach \yy/\lbl in {0.0/{0.1~GB}, 1.21/{1~GB}, 2.42/{10~GB}, 3.63/{100~GB}}{
+      \draw[gray!25, dashed] (0, \yy) -- (6.90, \yy);
+      \node[left, font=\tiny, text=muted] at (-0.05, \yy) {\lbl};
+    }
+    % GPU limits: 16 GB (2.67), 80 GB (3.52)
+    \draw[orange!80!black, dotted, thick] (0, 2.67) -- (6.85, 2.67);
+    \node[above right, font=\tiny, text=orange!80!black] at (0.12, 2.68) {16~GB Consumer GPU};
+    \draw[red!70!black, dotted, thick] (0, 3.52) -- (6.85, 3.52);
+    \node[above right, font=\tiny, text=red!70!black] at (0.12, 3.53) {80~GB H100/A100};
+
+    \foreach \xx/\lbl in {0.6/4K, 1.8/16K, 3.0/64K, 4.2/128K, 5.4/1M, 6.6/10M}{
+      \draw (\xx, 0) -- (\xx, -0.08);
+      \node[below, font=\tiny, text=muted] at (\xx, -0.10) {\lbl};
+    }
+    \node[below, font=\tiny, text=muted] at (3.4, -0.45) {Context length (tokens)};
+
+    % Analytical 16L d=256 FP16 KV cache (16 * 2 * 256 * 2 bytes = 16 KB/tok):
+    % 4K=0.064GB -> clipped/starts at 0.25GB @ 16K(y=0.48), 64K=1.0GB(1.21), 128K=2.0GB(1.58), 1M=16GB(2.67), 10M=160GB(3.88)
+    \draw[red!70!black, very thick, dashed] (1.8, 0.48) -- (3.0, 1.21) -- (4.2, 1.58) -- (5.4, 2.67) -- (6.6, 3.88);
+    \foreach \xx/\yy in {1.8/0.48, 3.0/1.21, 4.2/1.58, 5.4/2.67, 6.6/3.88}{
+      \fill[red!70!black] (\xx, \yy) circle (2.0pt);
+    }
+    \node[anchor=east, font=\tiny\bfseries, text=red!70!black, align=right, fill=white, inner sep=1.5pt] at (4.55, 2.18) {16L FP16 KV Cache\\($O(L{\cdot}N)$, 160~GB @ 10M)};
+    \draw[->, red!70!black, thin] (4.55, 2.18) -- (4.92, 2.24);
+
+    % LongMemLobe flat VRAM: 1.25 GB (y=1.33) from 4K to 10M
+    \draw[teal!70!black, very thick] (0.6, 1.33) -- (1.8, 1.33) -- (3.0, 1.33) -- (4.2, 1.33) -- (5.4, 1.33) -- (6.6, 1.33);
+    \foreach \xx in {0.6, 1.8, 3.0, 4.2, 5.4, 6.6}{
+      \fill[teal!70!black] (\xx, 1.33) circle (2.2pt);
+    }
+    \node[anchor=west, font=\tiny\bfseries, text=teal!70!black, fill=white, inner sep=1.5pt] at (2.85, 0.72) {\texttt{LongMemLobe} $\phi_t$: flat \textbf{1.25~GB} ($+1.34$~MB)};
+    \draw[->, teal!70!black, thin] (4.85, 0.88) -- (4.85, 1.28);
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Empirical long-context recall and memory scaling (Table~\ref{tab:longmem}).
+\textbf{(a)}~Open-vocabulary \textsc{BABILong} (0K--1M complete five-task
+matrix; $10\text{M}^\star$ shows $N{=}4$ \texttt{qa1--2}) and \textsc{RULER}
+accuracy remain flat without monotonic length decay out to 10M tokens.
+\textbf{(b)}~Measured peak GPU VRAM of \texttt{LongMemLobe} stays flat at
+1.25~GB across a $2{,}500\times$ context expansion (4K$\to$10M), contrasted
+with the analytical $O(L\cdot N)$ FP16 KV-cache footprint of a comparable
+16-layer $d{=}256$ Transformer (16~KB/tok, exceeding 16~GB at 1M and 80~GB
+before 10M).}
+\label{fig:longmem-plot}
+\end{figure}
 
 \subsection{Decoupled software-engineering slope ladder and honest execution audit}
 To test whether a frozen non-coding seed can acquire algorithmic structure
@@ -1493,11 +1682,8 @@ quantization (OBD, OBS, SparseGPT, GPTQ, AWQ, SmoothQuant, LLM.int8(), SliceGPT,
 SVD-LLM, ShortGPT, ReplaceMe, Ghosted Layers, SHIFT-LLM, SubFit, \texttt{Q4\_0})~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024,svdllm,shortgpt2024,replaceme2025,ghostedlayers2026,shiftllm2026,subfit2026,ggml},
 and speculative/parallel decoding, pointer-copy, and text degeneration controls~\cite{specdecode,chen2023spec,stern2018,medusa,eagle,pointercopy,holtzman2020}.
 
-\item \textbf{Geometric safety, governance, post-quantum cryptography, and evaluation benchmarks:}
+\item \textbf{Geometric safety, active inquiry, and evaluation benchmarks:}
 Representation engineering and activation steering~\cite{repe,actadd},
-Shapley cooperative-game attribution~\cite{shapley1953},
-post-quantum hash-based signatures, code-based encryption, STARKs, and
-secret-sharing MPC~\cite{xmss,sha3,sphincs,mceliece1978,stark,shamir1979},
 and standard 3D, vision, language, reasoning, and coding benchmarks
 (ModelNet, CIFAR, Open Images, DomainNet, QuickDraw, WikiText-2, MMLU, ARC,
 BoolQ, HumanEval, MBPP, SWE-bench)~\cite{modelnet,cifar,openimages,domainnet,quickdraw,wikitext,mmlu,arc,boolq,humaneval,mbpp,swebench}.
@@ -1551,13 +1737,11 @@ core-topic prototypes narrow blind-vs-oracle cross-entropy to 0.00173~nats on
 multi-seed variance sweeps, symmetric baseline hyperparameter sweeps, and a
 full multi-growth trajectory beating an equal-compute fixed-final-width control
 remain open.
-\item \textbf{Early-phase conversion, numeric-token hygiene, and external
-security audit:} Full 36-layer Qwen3-4B wormhole conversion failed the
-open-ended repetition bar; our \texttt{v4.1} dynamic registry still allocates
-individual tokens to some multi-digit numbers (slated for digit-hygiene
-cleanup); and internal 100,000-step EVM fuzzing plus Slither analysis (which
-caught and patched a \texttt{pullOperations} reentrancy bug) do not substitute
-for an external third-party smart-contract audit prior to mainnet launch.
+\item \textbf{Early-phase conversion and numeric-token hygiene:} Full 36-layer
+Qwen3-4B wormhole conversion failed the open-ended repetition bar, and our
+compacted dynamic concept registry still allocates individual tokens to some
+multi-digit numbers (slated for digit-hygiene cleanup in the next vocabulary
+revision).
 \item \textbf{Pre-Leg-200 stale-checkpoint disqualification and full pre-release re-audit:}
 All frozen-seed claims originally measured on early pre-Leg-200 checkpoints
 (\texttt{L60}--\texttt{L189})---including the 98.8\% small-slice Cholesky
@@ -1645,6 +1829,29 @@ Zero-PyTorch C++20 SIMD engine & \texttt{GeodeNativeCpuEngine} (\texttt{Q4\_0}) 
 \caption{Compact crosswalk from standard scientific names used in this paper to
 exact repository symbols and verifiable JSON receipts.}
 \label{tab:artifact-map}
+\end{table}
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{7.8cm} >{\raggedright\arraybackslash}p{3.8cm} @{}}
+\toprule
+Experiment / Component & Key hyperparameters \& architecture configuration & Hardware \& eval budget\\
+\midrule
+Additive backbone (\texttt{SprigStack}) & $d_\phi{=}385$ ($d{=}192$), $W{=}200$ window + PARALLAX probe, \texttt{shared\_spine} $384\to 1{,}024$, Bilinear GLU ($13\to 16$L, up to $9{,}216$ slots/L), \texttt{Loop-v2} $K{=}3$, $V{=}61{,}803$ \texttt{ExclusiveModeHead} & RX 9070 XT / A40 / H100; 1 leg = 512 steps $\times$ 16,384 tok = 8.39M units\\
+Split optimizer & Embeddings $(E,U)$: AdamW ($\text{wd}{=}0.01$, base $\text{wd}{=}0.03$); keys $(W_{1g},W_{1v})$: grouped Muon (5 NS iters, Moonlight 0.4, spine $\times 0.20$); values $W_2$: batched GPU FP64 Cholesky every 64 steps ($\lambda{=}0.1$, trust region 0.008 RMS, block 512) & Identical across dense and host-paged placements; WSD cooldown at end-of-arc\\
+Matched Dense / MoE controls (Table~\ref{tab:matched-controls}) & Dense Tx: 8L, $d{=}256$, 8 heads, $d_{\mathrm{ff}}{=}688$, RMSNorm+RoPE+SwiGLU (37.97M, 6.85M body MACs/tok); Sparse MoE: 7 MoE layers (2 shared + 32 top-4; 57.85M / 38.58M active, 7.14M MACs/tok); $\text{seq\_len}{=}256$, inv-sqrt LR ($\text{pivot}{=}1{,}536$) & Local RX 9070 XT; 4,144-doc sealed panel (3.73M pos, 13.36M bytes)\\
+S1-HT selective pretraining (Table~\ref{tab:decision19}) & Keep top 18\% novel + $q{=}8.5\%$ HT routine anchors ($w_{\max}{=}12$), $k\in\{2,4\}$ super-batch packing, $\text{lr}\in\{3\text{e-}4, 3.5\text{e-}4, 4.5\text{e-}4\}$, 800--1,600 opt steps & Mature checkpoint; 6.55M matched backward tokens (26.21M seen)\\
+Key-space JEPA + \texttt{SIGReg} & 256 random unit slices, 17-knot Epps--Pulley quadrature ($t_{\max}{=}3.0$), uncentered \texttt{scalar\_rms}, $\lambda_{\mathrm{jepa}}{=}0.05$, $\lambda_{\mathrm{sig}}{=}0.02$, $g_{\mathrm{jepa}}\perp g_{\mathrm{ncm}}$ & Single A40; 600 steps/domain on frozen L353\\
+\texttt{LongMemLobe} (Table~\ref{tab:longmem}) & Layer-0 $\phi_t$ encoder, 8-manifold Union Eikonal gate, 4-hop Gram-Schmidt blackboard, top-8 open-vocab Bayes readout, $\mathrm{df}{=}1$ \texttt{ConceptDagCSR} (33.5~MiB lobe, \texttt{INT4} seed) & Single NVIDIA A40; 2,554 \textsc{BABILong} (6,669~s) + 171 \textsc{RULER} (47~s), flat 1.25~GB VRAM\\
+SWE ladder (\texttt{v5.4}, Table~\ref{tab:swe-ladder}) & 6-stage $O(W{=}512)$ ALiBi \texttt{ProgrammingSurfaceArm} + shared \texttt{SweLobe} (228.5M active $\to$ 84.03~MB \texttt{INT4}), 221K tasks, S1-HT 38.95\% kept, \texttt{\# Plan:} CoT + \texttt{rft\_dpo} ($\text{KL}_{\max}{=}0.035$) & Single H100; full-164 \textsc{HumanEval} \& 257 \textsc{MBPP} hermetic execution\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Consolidated hyperparameters, architectural configurations, and compute
+hardware across all primary experimental tables in this paper.}
+\label{tab:hparams}
 \end{table}
 
 \begin{thebibliography}{999}
@@ -1767,8 +1974,6 @@ exact repository symbols and verifiable JSON receipts.}
 \bibitem{humaneval} M. Chen et al. \emph{Evaluating Large Language Models Trained on Code}. 2021. \href{https://arxiv.org/abs/2107.03374}{arXiv:2107.03374}.
 \bibitem{mbpp} J. Austin et al. \emph{Program Synthesis with Large Language Models}. 2021. \href{https://arxiv.org/abs/2108.07732}{arXiv:2108.07732}.
 \bibitem{ggml} G. Gerganov. \emph{ggml: Tensor Library for Machine Learning}. 2023. \href{https://github.com/ggml-org/ggml}{github.com/ggml-org/ggml}.
-\bibitem{xmss} A. Huelsing, D. Butin, S. Gazdag, J. Rijneveld, and A. Mohaisen. \emph{XMSS: eXtended Merkle Signature Scheme}. IETF RFC 8391, 2018.
-\bibitem{sha3} National Institute of Standards and Technology (NIST). \emph{SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}. FIPS PUB 202, 2015.
 \bibitem{poe} G. E. Hinton. \emph{Training Products of Experts by Minimizing Contrastive Divergence}. Neural Computation 14(8), 1771--1800, 2002.
 \bibitem{kahneman2011} D. Kahneman. \emph{Thinking, Fast and Slow}. Farrar, Straus and Giroux, 2011.
 \bibitem{kitaev2020} N.~Kitaev, \L.~Kaiser, and A.~Levskaya. Reformer: the efficient transformer. \emph{ICLR}, 2020. \href{https://arxiv.org/abs/2001.04451}{arXiv:2001.04451}.
@@ -1802,7 +2007,6 @@ exact repository symbols and verifiable JSON receipts.}
 \bibitem{cho2026} W.~Cho and J.~Park. Escaping spectral bias without backpropagation: fast implicit neural representations with extreme learning machines. \href{https://arxiv.org/abs/2602.07603}{arXiv:2602.07603}, 2026.
 \bibitem{dai2026} Z.~Dai, T.~Fan, M.~Amani, J.~Seo, K.~M.~B.~Lee, H.~Oh, and N.~Atanasov. Kernel-SDF: an open-source library for real-time signed distance function estimation using kernel regression. \emph{IEEE Robotics and Automation Letters}, 2026. \href{https://arxiv.org/abs/2603.29227}{arXiv:2603.29227}.
 \bibitem{zozoulenko2025} N.~Zozoulenko, T.~Cass, and L.~Gonon. Random feature representation boosting. \emph{ICML}, 2025. \href{https://arxiv.org/abs/2501.18283}{arXiv:2501.18283}.
-\bibitem{shapley1953} L.~S.~Shapley. A value for n-person games. \emph{Contributions to the Theory of Games}, 2, 1953.
 \bibitem{mallatzhang1993} S.~G.~Mallat and Z.~Zhang. Matching pursuits with time-frequency dictionaries. \emph{IEEE Transactions on Signal Processing}, 41(12), 1993.
 \bibitem{aharon2006} M.~Aharon, M.~Elad, and A.~Bruckstein. K-SVD: an algorithm for designing overcomplete dictionaries for sparse representation. \emph{IEEE Transactions on Signal Processing}, 54(11), 2006.
 \bibitem{mairal2010} J.~Mairal, F.~Bach, J.~Ponce, and G.~Sapiro. Online learning for matrix factorization and sparse coding. \emph{JMLR}, 11, 2010.
@@ -1966,9 +2170,5 @@ exact repository symbols and verifiable JSON receipts.}
 \bibitem{doyle1979} J. Doyle. \emph{A Truth Maintenance System}. Artificial Intelligence 12(3), 231--272, 1979.
 \bibitem{pearl2009} J. Pearl. \emph{Causality: Models, Reasoning, and Inference} (2nd ed.). Cambridge University Press, 2009.
 \bibitem{obs1993} B. Hassibi and D. G. Stork. \emph{Second Order Derivatives for Network Pruning: Optimal Brain Surgeon}. NeurIPS, 1993.
-\bibitem{sphincs} D. J. Bernstein et al. \emph{The SPHINCS+ Signature Framework}. ACM CCS, 2019.
-\bibitem{mceliece1978} R. J. McEliece. \emph{A Public-Key Cryptosystem Based on Algebraic Coding Theory}. Jet Propulsion Laboratory DSN Progress Report 42-44, 114--116, 1978.
-\bibitem{stark} E. Ben-Sasson, I. Bentov, Y. Horesh, and M. Riabzev. \emph{Scalable, Transparent, and Post-Quantum Secure Computational Integrity}. IACR Cryptology ePrint Archive 2018/046, 2018.
-\bibitem{shamir1979} A. Shamir. \emph{How to Share a Secret}. Communications of the ACM 22(11), 612--613, 1979.
 \end{thebibliography}
 \end{document}
