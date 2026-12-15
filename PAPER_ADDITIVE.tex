@@ -375,8 +375,11 @@ If we represent $f$ as a literal
 sum of a far-field carrier $g(x) = \lVert x - c \rVert - R$ plus two frozen
 stages of localized affine basis blocks (seeded via $k$-means++~\cite{arthur2007}
 and anchored preferentially where carrier error is largest, akin to greedy
-residual boosting, dictionary pursuit, and kernel/ELM implicit
-representations~\cite{friedman2001,mallatzhang1993,aharon2006,mairal2010,huang2006,tancik2020,lian2025,zhang2025,weiherer2025,cho2026,dai2026,zozoulenko2025}),
+residual boosting and sparse dictionary
+pursuit~\cite{friedman2001,mallatzhang1993,aharon2006,mairal2010}, alongside
+random/Fourier feature reservoirs~\cite{tancik2020,huang2006,jaeger2001,cho2026}
+and modern kernel/ellipsoidal implicit
+fields~\cite{lian2025,zhang2025,weiherer2025,dai2026,zozoulenko2025}),
 \begin{equation}
 f(x) = g(x) + \sum_{k=1}^{K} w_k \phi_k(x) + \sum_{m=1}^{M} u_m \psi_m(x),
 \qquad
@@ -494,13 +497,20 @@ Qwen3-4B (9,728 keys/layer) or a 6-block CIFAR-10 ViT~\cite{vit} reproduces held
 outputs at exact $R^2 = 1.0$ (exact 0.7732 ViT test accuracy), whereas 8,000
 random radial-basis or random SiLU directions reach only $R^2 = 0.21$--$0.43$.
 Ranking keys by mean activation times readout norm yields a clean pruning
-ladder~\cite{voita2019,clark2019,shortgpt2024,replaceme2025,slicegpt2024,ghostedlayers2026,shiftllm2026,subfit2026} (ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
+ladder (extending head/layer pruning~\cite{voita2019,clark2019,shortgpt2024,replaceme2025},
+activation-aligned submodule replacement~\cite{slicegpt2024,ghostedlayers2026,shiftllm2026,subfit2026},
+and post-hoc attention linearization~\cite{hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026};
+ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
 \item \textbf{Replacing all attention layers with fixed summaries hurts open
 generation:} Compressing Qwen3-4B's KV cache to a fixed 0.19~GiB state across
 all 36 layers via attention sinks~\cite{xiao2023}, top-8 farthest-first
 clusters~\cite{vyas2020clustered}, and Barnes--Hut far-field
-monopoles~\cite{barnes1986} (related to sparse, clustered, compressive, and
-retrieval-accelerated KV-cache lines~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019,rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024,h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025,lmcache2024,kvgraft2026}) yields flat 12.3--16.1~tok/s decode (31.5~tok/s
+monopoles~\cite{barnes1986} (complementing sparse/low-rank
+attention~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019},
+compressive and infinite-context
+memories~\cite{rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024},
+eviction and query-aware KV retrieval~\cite{h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025},
+and paged/grafted KV serving~\cite{vllm2023,lmcache2024,kvgraft2026}) yields flat 12.3--16.1~tok/s decode (31.5~tok/s
 with HIP graphs) from 1K to 16K context and retains 0.5391 vs.\ 0.5938 on
 MMLU-256~\cite{mmlu}, but fails open-ended repetition~\cite{holtzman2020} (0.04--0.85 vs.\ 0.21 bar).
 \emph{Lesson:} long-range episodic recall should be decoupled from the local
@@ -508,8 +518,10 @@ generative trunk rather than forcing every generative layer into lossy summary
 compression.
 \item \textbf{Mode-gated additive logit differentials transfer across frozen
 models without collateral harm:} Extending model-stitching, permutation-alignment,
-relative-representation, and closed-form transfer
-studies~\cite{moschella2022,relgeom2024,stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024,superpos2024,elsayed2019,platoskey,platosimprint},
+and function-preserving transforms~\cite{stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024},
+relative-representation, superposition, and frozen-model reprogramming
+analyses~\cite{moschella2022,relgeom2024,superpos2024,elsayed2019}, and
+contemporaneous closed-form transfer~\cite{platoskey,platosimprint},
 leaving both Qwen3-4B (receiver) and
 Qwen2.5-7B~\cite{qwen25} (donor) frozen, one closed-form ridge solve from 256-D receiver PCs
 to the centered log-probability difference recovers $+0.1788$ nats (rank 128;
@@ -555,7 +567,8 @@ h_{\ell+1} &= h_\ell + \gamma_\ell \min\!\left(1,\;\frac{\rho_\ell \lVert h_\ell
 Bounding the gate with $\tanh$ and clamping relative update norm eliminates
 norm blowup while guaranteeing two exact invariants: (1)~initializing newborn
 slots or layers with $W_2 = 0$ produces \textbf{exact 0.0 step-0 logit drift}
-(extending progressive and function-preserving network growth~\cite{cascade,net2net,progstack,stagedtrain,msg,du2024growth,growing2025,modulartransformers2023}),
+(extending classical constructive growth~\cite{cascade,net2net,progstack,stagedtrain}
+and modern modular Transformer expansion~\cite{msg,du2024growth,growing2025,modulartransformers2023}),
 and (2)~holding $(W_{1,g}, W_{1,v})$ fixed keeps $t_{\ell g}$ strictly linear
 in $W_{2,\ell g}$. To prevent outlier keys~\cite{sun2024massive,shiexplain2026,ramanoutlier2025} from drifting above active scale, we
 add an explicit dispatched key-norm cap ($\lVert w_1\rVert_2 \le 3.0$, which
@@ -568,7 +581,8 @@ self-attention over embeddings $E$ with forward-shifted values $E[x_{j+1}]$
 (strictly masked across document separators \texttt{SEP}) plus a zero-born
 local-linear probe adapted from PARALLAX~\cite{parallax}. Auditing our initial
 29,035-unit lexical-plus-byte-fallback vocabulary (contrasted with neural
-subword and byte/character tokenization~\cite{bengio2003,mikolov2010,sennrich2016,kudo2018,xue2021,xue2022,clark2022,tay2022}) revealed a major
+word/subword models~\cite{bengio2003,mikolov2010,sennrich2016,kudo2018} and
+multilingual byte/character encoders~\cite{xue2021,xue2022,clark2022,tay2022}) revealed a major
 sensory-boundary waste: just 7.3\% of words fell into byte-spelled fallback
 spans (digits, contractions, attached punctuation, unsegmented Chinese), yet
 they consumed 40.1\% of evaluation units and 61.1\% of bilingual pretraining
@@ -637,9 +651,10 @@ to scale $10\times$ in host RAM to 589.4M parameters inside 0.216~GiB VRAM at
 \subsection{Blocker 3: Why recurrent depth initially failed on a Cholesky backbone}
 \paragraph{Question.}
 Recent work shows that looping a shared block multiple times deepens reasoning
-without adding parameters~\cite{ut,huginn,umolt}, echoing recurrent fast-weight,
-linear-attention, state-space, and test-time-regression
-architectures~\cite{fastweights,ba2016,schlag2021,linearattention,peng2021random,irie2021,irie2022,jaeger2001,mesa,regression,gu2023mamba,peng2023rwkv,deltanet,ttt_layers,titans,hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026}.
+without adding parameters~\cite{ut,huginn,umolt}, echoing recurrent fast-weight
+and mesa-optimization memories~\cite{fastweights,ba2016,schlag2021,irie2021,irie2022,mesa,regression},
+delta-rule and test-time-memorizing RNNs~\cite{deltanet,ttt_layers,titans},
+and linear-attention / state-space recurrences~\cite{linearattention,peng2021random,gu2023mamba,peng2023rwkv}.
 Does standard weight-tied looping work directly on our LayerNorm-free Cholesky neck?
 
 \paragraph{Blocker and Fix.}
@@ -764,8 +779,9 @@ dataset-agnostic training harness shared by seeds, lobes, and arms alike.
 
 \subsection{Blocker 5: Eliminating the suffix-memory copy shortcut}
 Attaching a zero-VRAM non-parametric variable-order suffix cache (orders 2--8,
-192-bit rolling hashes, building on PPM, Kneser--Ney, neural cache, kNN-LM,
-and approximate nearest-neighbor retrieval~\cite{ppm,kuhn,kneser1995,hutter,neuralcache,knnlm,kohonen,charikar,jegou2011,malkov2018}) dramatically improves long-range passage recall, yet
+192-bit rolling hashes, building on classical PPM/Kneser--Ney/universal
+prediction~\cite{ppm,kuhn,kneser1995,hutter}, associative neural caches and
+kNN-LM~\cite{kohonen,neuralcache,knnlm}, and fast similarity hashing/indexing~\cite{charikar,jegou2011,malkov2018}) dramatically improves long-range passage recall, yet
 training the blend jointly through the backbone degraded raw neural held-out
 BPB by $+0.02145$ because the backbone learned to offload memorization onto the
 cache. Even 50\% suffix dropout left $+0.00311$ raw regression. Detaching
@@ -857,9 +873,10 @@ Table~\ref{tab:longmem}.
 \subsection{Millisecond continual learning with live truth maintenance}
 \paragraph{Question.}
 A continual learner must absorb new facts in milliseconds without forgetting
-old knowledge---a central challenge across regularization, episodic-replay,
-adapter, test-time adaptation, and model-editing
-methods~\cite{ewc,gem,agem,packnet,pnn,lora,houlsby2019,sun2020ttt,wang2021tent,rome,memit}---and must \emph{update or retract} a learned fact when later
+old knowledge---a central challenge across regularization and episodic-replay
+methods~\cite{ewc,gem,agem,packnet,pnn}, parameter-efficient adapters and
+test-time adaptation~\cite{lora,houlsby2019,sun2020ttt,wang2021tent}, and
+direct weight-space factual editing~\cite{rome,memit}---and must \emph{update or retract} a learned fact when later
 evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone adapters struggle?
 
 On six held-out domains, standard AdamW finetuning of Qwen2.5-0.5B took
@@ -903,8 +920,8 @@ cross-lingual crossfire from 50.4\% to 8.0\%).
 \item \textbf{98.8\% activation-pruned Cholesky compression (falsifying SVD):}
 Naive weight SVD and whitened SVD-LLM~\cite{svdllm} on SwiGLU receivers trailed by $+0.11$ to
 $+0.16$~bpb even with 58\% more parameters. Instead, exploiting linearity in
-$W_3$ (in the lineage of second-order Hessian pruning and activation-aware
-quantization~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024}), a \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted
+$W_3$ (in the lineage of second-order Hessian pruning~\cite{lecun1990,obs1993,sparsegpt,slicegpt2024}
+and post-training activation-aware quantization~\cite{gptq,awq,smoothquant,llmint8}), a \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted
 joint channel pruning followed by an exact FP64 Cholesky re-solve of $W_3$
 before blockwise \texttt{INT4} packing. This compresses three 13.54~MiB FP16
 specialist donors by \textbf{98.8\%} into one \textbf{0.16~MiB \texttt{INT4}}
@@ -924,8 +941,10 @@ rejection fine-tuning~\cite{star,raft} with soft DPO~\cite{dpo} margin cut routi
 PPO/RLHF and GRPO/Dr.GRPO~\cite{ppo,instructgpt,grpo,drgrpo,deepseekr1} ($2.3\times$ faster).
 
 \item \textbf{12.3-second zero-data cross-seed transport via $O(385)$
-Procrustes~\cite{schonemann1966}:} Extending orthogonal cross-lingual and
-latent-space alignment~\cite{mikolov2013,artetxe2016,artetxe2018,smith2017,conneau2018,ruder2017,lample2019,conneau2020,interlingua2026,interlingual2025,tang2024,participation},
+Procrustes~\cite{schonemann1966}:} Extending orthogonal bilingual word-vector
+alignment~\cite{mikolov2013,artetxe2016,artetxe2018,smith2017,conneau2018,ruder2017}
+and multilingual interlingual subspace
+studies~\cite{lample2019,conneau2020,interlingua2026,interlingual2025,tang2024,participation},
 when upgrading a frozen seed within the same concept space, naive
 unconstrained $GL(385)$ ridge alignment distorts LayerNorm-free bus norms and
 regresses $+0.0842$~bpb. Fitting per-tap orthogonal Procrustes rotations
