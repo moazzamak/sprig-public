@@ -65,30 +65,33 @@ fact mentioned ten million tokens ago on a single consumer GPU, or to audit
 which parameters caused an output? In standard Transformer
 architectures~\cite{attention}, these four difficulties are not independent
 engineering nuisances; they are consequences of one structural design choice.
-Between every pair of residual sublayers, LayerNorm~\cite{layernorm} or
+Between every pair of residual sublayers~\cite{residual}, LayerNorm~\cite{layernorm} or
 RMSNorm~\cite{rmsnorm} rescales the entire hidden state by its running variance. Because every sublayer's output is
 subsequently divided by a nonlinear function of the sum of all other sublayers,
 no layer enters the final prediction linearly. As a consequence:
 \begin{enumerate}
 \item \textbf{Fixed capacity:} Adding new parameters changes the normalization
 denominator for every existing feature, disrupting settled representations and
-preventing zero-drift online growth.
+preventing zero-drift online growth~\cite{cascade,net2net,pnn,growing2025}.
 \item \textbf{Entangled optimization and attribution:} Every output projection
 is trapped inside downstream nonlinearities, ruling out exact closed-form
-linear-algebraic updates, exact leave-one-out attribution, or safe algebraic
-pruning/consolidation.
+linear-algebraic updates~\cite{varpro}, exact leave-one-out
+attribution~\cite{alain2016,geva2021,ghorbani2020}, or safe algebraic
+pruning and consolidation~\cite{lecun1990,obs1993,ewc,packnet}.
 \item \textbf{Catastrophic modular interference:} Merging, distilling, or
 reinforcement-learning a specialist updates shared representations whose norm
-couplings spill into unrelated domains.
+couplings spill into unrelated domains~\cite{lora,taskarith,ties,lorahub,submodlin2025}.
 \item \textbf{Unbounded episodic memory cost:} Because deep autoregressive
-hidden states collapse into a next-token prediction cone~\cite{ethayarajh2019},
+hidden states collapse into a next-token prediction
+cone~\cite{ethayarajh2019,allbutthetop,sun2024massive},
 preserving early entities across long contexts forces the model to cache
 per-layer keys and values across all $L$ layers and $N$ tokens ($O(L\cdot N)$
-memory).
+memory)~\cite{flashattn,vllm2023}.
 \end{enumerate}
 
 \paragraph{The Central Hypothesis.}
-This paper tests a single architectural discipline across continuous 3D
+Building on normalization-free residual analyses~\cite{fixup,rezero,nfnets,dyt},
+this paper tests a single architectural discipline across continuous 3D
 geometry, multimodal perception, pretrained-model conversion, and from-scratch
 language modeling:
 \begin{quote}
@@ -121,21 +124,23 @@ frontier token counts; accordingly, we evaluate the architecture across four
 controlled axes without benchmark-specific heuristics:
 \begin{enumerate}
 \item \textbf{Token- and parameter-matched controls:} Direct apples-to-apples
-comparisons against Dense Modern Transformers, Sparse MoEs, and recurrent
+comparisons against Dense Modern Transformers~\cite{llama,olmo}, Sparse
+MoEs~\cite{moe,shazeer2017,mixtral,deepseekv3}, and recurrent
 Prelude-Loop-Coda MoEs trained from scratch on identical token streams and
-scored in exact bits per original UTF-8 byte (bpb).
+scored in exact bits per original UTF-8 byte (bpb)~\cite{scalinglaws,chinchilla}.
 \item \textbf{Empirical learning-slope acceleration:} Matched-wall-clock and
-matched-data ablations showing how closed-form Cholesky solves, selective
-Horvitz--Thompson pretraining, and cross-tokenizer distillation steepen the BPB
+matched-data ablations showing how closed-form Cholesky solves~\cite{cholesky,varpro}, selective
+Horvitz--Thompson pretraining~\cite{horvitz1952,selectivebackprop,rho1}, and
+cross-tokenizer distillation~\cite{hinton2015} steepen the BPB
 descent curve.
 \item \textbf{Constant-memory ($O(1)$) scaling and millisecond continual
 adaptation:} Structural scaling regimes (up to 10M tokens in 1.25~GB flat VRAM
-and 56.7~ms zero-forgetting truth maintenance) where quadratic KV-cache or
-gradient-finetuned architectures structurally fail.
+and 56.7~ms zero-forgetting truth maintenance~\cite{doyle1979}) where quadratic KV-cache or
+gradient-finetuned architectures structurally fail~\cite{babilong,ruler}.
 \item \textbf{Exact linear-algebraic modularity and safety invariants:}
 Bit-exact zero-drift module mounting/unmounting ($0.0000$), $84\times$
 closed-form specialist compression, zero-data orthogonal Procrustes cross-seed
-transport, and $\le 3\times 10^{-8}$ orthogonal-RL conscience drift.
+transport~\cite{schonemann1966}, and $\le 3\times 10^{-8}$ orthogonal-RL conscience drift~\cite{ogd,gpm,repe}.
 \end{enumerate}
 
 \begin{figure}[t]
@@ -365,11 +370,13 @@ governed every later design choice.
 
 \subsection{Closed-form 3D geometry and the four-property audit}
 Consider fitting a 3D signed-distance field $f: \mathbb{R}^3 \to \mathbb{R}$
-whose zero level set defines a mesh surface. If we represent $f$ as a literal
+whose zero level set defines a mesh surface~\cite{blinn1982,carr2001,ohtake2003,pan2011,park2019,sitzmann2020,sitzmann2019meta}.
+If we represent $f$ as a literal
 sum of a far-field carrier $g(x) = \lVert x - c \rVert - R$ plus two frozen
-stages of localized affine basis blocks (a windowed bump paired with a
-normal-aligned directional ramp, anchored preferentially where carrier error is
-largest),
+stages of localized affine basis blocks (seeded via $k$-means++~\cite{arthur2007}
+and anchored preferentially where carrier error is largest, akin to greedy
+residual boosting, dictionary pursuit, and kernel/ELM implicit
+representations~\cite{friedman2001,mallatzhang1993,aharon2006,mairal2010,huang2006,tancik2020,lian2025,zhang2025,weiherer2025,cho2026,dai2026,zozoulenko2025}),
 \begin{equation}
 f(x) = g(x) + \sum_{k=1}^{K} w_k \phi_k(x) + \sum_{m=1}^{M} u_m \psi_m(x),
 \qquad
@@ -377,7 +384,7 @@ w = \bigl(\Phi^\top \Phi + \lambda I\bigr)^{-1}\Phi^\top (y - g),
 \label{eq:sdf}
 \end{equation}
 then the entire fit reduces to deterministic ridge regression solved via
-Cholesky factorization~\cite{ridge,cholesky,rahimi2007}. Two findings emerged
+Cholesky factorization~\cite{ridge,cholesky,rahimi2007,jacot2018,domingos2020}. Two findings emerged
 immediately. First, cross-validating $\lambda$ over an overparameterized affine
 library is the closed-form analog of weight decay: a fixed small penalty left a
 $1.32\times$ error gap to a gradient-trained 20-block residual network, whereas
@@ -437,11 +444,13 @@ within 0.034 perplexity of the full cloud.
 
 \subsection{Where frozen linear heads work---and where learned hierarchy is mandatory}
 Testing closed-form ridge heads across modalities (Table~\ref{tab:multimodal})
-established a sharp boundary. Over pretrained representations (DINOv2~\cite{dinov2}, BERT~\cite{bert},
-wav2vec~2.0~\cite{wav2vec2}), closed-form ridge readouts support open-set
+established a sharp boundary. Over pretrained self-supervised representations
+(DINOv2~\cite{dinov2,dino,darcet2023}, alongside contrastive/masked visual
+encoders~\cite{simclr,byol,mae}, BERT~\cite{bert}, and speech encoders~\cite{wav2vec2,whisper}),
+closed-form ridge readouts support open-set
 refusal (0.901 top-1 on 129 served Open Images~\cite{openimages} classes while
-refusing 472 out-of-scope classes), beat canonical-correlation fusion by raw
-feature concatenation (0.548 vs.\ 0.511), and break linear probe ceilings via
+refusing 472 out-of-scope classes), beat canonical-correlation fusion~\cite{hotelling1936} by raw
+feature concatenation (0.548 vs.\ 0.511), and break linear-probe ceilings~\cite{alain2016,hewitt2019,tenney2019} via
 hash-seeded random features on QuickDraw~\cite{quickdraw} (0.675 vs.\
 0.60--0.63; DomainNet~\cite{domainnet} routing 0.2741 vs.\ 0.2450). On raw
 pixels without pretrained features, however, a purely closed-form unsigned
@@ -478,25 +487,30 @@ multi-domain applicability and the boundary requiring learned nonlinear keys.}
 Applying ridge solves directly to pretrained Transformers~\cite{qwen3} yielded
 three diagnostic findings that shaped our from-scratch language backbone:
 \begin{enumerate}
-\item \textbf{Function lives strictly on trained key directions:} Refitting
+\item \textbf{Function lives strictly on trained key directions:} Viewing
+feed-forward blocks as key-value memories~\cite{geva2021,dunefsky2024,ameisen2025,cltvit2026}, refitting
 only the linear output matrix $W_d$ over frozen SwiGLU gate-and-up features of
 Qwen3-4B (9,728 keys/layer) or a 6-block CIFAR-10 ViT~\cite{vit} reproduces held-out layer
 outputs at exact $R^2 = 1.0$ (exact 0.7732 ViT test accuracy), whereas 8,000
 random radial-basis or random SiLU directions reach only $R^2 = 0.21$--$0.43$.
 Ranking keys by mean activation times readout norm yields a clean pruning
-ladder (ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
+ladder~\cite{voita2019,clark2019,shortgpt2024,replaceme2025,slicegpt2024,ghostedlayers2026,shiftllm2026,subfit2026} (ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
 \item \textbf{Replacing all attention layers with fixed summaries hurts open
 generation:} Compressing Qwen3-4B's KV cache to a fixed 0.19~GiB state across
 all 36 layers via attention sinks~\cite{xiao2023}, top-8 farthest-first
 clusters~\cite{vyas2020clustered}, and Barnes--Hut far-field
-monopoles~\cite{barnes1986} yields flat 12.3--16.1~tok/s decode (31.5~tok/s
+monopoles~\cite{barnes1986} (related to sparse, clustered, compressive, and
+retrieval-accelerated KV-cache lines~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019,rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024,h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025,lmcache2024,kvgraft2026}) yields flat 12.3--16.1~tok/s decode (31.5~tok/s
 with HIP graphs) from 1K to 16K context and retains 0.5391 vs.\ 0.5938 on
-MMLU-256~\cite{mmlu}, but fails open-ended repetition (0.04--0.85 vs.\ 0.21 bar).
+MMLU-256~\cite{mmlu}, but fails open-ended repetition~\cite{holtzman2020} (0.04--0.85 vs.\ 0.21 bar).
 \emph{Lesson:} long-range episodic recall should be decoupled from the local
 generative trunk rather than forcing every generative layer into lossy summary
 compression.
 \item \textbf{Mode-gated additive logit differentials transfer across frozen
-models without collateral harm:} Leaving both Qwen3-4B (receiver) and
+models without collateral harm:} Extending model-stitching, permutation-alignment,
+relative-representation, and closed-form transfer
+studies~\cite{moschella2022,relgeom2024,stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024,superpos2024,elsayed2019,platoskey,platosimprint},
+leaving both Qwen3-4B (receiver) and
 Qwen2.5-7B~\cite{qwen25} (donor) frozen, one closed-form ridge solve from 256-D receiver PCs
 to the centered log-probability difference recovers $+0.1788$ nats (rank 128;
 vs.\ $+0.0732$ shuffled null, $+0.106$ pairing-specific transfer). Crucially,
@@ -527,10 +541,10 @@ neurons or layers be added online without perturbing an already-trained model?
 
 \paragraph{Solution.}
 Every residual bank layer $\ell$ and expert group $g$ uses $\tanh$-bounded
-Bilinear Gated Linear Unit (Bilinear GLU) slots whose linear output $t_{\ell g}
+Bilinear Gated Linear Unit (Bilinear GLU~\cite{glu,swiglu}) slots whose linear output $t_{\ell g}
 = a_{\ell g} W_{2,\ell g}$ enters the 385-dimensional homogeneous stream
 ($\phi_t = [E[x_t] \mid r_t \mid 1]$, $d=192$) under a relative step-norm
-ceiling:
+ceiling~\cite{fixup,rezero,nfnets,dyt}:
 \begin{align}
 a_{\ell g} &= \tanh(h_\ell W_{1,g,\ell g}) \odot \frac{h_\ell W_{1,v,\ell g}}{\sqrt{d_\phi}},
 \qquad
@@ -540,9 +554,10 @@ h_{\ell+1} &= h_\ell + \gamma_\ell \min\!\left(1,\;\frac{\rho_\ell \lVert h_\ell
 \end{align}
 Bounding the gate with $\tanh$ and clamping relative update norm eliminates
 norm blowup while guaranteeing two exact invariants: (1)~initializing newborn
-slots or layers with $W_2 = 0$ produces \textbf{exact 0.0 step-0 logit drift},
+slots or layers with $W_2 = 0$ produces \textbf{exact 0.0 step-0 logit drift}
+(extending progressive and function-preserving network growth~\cite{cascade,net2net,progstack,stagedtrain,msg,du2024growth,growing2025,modulartransformers2023}),
 and (2)~holding $(W_{1,g}, W_{1,v})$ fixed keeps $t_{\ell g}$ strictly linear
-in $W_{2,\ell g}$. To prevent outlier keys from drifting above active scale, we
+in $W_{2,\ell g}$. To prevent outlier keys~\cite{sun2024massive,shiexplain2026,ramanoutlier2025} from drifting above active scale, we
 add an explicit dispatched key-norm cap ($\lVert w_1\rVert_2 \le 3.0$, which
 immediately clipped 158 outlier slots from max norm 9.694 to 3.000 at
 $-0.000045$~bpb with zero retraining).
@@ -552,7 +567,8 @@ Each position queries the preceding $W=200$ tokens via causal sliding-window
 self-attention over embeddings $E$ with forward-shifted values $E[x_{j+1}]$
 (strictly masked across document separators \texttt{SEP}) plus a zero-born
 local-linear probe adapted from PARALLAX~\cite{parallax}. Auditing our initial
-29,035-unit lexical-plus-byte-fallback vocabulary revealed a major
+29,035-unit lexical-plus-byte-fallback vocabulary (contrasted with neural
+subword and byte/character tokenization~\cite{bengio2003,mikolov2010,sennrich2016,kudo2018,xue2021,xue2022,clark2022,tay2022}) revealed a major
 sensory-boundary waste: just 7.3\% of words fell into byte-spelled fallback
 spans (digits, contractions, attached punctuation, unsegmented Chinese), yet
 they consumed 40.1\% of evaluation units and 61.1\% of bilingual pretraining
@@ -567,7 +583,7 @@ of backward MACs already lived in the flat unembedding $U$) and initially
 \emph{regressed} 6-leg quality to 2.0116~bpb---trailing our matched Sparse MoE
 control (1.9219~bpb) by $+0.0897$~bpb! Profiling revealed two root causes:
 byte-spelling tokens contended with semantic concepts inside shared topic
-banks, and flat softmax wasted compute across inactive token modes. Factorizing
+banks, and flat softmax~\cite{stablece} wasted compute across inactive token modes. Factorizing
 the output head into mutually exclusive modes~\cite{morin2005},
 \begin{equation}
 P(y \mid h) = P\bigl(m(y) \mid h\bigr)\,P\bigl(y \mid m(y),\, h\bigr),
@@ -575,8 +591,9 @@ P(y \mid h) = P\bigl(m(y) \mid h\bigr)\,P\bigl(y \mid m(y),\, h\bigr),
 \end{equation}
 accelerated the expanded head $1.59\times$ (2 modes) to $2.66\times$ (5 modes)
 at exact softmax equivalence ($1.91\times 10^{-6}$ FP32 NLL diff), while
-isolating spelling/tool modes into dedicated bank groups and extending an
-always-active \textbf{decoupled non-gated SiLU shared spine} across all layers
+isolating spelling/tool modes into dedicated domain-partitioned bank
+groups~\cite{hashlayers,demix,btm,btx,flexolmo,switch} and extending an
+always-active \textbf{decoupled non-gated SiLU~\cite{silu} shared spine} across all layers
 (width 384, autonomously growing to 1,024; mirroring shared-expert
 isolation~\cite{deepseekmoe}) turned the $+0.0897$~bpb deficit into a decisive
 \textbf{$-0.1087$~bpb win} (1.8131 vs.\ 1.9219~bpb) over the matched Sparse
@@ -590,14 +607,16 @@ language pretraining---and why not use full Hessian Newton steps?
 
 \paragraph{Diagnosis and Split Muon + Batched GPU Cholesky.}
 Direct curvature profiling of cross-entropy in $h$-space revealed a condition
-number of $42{,}056$: classical Hessian-preconditioned Newton steps moved
+number of $42{,}056$: classical Hessian-preconditioned Newton
+steps~\cite{kfac,bohning} moved
 $13\times$ less efficiently per unit hidden-state norm than Gauss-Newton
-value-space steps. We therefore adopt a split block-coordinate optimizer:
-embeddings $(E, U)$ update with AdamW~\cite{adamw} (with separate $E/U$ weight decay),
+value-space steps. We therefore adopt a split block-coordinate optimizer
+following Variable Projection~\cite{varpro}:
+embeddings $(E, U)$ update with AdamW~\cite{adam2015,adamw} (with separate $E/U$ weight decay and $\mu$P-compatible width scaling~\cite{mup}),
 nonlinear bilinear keys $(W_{1,g}, W_{1,v})$ update with grouped
 Muon~\cite{muon,moonlight} (Moonlight scaling 0.4, 5 Newton-Schulz iterations),
 and linear residual value matrices $W_2$ solve every 64 steps in closed form
-via shape-bucketed batched GPU FP64 Cholesky factorization over accumulated
+via shape-bucketed batched GPU FP64 Cholesky factorization~\cite{cholesky} over accumulated
 normal equations $(G = A^\top A, C = A^\top R)$ against each layer's local
 chain-rule residual, capped to an empirical RMS trust region of $0.008$ of the
 layer's output RMS. Crucially, Gram hooks mask accumulation strictly to
@@ -611,15 +630,17 @@ compounding super-additively with the shared spine by another
 \textbf{$-0.01965$~bpb}. Equally important, we tested and falsified
 cross-worker Gram pooling across diverged $W_1$ keys ($+0.1404$~bpb regression
 from basis mismatch) and established exact numerical equivalence between
-GPU-resident and host-RAM-streamed topic slices (allowing passive topic banks
+GPU-resident and host-RAM-streamed topic slices~\cite{offload,flexgen2023} (allowing passive topic banks
 to scale $10\times$ in host RAM to 589.4M parameters inside 0.216~GiB VRAM at
 633~tok/s with exact $0.0$ dense-vs-paged diff).
 
 \subsection{Blocker 3: Why recurrent depth initially failed on a Cholesky backbone}
 \paragraph{Question.}
 Recent work shows that looping a shared block multiple times deepens reasoning
-without adding parameters~\cite{ut,huginn,umolt}. Does standard weight-tied
-looping work directly on our LayerNorm-free Cholesky neck?
+without adding parameters~\cite{ut,huginn,umolt}, echoing recurrent fast-weight,
+linear-attention, state-space, and test-time-regression
+architectures~\cite{fastweights,ba2016,schlag2021,linearattention,peng2021random,irie2021,irie2022,jaeger2001,mesa,regression,gu2023mamba,peng2023rwkv,deltanet,ttt_layers,titans,hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026}.
+Does standard weight-tied looping work directly on our LayerNorm-free Cholesky neck?
 
 \paragraph{Blocker and Fix.}
 Directly porting Transformer Mixture-of-Loops onto our 4-layer core neck
@@ -655,9 +676,12 @@ $W_{\mathrm{eff}}=328$ tokens ($51.3\times$ faster 64K edit reuse at constant
 \label{sec:decision19}
 \paragraph{Question.}
 As pretraining progresses, truly novel tokens become rarer, yet skipping
-already-learned routine tokens naively causes catastrophic forgetting of common
-language. Can we skip 75\%--80\% of routine backward compute \emph{without}
-forgetting and \emph{without} burning wall-clock time on full-model screening?
+already-learned routine tokens naively---as studied in selective
+backpropagation, RHO-1, and dataset-cartography/datamodel
+lines~\cite{selectivebackprop,rholoss,rho1,energyood,swayamdipta2020,ilyas2022}---causes
+catastrophic forgetting of common language. Can we skip 75\%--80\% of routine
+backward compute \emph{without} forgetting and \emph{without} burning
+wall-clock time on full-model screening?
 
 \paragraph{Falsification of Naive Skipping and Pure Weight-Space Hedges.}
 We ran a matched-corpus falsifier on a real mature checkpoint over 6.55M to
@@ -725,11 +749,13 @@ pretraining ingests $4.0\times$ more corpus tokens at identical backward compute
 $+0.5287$~bpb forgetting catastrophe into \textbf{$-0.0550$ to $-0.0648$~bpb
 extra improvement} over full 100\% pretraining ($+53.8\%$ to $+63.3\%$ more
 sealed BPB gain). Together with dual-boundary multi-timescale latent prediction
-(JEPA~\cite{ijepa} calibrated to the bus's 0.18 natural standard deviation,
+(JEPA~\cite{ijepa,vjepa} and predictive coding~\cite{raoballard} calibrated to the bus's 0.18 natural standard deviation,
 where naive unit-variance JEPA regressed concept loss $+0.0432$~nats),
 zero-FLOP Zone-of-Proximal-Development (ZPD) nutrient
 gating~\cite{oudeyer2007}, statistical capacity-signature auto-growth
-(Theil--Sen~\cite{theil1950,sen1968} + OLS slope with recovery veto, senior thaw, and zero-$W_2$ silent
+(Theil--Sen~\cite{theil1950,sen1968} + OLS slope with early-stopping and grokking
+guards~\cite{prechelt1998,nanda2023}, senior thaw, local/deeply-supervised
+diagnostics~\cite{lee2015,belilovsky2019,nokland2019}, self-distillation~\cite{furlanello2018,zhang2019byot,selfdataddistill2025}, and zero-$W_2$ silent
 birth), and vectorized conservation-transfer sleep (inspired by hippocampal
 sharp-wave ripple consolidation~\cite{cls,buzsaki2015}; eliminating 21.2M
 per-element CUDA syncs for a $50{,}000\times$ speedup from $\sim 150$~s to
@@ -738,7 +764,8 @@ dataset-agnostic training harness shared by seeds, lobes, and arms alike.
 
 \subsection{Blocker 5: Eliminating the suffix-memory copy shortcut}
 Attaching a zero-VRAM non-parametric variable-order suffix cache (orders 2--8,
-192-bit rolling hashes) dramatically improves long-range passage recall, yet
+192-bit rolling hashes, building on PPM, Kneser--Ney, neural cache, kNN-LM,
+and approximate nearest-neighbor retrieval~\cite{ppm,kuhn,kneser1995,hutter,neuralcache,knnlm,kohonen,charikar,jegou2011,malkov2018}) dramatically improves long-range passage recall, yet
 training the blend jointly through the backbone degraded raw neural held-out
 BPB by $+0.02145$ because the backbone learned to offload memorization onto the
 cache. Even 50\% suffix dropout left $+0.00311$ raw regression. Detaching
@@ -752,7 +779,8 @@ backbone logits before blending,
 where $H(p) \in [0,1]$ is normalized Shannon entropy, guarantees bit-identical
 backbone and Cholesky gradients by construction while delivering $-0.0598$~bpb
 sealed gain, $-1.784$~bpb at 64K natural context, and $-1.429$~bpb distant
-evidence recall at 1M tokens.
+evidence recall at 1M tokens---and reusing the identical incremental rolling-hash
+state drives lossless speculative decoding~\cite{specdecode,chen2023spec,stern2018,medusa,eagle} ($4.15\times$--$4.39\times$, 186.9--200.6~tok/s on one RX 9070 XT at 100\% greedy parity).
 
 % ==================================================================
 \section{10M-Token Episodic Memory in 1.29 GB VRAM and 57 ms Continual Learning}
@@ -762,8 +790,8 @@ evidence recall at 1M tokens.
 \paragraph{The Surprise Failure.}
 Our first long-context episodic memory module encoded streamed text chunks
 using the frozen 16-layer seed's final hidden state $h_{\mathrm{final}}$. On
-multi-hop needle-in-a-haystack benchmarks (\textsc{BABILong}~\cite{babilong}
-and \textsc{RULER}~\cite{ruler}), accuracy stalled near 65\% and diagnostic
+multi-hop needle-in-a-haystack benchmarks (\textsc{BABILong}~\cite{babilong},
+built on \textsc{bAbI}~\cite{babi}, and \textsc{RULER}~\cite{ruler}), accuracy stalled near 65\% and diagnostic
 probes revealed something startling: on single-supporting-fact queries
 (\emph{``Where is Mary?''}), the true \emph{Mary} fact slot ranked
 \emph{dead last} in cosine similarity inside $h_{\mathrm{final}}$!
@@ -829,8 +857,10 @@ Table~\ref{tab:longmem}.
 \subsection{Millisecond continual learning with live truth maintenance}
 \paragraph{Question.}
 A continual learner must absorb new facts in milliseconds without forgetting
-old knowledge---and must \emph{update or retract} a learned fact when later
-evidence refutes it. Why do gradient finetuning and standalone adapters struggle?
+old knowledge---a central challenge across regularization, episodic-replay,
+adapter, test-time adaptation, and model-editing
+methods~\cite{ewc,gem,agem,packnet,pnn,lora,houlsby2019,sun2020ttt,wang2021tent,rome,memit}---and must \emph{update or retract} a learned fact when later
+evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone adapters struggle?
 
 On six held-out domains, standard AdamW finetuning of Qwen2.5-0.5B took
 $23\times$--$60\times$ longer and catastrophically overfit ($+0.214$ to
@@ -841,8 +871,8 @@ forgetting ($-0.00090 / -0.00346 / -0.00615$~bpb; 6-lobe union $-0.00895$~bpb).
 Yet standalone parametric adapters still cannot cleanly retract superseded
 facts across sessions (scoring 58.3\% on a 3-session continual benchmark vs.\
 33.3\% bare seed). Unifying \texttt{OneShotLobe} with our acyclic
-Epistemic/Causal Concept DAG (exporting 13,650 train-only causal-PMI edges in
-0.628~MB CSR) and live \texttt{REFUTED} invalidation propagation lifts
+Epistemic/Causal Concept DAG~\cite{pearl2009} (exporting 13,650 train-only causal-PMI~\cite{levy2014} edges in
+0.628~MB CSR) and live \texttt{REFUTED} invalidation propagation~\cite{doyle1979} lifts
 3-session \textsc{CL-Bench} accuracy to \textbf{100.0\%} (56.7~ms adaptation,
 0.0000 forgetting, 6/6 live refutations, 1.34~GB VRAM).
 
@@ -873,7 +903,8 @@ cross-lingual crossfire from 50.4\% to 8.0\%).
 \item \textbf{98.8\% activation-pruned Cholesky compression (falsifying SVD):}
 Naive weight SVD and whitened SVD-LLM~\cite{svdllm} on SwiGLU receivers trailed by $+0.11$ to
 $+0.16$~bpb even with 58\% more parameters. Instead, exploiting linearity in
-$W_3$, a \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted
+$W_3$ (in the lineage of second-order Hessian pruning and activation-aware
+quantization~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024}), a \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted
 joint channel pruning followed by an exact FP64 Cholesky re-solve of $W_3$
 before blockwise \texttt{INT4} packing. This compresses three 13.54~MiB FP16
 specialist donors by \textbf{98.8\%} into one \textbf{0.16~MiB \texttt{INT4}}
@@ -884,16 +915,18 @@ receiver ($84\times$ smaller, $8\times$ fewer MACs, 0.0000 canary drift) that
 RLVR:} Collapsing multi-subtoken BPE teacher distributions onto exact
 concept-space word boundaries in dense all-boundary sweeps cuts teacher calls
 $26.0\times$ at 0.0 probability diff (96.98\% mass captured; $83.6\times$ KL
-lift vs.\ 1-hot), allowing four frontier open-logit families (Qwen, DeepSeek,
-Kimi, Flex-OLMo) to consolidate into one 1.78~MiB \texttt{INT4} pack at \$0
+lift vs.\ 1-hot), allowing four frontier open-logit families (Qwen~\cite{qwen3},
+DeepSeek~\cite{deepseekv3}, Kimi~\cite{kimik2}, Flex-OLMo~\cite{flexolmo,olmo}) to consolidate into one 1.78~MiB \texttt{INT4} pack at \$0
 teacher GPU cost ($3.47\times$ smaller than Product-of-Experts~\cite{poe} while beating
 hard CE and PoE). For verifier-scored tasks, adaptive-quantile ($q=0.80$)
 On-Policy Hindsight Distillation (OPHD~\cite{ophd}) and KL-anchored verified
-rejection fine-tuning with soft DPO~\cite{dpo} margin cut routine KL below
-GRPO/Dr.GRPO~\cite{grpo,drgrpo} ($2.3\times$ faster).
+rejection fine-tuning~\cite{star,raft} with soft DPO~\cite{dpo} margin cut routine KL below
+PPO/RLHF and GRPO/Dr.GRPO~\cite{ppo,instructgpt,grpo,drgrpo,deepseekr1} ($2.3\times$ faster).
 
 \item \textbf{12.3-second zero-data cross-seed transport via $O(385)$
-Procrustes~\cite{schonemann1966}:} When upgrading a frozen seed within the same concept space, naive
+Procrustes~\cite{schonemann1966}:} Extending orthogonal cross-lingual and
+latent-space alignment~\cite{mikolov2013,artetxe2016,artetxe2018,smith2017,conneau2018,ruder2017,lample2019,conneau2020,interlingua2026,interlingual2025,tang2024,participation},
+when upgrading a frozen seed within the same concept space, naive
 unconstrained $GL(385)$ ridge alignment distorts LayerNorm-free bus norms and
 regresses $+0.0842$~bpb. Fitting per-tap orthogonal Procrustes rotations
 $Q_\ell \in O(385)$ on unlabeled paired activations preserves exact Euclidean
@@ -904,7 +937,7 @@ training data, and improves 9/12 domains over zero-retrain transfer.
 Every surface modality attaches via private readouts so text interference stays
 exact $0.0000$, turning the frozen LayerNorm-free seed into a permanent
 \emph{Freeze-and-Snap} shared concept hub (anchored on bilingual EN/ZH concepts
-in September 2026). On early frozen seeds (\texttt{L60}--\texttt{L118}), an
+in September 2026; contrasted with joint multimodal pretraining~\cite{clip,imagebind,platonic}). On early frozen seeds (\texttt{L60}--\texttt{L118}), an
 RMS-matched \texttt{DINOv2}~\cite{dinov2} vision arm maps raw images directly
 onto frozen text concept coordinates at \textbf{91.7\% nearest-concept top-1}
 ($\cos=0.9369$, $R^2=0.7849$, 0.0 text interference); offline \texttt{DINOv2}
@@ -915,8 +948,11 @@ independently trained vision arm drives a 32-D control output arm
 \emph{zero-shot} through the frozen concept bus with \textbf{0 joint multimodal
 training steps} ($R^2=0.9865$, 100\% top-1, 0.0 text interference). Inside
 \texttt{SprigStack} itself, applying Good-View invariance plus uncentered
-\texttt{scalar\_rms} Epps--Pulley \texttt{SIGReg}~\cite{lejepa,platonicjepa}
-strictly in the upstream nonlinear key space $z=\tanh(hW_{1g})\odot(hW_{1v}/\sqrt{d})$
+\texttt{scalar\_rms} Epps--Pulley~\cite{eppspulley1983} \texttt{SIGReg}~\cite{lejepa,lejepaworld,platonicjepa}
+(building on covariance/redundancy collapse regularizers~\cite{vicreg,barlowtwins}
+and spectral effective-rank diagnostics~\cite{royvetterli2007}, while avoiding
+BatchNorm-projector Jacobian null-space collapse~\cite{sadl} without auxiliary
+networks) strictly in the upstream nonlinear key space $z=\tanh(hW_{1g})\odot(hW_{1v}/\sqrt{d})$
 with exact NCM-nullspace gradient projection ($g_{\mathrm{jepa}}\perp g_{\mathrm{ncm}}$)
 flips naive hidden-layer JEPA readout tax ($+0.0033$~bpb) into a $-0.0039$~bpb
 math gain and $-0.0066$~bpb consolidated code transfer while slashing key-space
@@ -938,7 +974,7 @@ surface arm (universal \texttt{<BLOCK\_START>}/\texttt{<BLOCK\_END>} grammar,
 bracket/quote legality masking with 0 false positives across 90,500 real Python
 tokens, 6-stage $O(W=512)$ ALiBi window reads~\cite{alibi}, detachable
 per-lobe knowledge DAG, and shadow-mode intervention
-drills~\cite{dagger}).
+drills~\cite{dagger,bengio2015}).
 Finally, conservation-transfer consolidation (\texttt{Arm} $\to$ \texttt{Lobe}
 $\to$ \texttt{Seed} shared spine; Figure~\ref{fig:sleep-consolidation}) folds
 common cross-domain basis structure inward with norm conservation while
@@ -1013,24 +1049,25 @@ arms and lobes to \texttt{INT4}.}
 
 \item \textbf{Geometric Spine Conscience, orthogonal RL, epistemic governance,
 and edge C++20 serving:} Placing a 1-Lipschitz harm-support signed-distance
-field directly on the shared concept bus yields \textbf{0.9933~AUROC} (0.0\%
+field directly on the shared concept bus (extending representation-engineering
+and activation-steering geometry~\cite{repe,actadd}) yields \textbf{0.9933~AUROC} (0.0\%
 benign FPR, 100\% zero-shot English-to-Chinese transfer, cross-modal vision
 triggering). Reverse-ripple replay immunizes step-0 harm precursors from 0.0\%
 to 96.88\% recall, while projecting RL lobe updates orthogonally~\cite{ogd,gpm} to
 $[Q_{\mathrm{conscience}}, Q_{\mathrm{null}}(U)]$ bounds conscience drift to
 $\le 3\times 10^{-8}$ and nullspace steganography to $10^{-6}$ (vs.\ 0.461
 unconstrained). Layer-13 Subspace-SDF novelty detection yields 0.8958
-unknown-document AUROC (vs.\ 0.3924 raw cosine), driving BALD~\cite{bald}
+unknown-document AUROC (vs.\ 0.3924 raw cosine), driving active-learning BALD~\cite{bald,settles2009}
 inquiry ($3.17\times$ fewer probes, $2.92\times$ provable facts) with strict
 12-category per-user PII vault isolation (0 leaks across 20 vaults) and
-Byzantine-resistant opt-in federation (0 poison facts accepted). At the systems
+Byzantine-resistant opt-in federation with Shapley-value attribution~\cite{shapley1953} (0 poison facts accepted). At the systems
 layer, slice-local packed \texttt{INT4} GPU serving reaches 47.49~tok/s in
 521.5~MB VRAM (3.18\% of a 16~GB GPU), vectorized 256-lobe banking runs
 $75.1\times$ faster (1.71~ms/tok), a zero-PyTorch native C++20 SIMD engine
 (AVX-512 \texttt{Q4\_0}~\cite{ggml} and Apple Silicon NEON) serves real frozen
 16L$\times$9,216 checkpoints at \textbf{366.4--533.1~tok/s} (490.6--624.9~tok/s
 L3-resident), and all artifacts bind under a hash-only post-quantum
-\texttt{SHA3-384 + XMSS-SHA3}~\cite{xmss,sha3} zero-pickle \texttt{safetensors} contract
+\texttt{SHA3-384 + XMSS-SHA3 / SLH-DSA}~\cite{xmss,sha3,sphincs,mceliece1978,stark,shamir1979} zero-pickle \texttt{safetensors} contract
 verified by 100,000-step EVM solvency fuzzing.
 \end{enumerate}
 
@@ -1067,12 +1104,12 @@ and our full software-engineering slope ladder.
 On the identical compacted bilingual stream ($V=61{,}803$, 4,144-document /
 13.36M-byte sealed panel), we trained three modern neural baselines from
 scratch alongside our additive backbone: (1)~a 37.97M Dense Modern Transformer
-(RMSNorm~\cite{rmsnorm}, RoPE~\cite{rope}, SwiGLU~\cite{swiglu}, 8L, $d=256$, 6.85M active body MACs/tok); (2)~a 57.85M
-(38.58M active) late-2026 Sparse MoE (depthwise conv, local/global attention, 2
+(RMSNorm~\cite{rmsnorm}, RoPE~\cite{rope}, SwiGLU~\cite{swiglu}, GQA/MQA~\cite{gqa,mqa,flashattn,llama}, 8L, $d=256$, 6.85M active body MACs/tok); (2)~a 57.85M
+(38.58M active) late-2026 Sparse MoE~\cite{mixtral,deepseekv3} (depthwise conv, local/global attention, 2
 shared + 32 routed top-4 experts, 7.14M body MACs/tok); and (3)~a 57.86M
 (38.60M active) recurrent Prelude-Loop-Coda Sparse MoE (16 logical layers,
 14.31M body MACs/tok). Table~\ref{tab:matched-controls} summarizes both these
-matched controls and our earlier four-way 1M-horizon Qwen3-style control.
+matched controls (plus federated damped DiLoCo~\cite{diloco} vs.\ FedAvg~\cite{fedavg} and WSD~\cite{wsd} vs.\ post-WSD SWA~\cite{swa}) and our earlier four-way 1M-horizon Qwen3-style control.
 
 \begin{table}[ht]
 \centering\scriptsize
@@ -1211,8 +1248,8 @@ range.}
 To test whether a frozen non-coding seed can acquire algorithmic structure
 solely through modular concept-space lobes and a decoupled programming surface
 arm, we ran a controlled six-rung slope ladder (\texttt{v1} $\to$
-\texttt{v5.4}) on strictly held-out \textsc{HumanEval}~\cite{humaneval} (164 tasks) and
-\textsc{MBPP}~\cite{mbpp} (257 tasks), pairing every early rung with a matched flat-SFT
+\texttt{v5.4}, incorporating \texttt{\# Plan} chain-of-thought scratchpads~\cite{cot} and verified RFT+DPO~\cite{star,raft,dpo}) on strictly held-out \textsc{HumanEval}~\cite{humaneval} (164 tasks) and
+\textsc{MBPP}~\cite{mbpp} (257 tasks), alongside hermetic repository patch hygiene toward \textsc{SWE-bench}~\cite{swebench}, pairing every early rung with a matched flat-SFT
 control and auditing full-164 execution honestly without benchmaxing
 (Table~\ref{tab:swe-ladder}).
 
@@ -1273,51 +1310,116 @@ over-training an isolated arm on a code-blind trunk.
 \label{sec:prior-art}
 % ==================================================================
 Every building block in Additive Networks descends from published prior art; we
-claim no novelty for individual primitives and attribute each lineage directly:
+claim no novelty for individual primitives and attribute each scientific lineage
+explicitly below (and inline throughout Sections~\ref{sec:intro}--\ref{sec:results}):
 \begin{itemize}
-\item \textbf{Closed-form geometry, Eikonal fields, and random features:} Blinn's implicit
-surfaces~\cite{blinn1982}, two-level RBF carriers~\cite{carr2001,ohtake2003,pan2011},
-ridge regression~\cite{ridge}, Cholesky factorization~\cite{cholesky}, random
-features~\cite{rahimi2007}, implicit geometric Eikonal regularization~\cite{igr},
-and DeepSDF/SIREN~\cite{park2019,sitzmann2020}.
-\item \textbf{Modular domain experts, normalization, and shared spines:}
-LayerNorm/RMSNorm~\cite{layernorm,rmsnorm}, RoPE~\cite{rope},
-MoE~\cite{moe}, residual connections~\cite{residual}, Hash
-Layers~\cite{hashlayers}, DEMix~\cite{demix}, Branch-Train-Merge/MiX~\cite{btm,btx},
-FlexOlmo~\cite{flexolmo}, DeepSeekMoE shared-expert isolation~\cite{deepseekmoe},
-and GLU/SwiGLU~\cite{glu,swiglu}.
-\item \textbf{Growth, selective backprop, importance sampling, and optimization:}
-Cascade-Correlation~\cite{cascade}, Net2Net~\cite{net2net}, Progressive
-Stacking, Staged Training, and MSG~\cite{progstack,stagedtrain,msg,du2024growth},
-Theil--Sen robust regression~\cite{theil1950,sen1968},
-Selective-Backprop, RHO-LOSS, and RHO-1~\cite{selectivebackprop,rholoss,rho1,energyood},
-Horvitz--Thompson unbiased importance sampling~\cite{horvitz1952},
-Variable Projection~\cite{varpro}, K-FAC/B\"ohning~\cite{kfac,bohning},
-AdamW~\cite{adamw}, WSD schedules~\cite{wsd},
-Muon/Moonlight~\cite{muon,moonlight}, DiLoCo~\cite{diloco}, and
-ZeRO-Offload~\cite{offload}.
-\item \textbf{Recurrent depth, associative/suffix memory, and long context:}
-Universal Transformers~\cite{ut}, Huginn~\cite{huginn}, U-MoLT~\cite{umolt},
-bounded-halo reuse~\cite{boundedhalo}, ALiBi~\cite{alibi},
-PPM/Hutter/kNN-LM/fast weights~\cite{ppm,kuhn,hutter,neuralcache,knnlm,kohonen,fastweights,linearattention,mesa,regression},
-attention sinks and clustered/Barnes--Hut attention~\cite{xiao2023,vyas2020clustered,barnes1986},
-anisotropy studies~\cite{ethayarajh2019,allbutthetop}, and
-\textsc{BABILong}/\textsc{RULER}~\cite{babilong,ruler}.
-\item \textbf{Distillation, alignment, continual learning, compression, and transfer:}
-Knowledge distillation~\cite{hinton2015}, DAgger/interactive intervention~\cite{dagger},
-I-JEPA~\cite{ijepa}, LeJEPA/\texttt{SIGReg}, \texttt{DSReg}, \texttt{SplitJEPA},
-Platonic-JEPA, and \texttt{SADL}~\cite{lejepa,lejepaworld,dsreg,splitjepa,platonicjepa,sadl},
-predictive coding~\cite{raoballard}, ZPD
-curricula~\cite{oudeyer2007}, hierarchical softmax~\cite{morin2005},
-Complementary Learning Systems and sharp-wave ripples~\cite{cls,buzsaki2015},
-speculative decoding~\cite{specdecode}, pointer-copy~\cite{pointercopy},
-Group-DRO~\cite{groupdro}, BALD~\cite{bald}, DPO/GRPO/Dr.GRPO/OPHD~\cite{dpo,grpo,drgrpo,ophd},
-orthogonal gradient projection~\cite{ogd,gpm}, SVD-LLM~\cite{svdllm},
-orthogonal Procrustes~\cite{schonemann1966}, relative representations/MEMIT~\cite{moschella2022,memit},
-contemporaneous closed-form transfer in \emph{Plato's
-Key}~\cite{platoskey} and \emph{Plato's Imprint}~\cite{platosimprint},
-\texttt{Q4\_0} quantization~\cite{ggml}, and hash-based post-quantum
-cryptography~\cite{xmss,sha3}.
+\item \textbf{Closed-form geometry, implicit fields, random features, and sparse coding:}
+Blinn's implicit surfaces~\cite{blinn1982}, two-level and ellipsoidal RBF/Mat\'ern
+carriers~\cite{carr2001,ohtake2003,pan2011,lian2025,weiherer2025,zhang2025,dai2026},
+ridge regression and Cholesky factorization~\cite{ridge,cholesky}, random
+features, Fourier features, extreme learning machines, and neural tangent
+kernels~\cite{rahimi2007,tancik2020,huang2006,cho2026,zozoulenko2025,jacot2018,domingos2020},
+$k$-means++ seeding, greedy boosting, matching pursuit, and dictionary
+learning~\cite{arthur2007,friedman2001,mallatzhang1993,aharon2006,mairal2010},
+implicit geometric Eikonal regularization~\cite{igr}, and neural implicit
+surfaces (DeepSDF, SIREN, MetaSDF)~\cite{park2019,sitzmann2020,sitzmann2019meta}.
+
+\item \textbf{Transformers, normalization-free networks, MoEs, and modular experts:}
+Transformers, residual learning, LayerNorm/RMSNorm, RoPE, GQA/MQA, FlashAttention,
+and open-weight LLM baselines~\cite{attention,residual,layernorm,rmsnorm,rope,gqa,mqa,flashattn,llama,qwen25,qwen3,mixtral,deepseekv3,olmo,kimik2,scalinglaws,chinchilla},
+normalization-free residual architectures (Fixup, ReZero, NFNets, DyT)~\cite{fixup,rezero,nfnets,dyt},
+GLU/SwiGLU/SiLU activations~\cite{glu,swiglu,silu},
+Mixtures of Experts, Switch, Hash Layers, DEMix, Branch-Train-Merge/MiX, FlexOlmo,
+and DeepSeekMoE shared-expert isolation~\cite{moe,shazeer2017,switch,hashlayers,demix,btm,btx,flexolmo,deepseekmoe},
+and neural/subword/byte tokenization and factorized softmax heads~\cite{bengio2003,mikolov2010,sennrich2016,kudo2018,xue2021,xue2022,clark2022,tay2022,morin2005,stablece}.
+
+\item \textbf{Network growth, optimization, selective pretraining, and distributed training:}
+Cascade-Correlation, Net2Net, Progressive Neural Networks, Progressive Stacking,
+Staged Training, MSG, and growing/modular Transformers~\cite{cascade,net2net,pnn,progstack,stagedtrain,msg,du2024growth,growing2025,modulartransformers2023},
+Variable Projection, K-FAC, and B\"ohning curvature bounds~\cite{varpro,kfac,bohning},
+Adam/AdamW, $\mu$P width scaling, Muon/Moonlight, WSD schedules, SWA, and early
+stopping/grokking diagnostics~\cite{adam2015,adamw,mup,muon,moonlight,wsd,swa,prechelt1998,nanda2023},
+local and deeply-supervised learning~\cite{lee2015,belilovsky2019,nokland2019},
+Theil--Sen robust slope estimation~\cite{theil1950,sen1968},
+Selective-Backprop, RHO-LOSS, RHO-1, energy-based OOD scoring, Dataset Cartography,
+Datamodels, and Horvitz--Thompson unbiased importance
+sampling~\cite{selectivebackprop,rholoss,rho1,energyood,swayamdipta2020,ilyas2022,horvitz1952},
+and federated/offloaded optimization (FedAvg, DiLoCo, ZeRO-Offload, FlexGen)~\cite{fedavg,diloco,offload,flexgen2023}.
+
+\item \textbf{Recurrent depth, fast weights, linear attention, and state-space models:}
+Universal Transformers, Huginn, U-MoLT, and bounded-halo cache reuse~\cite{ut,huginn,umolt,boundedhalo},
+associative and fast-weight memories, Echo State Networks, linear attention, random
+feature attention, DeltaNet, mesa-optimization, test-time regression, TTT layers,
+and Titans~\cite{kohonen,fastweights,ba2016,jaeger2001,linearattention,peng2021random,schlag2021,irie2021,irie2022,mesa,regression,deltanet,ttt_layers,titans},
+selective state-space and linear-complexity conversion lines (Mamba, RWKV,
+Hedgehog, SUPRA, LoLCATs, CALD, Cubit, PARALLAX)~\cite{gu2023mamba,peng2023rwkv,hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026,parallax},
+and dual-process cognition~\cite{kahneman2011}.
+
+\item \textbf{Long-context attention, KV-cache compression, and non-parametric suffix memory:}
+Sparse, clustered, and long-document attention (Reformer, Routing Transformer,
+Longformer, BigBird, Linformer, Adaptive Span, ALiBi, attention sinks,
+Barnes--Hut monopoles)~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019,alibi,xiao2023,vyas2020clustered,barnes1986},
+KV-cache compression, retrieval, and serving systems (Compressive Transformers,
+Infini-attention, Landmark Attention, LM-Infinite, DMC, H$_2$O, SnapKV, Quest,
+RetrievalAttention, MagicPIG, Squeezed Attention, PagedAttention/vLLM, LMCache,
+KV-cache grafting)~\cite{rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024,h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025,vllm2023,lmcache2024,kvgraft2026},
+PPM, Kneser--Ney, Hutter, Neural Cache, kNN-LM, and approximate nearest-neighbor
+hashing/indexing (SimHash, Product Quantization, HNSW)~\cite{ppm,kuhn,kneser1995,hutter,neuralcache,knnlm,charikar,jegou2011,malkov2018},
+representation anisotropy and massive-activation diagnostics~\cite{ethayarajh2019,allbutthetop,sun2024massive,shiexplain2026,ramanoutlier2025},
+and long-context benchmarks (\textsc{bAbI}, \textsc{BABILong}, ARMT, \textsc{RULER})~\cite{babi,babilong,armt,ruler}.
+
+\item \textbf{Continual learning, adapters, model editing, causal graphs, and memory consolidation:}
+Elastic Weight Consolidation, GEM/A-GEM, PackNet, orthogonal gradient projection
+(OGD/GPM), LoRA, adapters, LoraHub, task arithmetic, TIES-Merging, and submodule
+linearity~\cite{ewc,gem,agem,packnet,ogd,gpm,lora,houlsby2019,lorahub,taskarith,ties,submodlin2025},
+test-time adaptation (TTT, Tent)~\cite{sun2020ttt,wang2021tent},
+model editing (ROME, MEMIT)~\cite{rome,memit},
+PMI factorization, causal graphical models, and classical Truth Maintenance Systems~\cite{levy2014,pearl2009,doyle1979},
+and Complementary Learning Systems and hippocampal sharp-wave ripples~\cite{cls,buzsaki2015}.
+
+\item \textbf{Multimodal joint embeddings, self-supervised learning, and JEPA collapse theory:}
+Contrastive, masked, and vision/speech self-supervised encoders (CLIP, ImageBind,
+SimCLR, BYOL, MAE, DINO, DINOv2, ViT registers, BERT, ViT, wav2vec~2.0,
+Whisper)~\cite{clip,imagebind,simclr,byol,mae,dino,dinov2,darcet2023,bert,vit,wav2vec2,whisper},
+the Platonic Representation Hypothesis and abstract multi-task
+representations~\cite{platonic,participation},
+Joint-Embedding Predictive Architectures and collapse/disentanglement regularizers
+(I-JEPA, V-JEPA, VICReg, Barlow Twins, LeJEPA/\texttt{SIGReg}, Epps--Pulley
+normality testing, Roy--Vetterli effective rank, Hotelling CCA, \texttt{DSReg},
+\texttt{SplitJEPA}, Platonic-JEPA, and \texttt{SADL})~\cite{ijepa,vjepa,vicreg,barlowtwins,lejepa,lejepaworld,eppspulley1983,royvetterli2007,hotelling1936,dsreg,splitjepa,platonicjepa,sadl},
+and predictive coding~\cite{raoballard}.
+
+\item \textbf{Cross-lingual alignment, model stitching, mechanistic probing, and closed-form transfer:}
+Orthogonal Procrustes~\cite{schonemann1966}, cross-lingual embedding alignment and
+interlingua studies (Mikolov, Artetxe, Smith, MUSE/Conneau, Ruder, XLM/XLM-R,
+interlingual subspaces, language-specific
+neurons)~\cite{mikolov2013,artetxe2016,artetxe2018,smith2017,conneau2018,ruder2017,lample2019,conneau2020,interlingua2026,interlingual2025,tang2024},
+model stitching, linear mode connectivity, permutation alignment, relative
+representations, function-preserving transforms, and superposition~\cite{moschella2022,relgeom2024,stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024,superpos2024,elsayed2019},
+key-value FFN interpretation, linear probes, transcoders, circuit tracing, and
+neuron Shapley attribution~\cite{geva2021,alain2016,hewitt2019,tenney2019,voita2019,clark2019,dunefsky2024,ameisen2025,cltvit2026,ghorbani2020},
+and contemporaneous closed-form cross-model transfer in \emph{Plato's
+Key}~\cite{platoskey} and \emph{Plato's Imprint}~\cite{platosimprint}.
+
+\item \textbf{Distillation, RLVR, reasoning, curricula, pruning, quantization, and decoding:}
+Knowledge distillation, born-again/self-distillation, Product-of-Experts, and
+interactive imitation/scheduled sampling~\cite{hinton2015,furlanello2018,zhang2019byot,selfdataddistill2025,poe,dagger,bengio2015},
+intrinsic-motivation ZPD curricula, active learning, BALD, and Group-DRO~\cite{oudeyer2007,settles2009,bald,groupdro},
+RLHF/RLVR and reasoning (PPO, InstructGPT, CoT, STaR, RAFT, DPO, GRPO, Dr.GRPO,
+DeepSeek-R1, OPHD)~\cite{ppo,instructgpt,cot,star,raft,dpo,grpo,drgrpo,deepseekr1,ophd},
+second-order pruning, depth/submodule linearization, SVD compression, and low-bit
+quantization (OBD, OBS, SparseGPT, GPTQ, AWQ, SmoothQuant, LLM.int8(), SliceGPT,
+SVD-LLM, ShortGPT, ReplaceMe, Ghosted Layers, SHIFT-LLM, SubFit, \texttt{Q4\_0})~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024,svdllm,shortgpt2024,replaceme2025,ghostedlayers2026,shiftllm2026,subfit2026,ggml},
+and speculative/parallel decoding, pointer-copy, and text degeneration controls~\cite{specdecode,chen2023spec,stern2018,medusa,eagle,pointercopy,holtzman2020}.
+
+\item \textbf{Geometric safety, governance, post-quantum cryptography, and evaluation benchmarks:}
+Representation engineering and activation steering~\cite{repe,actadd},
+Shapley cooperative-game attribution~\cite{shapley1953},
+post-quantum hash-based signatures, code-based encryption, STARKs, and
+secret-sharing MPC~\cite{xmss,sha3,sphincs,mceliece1978,stark,shamir1979},
+and standard 3D, vision, language, reasoning, and coding benchmarks
+(ModelNet, CIFAR, Open Images, DomainNet, QuickDraw, WikiText-2, MMLU, ARC,
+BoolQ, HumanEval, MBPP, SWE-bench)~\cite{modelnet,cifar,openimages,domainnet,quickdraw,wikitext,mmlu,arc,boolq,humaneval,mbpp,swebench}.
 \end{itemize}
 Our specific contribution is enforcing the \emph{LayerNorm-free linear-in-output
 additive invariant} end-to-end across a from-scratch growing language backbone,
@@ -1446,7 +1548,7 @@ exact repository symbols and verifiable JSON receipts.}
 \label{tab:artifact-map}
 \end{table}
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{999}
 \small
 \bibitem{attention} A. Vaswani et al. \emph{Attention Is All You Need}. NeurIPS, 2017. \href{https://arxiv.org/abs/1706.03762}{arXiv:1706.03762}.
 \bibitem{qwen3} A. Yang et al. \emph{Qwen3 Technical Report}. 2025. \href{https://arxiv.org/abs/2505.09388}{arXiv:2505.09388}.
@@ -1570,5 +1672,204 @@ exact repository symbols and verifiable JSON receipts.}
 \bibitem{sha3} National Institute of Standards and Technology (NIST). \emph{SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}. FIPS PUB 202, 2015.
 \bibitem{poe} G. E. Hinton. \emph{Training Products of Experts by Minimizing Contrastive Divergence}. Neural Computation 14(8), 1771--1800, 2002.
 \bibitem{kahneman2011} D. Kahneman. \emph{Thinking, Fast and Slow}. Farrar, Straus and Giroux, 2011.
+\bibitem{kitaev2020} N.~Kitaev, \L.~Kaiser, and A.~Levskaya. Reformer: the efficient transformer. \emph{ICLR}, 2020. \href{https://arxiv.org/abs/2001.04451}{arXiv:2001.04451}.
+\bibitem{roy2021} A.~Roy, M.~Saffar, A.~Vaswani, and D.~Grangier. Efficient content-based sparse attention with routing transformers. \emph{Transactions of the ACL}, 2021. \href{https://arxiv.org/abs/2003.05997}{arXiv:2003.05997}.
+\bibitem{quest2025} J.~Tang, Y.~Zhao, K.~Zhu, G.~Xiao, B.~Kasikci, and S.~Han. Quest: query-aware sparsity for efficient long-context LLM inference. \emph{ICML}, 2024. \href{https://arxiv.org/abs/2406.10774}{arXiv:2406.10774}.
+\bibitem{retrievalattention2024} D.~Liu, M.~Chen, B.~Lu, H.~Jiang, Z.~Han, Q.~Zhang, Q.~Chen, C.~Zhang, B.~Ding, K.~Zhang, C.~Chen, F.~Yang, Y.~Yang, and L.~Qiu. RetrievalAttention: accelerating long-context LLM inference via vector retrieval. \emph{NeurIPS}, 2024. \href{https://arxiv.org/abs/2409.10516}{arXiv:2409.10516}.
+\bibitem{magicpig2024} Z.~Chen, R.~Sadhukhan, Z.~Ye, Y.~Zhou, J.~Zhang, N.~Nolte, Y.~Tian, M.~Douze, L.~Bottou, Z.~Jia, and B.~Chen. MagicPIG: LSH sampling for efficient LLM generation. \href{https://arxiv.org/abs/2410.16179}{arXiv:2410.16179}, 2024.
+\bibitem{squeezed2025} C.~Hooper, S.~Kim, H.~Mohammadzadeh, M.~Maheswaran, S.~Zhao, J.~Paik, M.~W.~Mahoney, K.~Keutzer, and A.~Gholami. Squeezed attention: accelerating long context length LLM inference. \emph{ACL}, 2025. \href{https://arxiv.org/abs/2411.09688}{arXiv:2411.09688}.
+\bibitem{jegou2011} H.~J\'egou, M.~Douze, and C.~Schmid. Product quantization for nearest neighbor search. \emph{IEEE TPAMI}, 33(1), 2011.
+\bibitem{malkov2018} Y.~A.~Malkov and D.~A.~Yashunin. Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs. \emph{IEEE TPAMI}, 42(4), 2020. \href{https://arxiv.org/abs/1603.09320}{arXiv:1603.09320}.
+\bibitem{linformer2020} S.~Wang, B.~Z.~Li, M.~Khabsa, H.~Fang, and H.~Ma. Linformer: self-attention with linear complexity. \href{https://arxiv.org/abs/2006.04768}{arXiv:2006.04768}, 2020.
+\bibitem{clark2019} K.~Clark, U.~Khandelwal, O.~Levy, and C.~D.~Manning. What does BERT look at? An analysis of BERT's attention. \emph{BlackboxNLP}, 2019.
+\bibitem{sukhbaatar2019} S.~Sukhbaatar, E.~Grave, P.~Bojanowski, and A.~Joulin. Adaptive attention span in transformers. \emph{ACL}, 2019. \href{https://arxiv.org/abs/1905.07799}{arXiv:1905.07799}.
+\bibitem{ba2016} J.~Ba, G.~Hinton, V.~Mnih, J.~Z.~Leibo, and C.~Ionescu. Using fast weights to attend to the recent past. \emph{NeurIPS}, 2016.
+\bibitem{schlag2021} I.~Schlag, K.~Irie, and J.~Schmidhuber. Linear transformers are secretly fast weight programmers. \emph{ICML}, 2021.
+\bibitem{peng2021random} H.~Peng, N.~Pappas, D.~Yogatama, R.~Schwartz, N.~A.~Smith, and L.~Kong. Random feature attention. \emph{ICLR}, 2021. \href{https://arxiv.org/abs/2103.02143}{arXiv:2103.02143}.
+\bibitem{irie2021} K.~Irie, I.~Schlag, R.~Csord\'as, and J.~Schmidhuber. Going beyond linear transformers with recurrent fast weight programmers. \emph{NeurIPS}, 2021.
+\bibitem{irie2022} K.~Irie, R.~Csord\'as, and J.~Schmidhuber. The dual form of neural networks revisited: connecting test time predictions to training patterns via spotlights of attention. \emph{ICML}, 2022.
+\bibitem{jaeger2001} H.~Jaeger. The ``echo state'' approach to analysing and training recurrent neural networks. GMD Report 148, 2001.
+\bibitem{prechelt1998} L.~Prechelt. Early stopping, but when? \emph{Neural Networks: Tricks of the Trade}, 1998.
+\bibitem{growing2025} A.~Bochkov. Growing transformers: modular composition and layer-wise expansion on a frozen substrate. \href{https://arxiv.org/abs/2507.07129}{arXiv:2507.07129}, 2025.
+\bibitem{levy2014} O.~Levy and Y.~Goldberg. Neural word embedding as implicit matrix factorization. \emph{NeurIPS}, 2014.
+\bibitem{kneser1995} R.~Kneser and H.~Ney. Improved backing-off for m-gram language modeling. \emph{ICASSP}, 1995.
+\bibitem{lecun1990} Y.~LeCun, J.~S.~Denker, and S.~A.~Solla. Optimal brain damage. \emph{NeurIPS}, 1990.
+\bibitem{bengio2003} Y.~Bengio, R.~Ducharme, P.~Vincent, and C.~Jauvin. A neural probabilistic language model. \emph{JMLR}, 3, 2003.
+\bibitem{mikolov2010} T.~Mikolov, M.~Karafi\'at, L.~Burget, J.~\v{C}ernock\'y, and S.~Khudanpur. Recurrent neural network based language model. \emph{Interspeech}, 2010.
+\bibitem{friedman2001} J.~H.~Friedman. Greedy function approximation: a gradient boosting machine. \emph{Annals of Statistics}, 2001.
+\bibitem{lian2025} B.~Lian, Z.~Wang, D.~Wang, C.~Wu, and M.~Chen. Approximating signed distance fields with sparse ellipsoidal radial basis function networks: a dynamic multi-objective optimization strategy. \href{https://arxiv.org/abs/2505.02350}{arXiv:2505.02350}, 2025.
+\bibitem{zhang2025} B.~Zhang and P.~Wonka. efunc: an efficient function representation without neural networks. \href{https://arxiv.org/abs/2505.21319}{arXiv:2505.21319}, 2025.
+\bibitem{weiherer2025} F.~Weiherer and B.~Egger. Mat\'ern kernels for tunable implicit surface reconstruction. \emph{ICLR}, 2025. \href{https://arxiv.org/abs/2409.15466}{arXiv:2409.15466}.
+\bibitem{cho2026} W.~Cho and J.~Park. Escaping spectral bias without backpropagation: fast implicit neural representations with extreme learning machines. \href{https://arxiv.org/abs/2602.07603}{arXiv:2602.07603}, 2026.
+\bibitem{dai2026} Z.~Dai, T.~Fan, M.~Amani, J.~Seo, K.~M.~B.~Lee, H.~Oh, and N.~Atanasov. Kernel-SDF: an open-source library for real-time signed distance function estimation using kernel regression. \emph{IEEE Robotics and Automation Letters}, 2026. \href{https://arxiv.org/abs/2603.29227}{arXiv:2603.29227}.
+\bibitem{zozoulenko2025} N.~Zozoulenko, T.~Cass, and L.~Gonon. Random feature representation boosting. \emph{ICML}, 2025. \href{https://arxiv.org/abs/2501.18283}{arXiv:2501.18283}.
+\bibitem{shapley1953} L.~S.~Shapley. A value for n-person games. \emph{Contributions to the Theory of Games}, 2, 1953.
+\bibitem{mallatzhang1993} S.~G.~Mallat and Z.~Zhang. Matching pursuits with time-frequency dictionaries. \emph{IEEE Transactions on Signal Processing}, 41(12), 1993.
+\bibitem{aharon2006} M.~Aharon, M.~Elad, and A.~Bruckstein. K-SVD: an algorithm for designing overcomplete dictionaries for sparse representation. \emph{IEEE Transactions on Signal Processing}, 54(11), 2006.
+\bibitem{mairal2010} J.~Mairal, F.~Bach, J.~Ponce, and G.~Sapiro. Online learning for matrix factorization and sparse coding. \emph{JMLR}, 11, 2010.
+\bibitem{darcet2023} T.~Darcet, M.~Oquab, J.~Mairal, and P.~Bojanowski. Vision transformers need registers. \emph{ICLR}, 2024.
+\bibitem{nanda2023} N.~Nanda, L.~Chan, T.~Lieberum, J.~Smith, and J.~Steinhardt. Progress measures for grokking via mechanistic interpretability. \emph{ICLR}, 2023.
+\bibitem{tancik2020} M.~Tancik, P.~P.~Srinivasan, B.~Mildenhall, S.~Fridovich-Keil, N.~Raghavan, U.~Singhal, R.~Ramamoorthi, J.~T.~Barron, and R.~Ng. Fourier features let networks learn high frequency functions in low dimensional domains. \emph{NeurIPS}, 2020.
+\bibitem{sitzmann2019meta} V.~Sitzmann, E.~R.~Chan, R.~Tucker, N.~Snavely, and G.~Wetzstein. MetaSDF: meta-learning signed distance functions. \emph{NeurIPS}, 2020.
+\bibitem{adam2015} D.~P.~Kingma and J.~Ba. Adam: a method for stochastic optimization. \emph{ICLR}, 2015.
+\bibitem{modulartransformers2023} W.~Zhou, R.~Le~Bras, and Y.~Choi. Modular transformers: compressing transformers into modularized layers for flexible efficient inference. \emph{ACL Findings}, 2023. \href{https://arxiv.org/abs/2306.02379}{arXiv:2306.02379}.
+\bibitem{cald2025} M.~He and P.~N.~Garner. Joint fine-tuning and conversion of pretrained speech and language models towards linear complexity. \emph{ICLR}, 2025. \href{https://arxiv.org/abs/2410.06846}{arXiv:2410.06846}.
+\bibitem{shortgpt2024} X.~Men, M.~Xu, Q.~Zhang, B.~Wang, H.~Lin, Y.~Lu, X.~Han, and W.~Chen. ShortGPT: layers in large language models are more redundant than you expect. \href{https://arxiv.org/abs/2403.03853}{arXiv:2403.03853}, 2024.
+\bibitem{selfdataddistill2025} V.~Thangarasa, G.~Venkatesh, M.~Lasby, N.~Sinnadurai, and S.~Lie. Self-data distillation for recovering quality in pruned large language models. \emph{MLSys}, 2025. \href{https://arxiv.org/abs/2410.09982}{arXiv:2410.09982}.
+\bibitem{ghostedlayers2026} V.-D.~Yun, J.~Jo, S.~P.~Karimireddy, and S.~Lee. Ghosted layers: unconstrained activation alignment for recovering layer-pruned LLMs. \href{https://arxiv.org/abs/2605.15491}{arXiv:2605.15491}, 2026.
+\bibitem{replaceme2025} D.~Shopkhoev et al. ReplaceMe: network simplification via depth pruning and transformer block linearization. \href{https://arxiv.org/abs/2505.02819}{arXiv:2505.02819}, 2025.
+\bibitem{shiftllm2026} A.~Bahri, H.~Li, H.~Li, and Z.~Chen. SHIFT-LLM: distribution shift correction in depth-pruned LLMs. \href{https://arxiv.org/abs/2608.25068}{arXiv:2608.25068}, 2026.
+\bibitem{subfit2026} E.~Cunegatti et al. From layers to submodules: rethinking granularity in replacement-based LLM compression. \href{https://arxiv.org/abs/2606.02559}{arXiv:2606.02559}, 2026.
+\bibitem{dunefsky2024} J.~Dunefsky, P.~Chlenski, and N.~Nanda. Transcoders find interpretable LLM feature circuits. \emph{NeurIPS}, 2024. \href{https://arxiv.org/abs/2406.11944}{arXiv:2406.11944}.
+\bibitem{ameisen2025} E.~Ameisen, J.~Lindsey, A.~Pearce, et al. Circuit tracing: revealing computational graphs in language models. \emph{Transformer Circuits Thread}, 2025.
+\bibitem{cltvit2026} G.~Chatzoudis, K.~D.~Polyzos, Z.~Li, D.~Gu, G.~E.~Moran, H.~Wang, and D.~N.~Metaxas. Can cross-layer transcoders replace vision transformer activations? An interpretable perspective on vision. \href{https://arxiv.org/abs/2604.13304}{arXiv:2604.13304}, 2026.
+\bibitem{ghorbani2020} A.~Ghorbani and J.~Zou. Neuron Shapley: discovering the responsible neurons. \emph{NeurIPS}, 2020. \href{https://arxiv.org/abs/2002.09815}{arXiv:2002.09815}.
+\bibitem{domingos2020} P.~Domingos. Every model learned by gradient descent is approximately a kernel machine. \href{https://arxiv.org/abs/2012.00152}{arXiv:2012.00152}, 2020.
+\bibitem{huang2006} G.-B.~Huang, Q.-Y.~Zhu, and C.-K.~Siew. Extreme learning machine: theory and applications. \emph{Neurocomputing}, 70(1--3):489--501, 2006.
+\bibitem{jacot2018} A.~Jacot, F.~Gabriel, and C.~Hongler. Neural tangent kernel: convergence and generalization in neural networks. In \emph{Advances in Neural Information Processing Systems}, 2018.
+\bibitem{geva2021} M.~Geva, R.~Schuster, J.~Berant, and O.~Levy. Transformer feed-forward layers are key-value memories. \emph{EMNLP}, 2021. \href{https://arxiv.org/abs/2012.14913}{arXiv:2012.14913}.
+\bibitem{hedgehog2024} M.~Zhang, K.~Bhatia, H.~Kumbong, and C.~R\'e. The Hedgehog and the Porcupine: expressive linear attentions with softmax mimicry. \emph{ICLR}, 2024. \href{https://arxiv.org/abs/2402.04347}{arXiv:2402.04347}.
+\bibitem{supra2024} J.~Mercat, I.~Vasiljevic, S.~Keh, K.~Arora, A.~Dave, A.~Gaidon, and T.~Kollar. Linearizing large language models. \href{https://arxiv.org/abs/2405.06640}{arXiv:2405.06640}, 2024.
+\bibitem{lolcats2024} M.~Zhang, S.~Arora, R.~Chalamala, A.~Wu, B.~Spector, A.~Singhal, K.~Ramesh, and C.~R\'e. LoLCATs: on low-rank linearizing of large language models. \href{https://arxiv.org/abs/2410.10254}{arXiv:2410.10254}, 2024.
+\bibitem{cubit2026} C.~Zheng, J.~Sun, Y.~Gao, Y.~Wang, L.~Tan, M.~Schwager, A.~Schneider, Y.~Nevmyvaka, and X.~Liu. Cubit: token mixer with kernel ridge regression. \href{https://arxiv.org/abs/2605.06501}{arXiv:2605.06501}, 2026.
+\bibitem{submodlin2025} R.~Dai, S.~Hu, X.~Shen, Y.~Zhang, X.~Tian, and J.~Ye. Leveraging submodule linearity enhances task arithmetic performance in LLMs. \emph{ICLR}, 2025. \href{https://arxiv.org/abs/2504.10902}{arXiv:2504.10902}.
+\bibitem{kvgraft2026} S.~Schelpe. Smarter and cheaper at once: byte-exact KV-cache grafting turns a frozen small model into a verified-knowledge flywheel. \href{https://arxiv.org/abs/2607.14431}{arXiv:2607.14431}, 2026.
+\bibitem{stitch2026} Z.~Mai, K.~Zhang, F.-E.~Wang, Z.~K.~Wang, A.~Y.~C.~Chen, L.~Xia, M.~Sun, W.-L.~Chao, and C.-H.~Kuo. Revisiting model stitching in the foundation model era. \emph{CVPR}, 2026. \href{https://arxiv.org/abs/2603.12433}{arXiv:2603.12433}.
+\bibitem{relgeom2024} A.~Garc\'ia-Castellanos, G.~L.~Marchetti, D.~Kragic, and M.~Scolamiero. Relative representations: topological and geometric perspectives. \href{https://arxiv.org/abs/2409.10967}{arXiv:2409.10967}, 2024.
+\bibitem{fpt2024} M.~Painter. Towards a more complete theory of function preserving transforms. \href{https://arxiv.org/abs/2410.11038}{arXiv:2410.11038}, 2024.
+\bibitem{superpos2024} M.~Adler and N.~Shavit. On the complexity of neural computation in superposition. \href{https://arxiv.org/abs/2409.15318}{arXiv:2409.15318}, 2024.
+\bibitem{hewitt2019} J.~Hewitt and P.~Liang. Designing and interpreting probes with control tasks. \emph{EMNLP}, 2019. \href{https://arxiv.org/abs/1909.03368}{arXiv:1909.03368}.
+\bibitem{slicegpt2024} S.~Ashkboos, M.~L.~Croci, M.~Gennari~do~Nascimento, T.~Hoefler, and J.~Hensman. SliceGPT: compress large language models by deleting rows and columns. \emph{ICLR}, 2024. \href{https://arxiv.org/abs/2401.15024}{arXiv:2401.15024}.
+\bibitem{sun2024massive} M.~Sun, X.~Chen, J.~Z.~Kolter, and Z.~Liu. Massive activations in large language models. \emph{COLM}, 2024. \href{https://arxiv.org/abs/2402.17762}{arXiv:2402.17762}.
+\bibitem{shiexplain2026} Z.~Shi, Z.~Wang, F.~Yang, Q.~Wang, and R.~Tang. A single layer to explain them all: understanding massive activations in large language models. \href{https://arxiv.org/abs/2605.08504}{arXiv:2605.08504}, 2026.
+\bibitem{ramanoutlier2025} R.~Raman, K.~Sharma, and S.~Q.~Zhang. Rethinking the outlier distribution in large language models: an in-depth study. \href{https://arxiv.org/abs/2505.21670}{arXiv:2505.21670}, 2025.
+\bibitem{h2o2023} Z.~Zhang, Y.~Sheng, T.~Zhou, T.~Chen, L.~Zheng, R.~Cai, Z.~Song, Y.~Tian, C.~R\'e, C.~Barrett, Z.~Wang, and B.~Chen. H$_2$O: heavy-hitter oracle for efficient generative inference of large language models. \emph{NeurIPS}, 2023. \href{https://arxiv.org/abs/2306.14048}{arXiv:2306.14048}.
+\bibitem{rae2020} J.~W.~Rae, A.~Potapenko, S.~M.~Jayakumar, and T.~P.~Lillicrap. Compressive transformers for long-range sequence modelling. \emph{ICLR}, 2020. \href{https://arxiv.org/abs/1911.05507}{arXiv:1911.05507}.
+\bibitem{munkhdalai2024} T.~Munkhdalai, M.~Faruqui, and S.~Gopal. Leave no context behind: efficient infinite context transformers with Infini-attention. \href{https://arxiv.org/abs/2404.07143}{arXiv:2404.07143}, 2024.
+\bibitem{mohtashami2023} A.~Mohtashami and M.~Jaggi. Landmark attention: random-access infinite context length for transformers. \href{https://arxiv.org/abs/2305.16300}{arXiv:2305.16300}, 2023.
+\bibitem{han2023} C.~Han, Q.~Wang, H.~Peng, W.~Xiong, Y.~Chen, H.~Ji, and S.~Wang. LM-Infinite: zero-shot extreme length generalization for large language models. \emph{NAACL}, 2024. \href{https://arxiv.org/abs/2308.16137}{arXiv:2308.16137}.
+\bibitem{nawrot2024} P.~Nawrot, A.~La\'ncucki, M.~Chochowski, D.~Tarjan, and E.~M.~Ponti. Dynamic memory compression: retrofitting LLMs for accelerated inference. \emph{ICML}, 2024. \href{https://arxiv.org/abs/2403.09636}{arXiv:2403.09636}.
+\bibitem{beltagy2020} I.~Beltagy, M.~E.~Peters, and A.~Cohan. Longformer: the long-document transformer. \href{https://arxiv.org/abs/2004.05150}{arXiv:2004.05150}, 2020.
+\bibitem{zaheer2020} M.~Zaheer, G.~Guruganesh, A.~Dubey, J.~Ainslie, C.~Alberti, S.~Ontanon, P.~Pham, A.~Ravula, Q.~Wang, L.~Yang, and A.~Ahmed. Big Bird: transformers for longer sequences. \emph{NeurIPS}, 2020. \href{https://arxiv.org/abs/2007.14062}{arXiv:2007.14062}.
+\bibitem{gu2023mamba} A.~Gu and T.~Dao. Mamba: linear-time sequence modeling with selective state spaces. \href{https://arxiv.org/abs/2312.00752}{arXiv:2312.00752}, 2023.
+\bibitem{peng2023rwkv} B.~Peng, E.~Alcaide, Q.~Anthony, A.~Albalak, S.~Arcadinho, et~al. RWKV: reinventing RNNs for the transformer era. \emph{EMNLP Findings}, 2023. \href{https://arxiv.org/abs/2305.13048}{arXiv:2305.13048}.
+\bibitem{vllm2023} W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H.~Yu, J.~E.~Gonzalez, H.~Zhang, and I.~Stoica. Efficient memory management for large language model serving with PagedAttention. \emph{SOSP}, 2023. \href{https://arxiv.org/abs/2309.06180}{arXiv:2309.06180}.
+\bibitem{lmcache2024} Y.~Liu, Y.~Cheng, J.~Yao, Y.~An, X.~Chen, S.~Feng, Y.~Huang, S.~Shen, R.~Zhang, K.~Du, and J.~Jiang. LMCache: an efficient KV cache layer for enterprise-scale LLM inference. \href{https://arxiv.org/abs/2510.09665}{arXiv:2510.09665}, 2025.
+\bibitem{flexgen2023} Y.~Sheng, L.~Zheng, B.~Yuan, Z.~Li, M.~Ryabinin, D.~Y.~Fu, Z.~Xie, B.~Chen, C.~Barrett, J.~E.~Gonzalez, P.~Liang, C.~R\'e, I.~Stoica, and C.~Zhang. FlexGen: high-throughput generative inference of large language models with a single GPU. \emph{ICML}, 2023. \href{https://arxiv.org/abs/2303.06865}{arXiv:2303.06865}.
+\bibitem{snapkv2024} Y.~Li, Y.~Huang, B.~Yang, B.~Venkitesh, A.~Locatelli, H.~Ye, T.~Cai, P.~Lewis, and D.~Chen. SnapKV: LLM knows what you are looking for before generation. \emph{NeurIPS}, 2024. \href{https://arxiv.org/abs/2404.14469}{arXiv:2404.14469}.
+\bibitem{arthur2007} D.~Arthur and S.~Vassilvitskii. k-means++: the advantages of careful seeding. \emph{SODA}, 2007.
+\bibitem{bengio2015} S.~Bengio, O.~Vinyals, N.~Jaitly, and N.~Shazeer. Scheduled sampling for sequence prediction with recurrent neural networks. \emph{NeurIPS}, 2015. \href{https://arxiv.org/abs/1506.03099}{arXiv:1506.03099}.
+\bibitem{holtzman2020} A.~Holtzman, J.~Buys, L.~Du, M.~Forbes, and Y.~Choi. The curious case of neural text degeneration. \emph{ICLR}, 2020. \href{https://arxiv.org/abs/1904.09751}{arXiv:1904.09751}.
+\bibitem{voita2019} E.~Voita, D.~Talbot, F.~Moiseev, R.~Sennrich, and I.~Titov. Analyzing multi-head self-attention: specialized heads do the heavy lifting, the rest can be pruned. \emph{ACL}, 2019. \href{https://arxiv.org/abs/1905.09418}{arXiv:1905.09418}.
+\bibitem{entezari2021} R.~Entezari, H.~Sedghi, O.~Saukh, and B.~Neyshabur. The role of permutation invariance in linear mode connectivity of neural networks. \emph{ICLR}, 2022. \href{https://arxiv.org/abs/2110.06296}{arXiv:2110.06296}.
+\bibitem{ainsworth2023} S.~Ainsworth, J.~Hayase, and S.~Srinivasa. Git Re-Basin: merging models modulo permutation symmetries. \emph{ICLR}, 2023. \href{https://arxiv.org/abs/2209.04836}{arXiv:2209.04836}.
+\bibitem{singh2020} S.~P.~Singh and M.~Jaggi. Model fusion via optimal transport. \emph{NeurIPS}, 2020. \href{https://arxiv.org/abs/1910.05653}{arXiv:1910.05653}.
+\bibitem{settles2009} B.~Settles. Active learning literature survey. University of Wisconsin--Madison Computer Sciences Technical Report 1648, 2009.
+\bibitem{alain2016} G.~Alain and Y.~Bengio. Understanding intermediate layers using linear classifier probes. \emph{ICLR workshop}, 2017. \href{https://arxiv.org/abs/1610.01644}{arXiv:1610.01644}.
+\bibitem{tenney2019} I.~Tenney, D.~Das, and E.~Pavlick. BERT rediscovers the classical NLP pipeline. \emph{ACL}, 2019. \href{https://arxiv.org/abs/1905.05950}{arXiv:1905.05950}.
+\bibitem{lee2015} C.-Y.~Lee, S.~Xie, P.~Gallagher, Z.~Zhang, and Z.~Tu. Deeply-supervised nets. \emph{AISTATS}, 2015. \href{https://arxiv.org/abs/1409.5185}{arXiv:1409.5185}.
+\bibitem{belilovsky2019} E.~Belilovsky, M.~Eickenberg, and E.~Oyallon. Greedy layerwise learning can scale to ImageNet. \emph{ICML}, 2019. \href{https://arxiv.org/abs/1812.11446}{arXiv:1812.11446}.
+\bibitem{nokland2019} A.~N{\o}kland and L.~H.~Eidnes. Training neural networks with local error signals. \emph{ICML}, 2019. \href{https://arxiv.org/abs/1901.06656}{arXiv:1901.06656}.
+\bibitem{swayamdipta2020} S.~Swayamdipta, R.~Schwartz, N.~Lourie, Y.~Wang, H.~Hajishirzi, N.~A.~Smith, and Y.~Choi. Dataset cartography: mapping and diagnosing datasets with training dynamics. \emph{EMNLP}, 2020. \href{https://arxiv.org/abs/2009.10795}{arXiv:2009.10795}.
+\bibitem{ilyas2022} A.~Ilyas, S.~M.~Park, L.~Engstrom, G.~Leclerc, and A.~Madry. Datamodels: predicting predictions from training data. \emph{ICML}, 2022. \href{https://arxiv.org/abs/2202.00622}{arXiv:2202.00622}.
+\bibitem{furlanello2018} T.~Furlanello, Z.~C.~Lipton, M.~Tschannen, L.~Itti, and A.~Anandkumar. Born-again neural networks. \emph{ICML}, 2018. \href{https://arxiv.org/abs/1805.04770}{arXiv:1805.04770}.
+\bibitem{zhang2019byot} L.~Zhang, J.~Song, A.~Gao, J.~Chen, C.~Bao, and K.~Ma. Be your own teacher: improve the performance of convolutional neural networks via self distillation. \emph{ICCV}, 2019. \href{https://arxiv.org/abs/1905.08094}{arXiv:1905.08094}.
+\bibitem{sun2020ttt} Y.~Sun, X.~Wang, Z.~Liu, J.~Miller, A.~Efros, and M.~Hardt. Test-time training with self-supervision for generalization under distribution shifts. \emph{ICML}, 2020. \href{https://arxiv.org/abs/1909.13231}{arXiv:1909.13231}.
+\bibitem{wang2021tent} D.~Wang, E.~Shelhamer, S.~Liu, B.~Olshausen, and T.~Darrell. Tent: fully test-time adaptation by entropy minimization. \emph{ICLR}, 2021. \href{https://arxiv.org/abs/2006.10726}{arXiv:2006.10726}.
+\bibitem{elsayed2019} G.~F.~Elsayed, I.~Goodfellow, and J.~Sohl-Dickstein. Adversarial reprogramming of neural networks. \emph{ICLR}, 2019. \href{https://arxiv.org/abs/1806.11146}{arXiv:1806.11146}.
+\bibitem{mikolov2013} T.~Mikolov, Q.~V.~Le, and I.~Sutskever. Exploiting similarities among languages for machine translation. \href{https://arxiv.org/abs/1309.4168}{arXiv:1309.4168}, 2013.
+\bibitem{artetxe2016} M.~Artetxe, G.~Labaka, and E.~Agirre. Learning principled bilingual mappings of word embeddings while preserving monolingual invariance. \emph{EMNLP}, 2016.
+\bibitem{artetxe2018} M.~Artetxe, G.~Labaka, and E.~Agirre. A robust self-learning method for fully unsupervised cross-lingual mappings of word embeddings. \emph{ACL}, 2018. \href{https://arxiv.org/abs/1805.06297}{arXiv:1805.06297}.
+\bibitem{smith2017} S.~L.~Smith, D.~H.~P.~Turban, S.~Hamblin, and N.~D.~Hammerla. Offline bilingual word vectors, orthogonal transformations and the inverted softmax. \emph{ICLR}, 2017. \href{https://arxiv.org/abs/1702.03859}{arXiv:1702.03859}.
+\bibitem{conneau2018} A.~Conneau, G.~Lample, M.~Ranzato, L.~Denoyer, and H.~J\'egou. Word translation without parallel data. \emph{ICLR}, 2018. \href{https://arxiv.org/abs/1710.04087}{arXiv:1710.04087}.
+\bibitem{ruder2017} S.~Ruder, I.~Vuli\'c, and A.~S{\o}gaard. A survey of cross-lingual word embedding models. \emph{JAIR}, 2020. \href{https://arxiv.org/abs/1706.04902}{arXiv:1706.04902}.
+\bibitem{lample2019} G.~Lample and A.~Conneau. Cross-lingual language model pretraining. \emph{NeurIPS}, 2019. \href{https://arxiv.org/abs/1901.07291}{arXiv:1901.07291}.
+\bibitem{conneau2020} A.~Conneau, K.~Khandelwal, N.~Goyal, V.~Chaudhary, G.~Wenzek, F.~Guzm\'an, E.~Grave, M.~Ott, L.~Zettlemoyer, and V.~Stoyanov. Unsupervised cross-lingual representation learning at scale. \emph{ACL}, 2020. \href{https://arxiv.org/abs/1911.02116}{arXiv:1911.02116}.
+\bibitem{xue2021} L.~Xue, N.~Constant, A.~Roberts, M.~Kale, R.~Al-Rfou, A.~Siddhant, A.~Barua, and C.~Raffel. mT5: A massively multilingual pre-trained text-to-text transformer. \emph{NAACL}, 2021. \href{https://arxiv.org/abs/2010.11934}{arXiv:2010.11934}.
+\bibitem{xue2022} L.~Xue, A.~Barua, N.~Constant, R.~Al-Rfou, S.~Narang, M.~Kale, A.~Roberts, and C.~Raffel. ByT5: Towards a token-free future with pre-trained byte-to-byte models. \emph{TACL}, 2022. \href{https://arxiv.org/abs/2105.13626}{arXiv:2105.13626}.
+\bibitem{clark2022} J.~H.~Clark, D.~Garrette, I.~Turc, and J.~Wieting. CANINE: Pre-training an efficient tokenization-free encoder for language representation. \emph{TACL}, 2022. \href{https://arxiv.org/abs/2103.06874}{arXiv:2103.06874}.
+\bibitem{tay2022} Y.~Tay, V.~Q.~Tran, S.~Ruder, J.~Gupta, H.~W.~Chung, D.~Bahri, Z.~Qin, S.~Baumgartner, C.~Yu, and D.~Metzler. Charformer: Fast character transformers via gradient-based subword tokenization. \emph{ICLR}, 2022. \href{https://arxiv.org/abs/2106.12672}{arXiv:2106.12672}.
+\bibitem{interlingua2026} J.~Brinton, J.~Brinkmann, M.~Crovella, and A.~Mueller. The interlingua hypothesis: LLMs translate via a latent task-agnostic feature space. \href{https://arxiv.org/abs/2609.00515}{arXiv:2609.00515}, 2026.
+\bibitem{interlingual2025} B.~Wilie, S.~Cahyawijaya, J.~He, and P.~Fung. High-dimensional interlingual representations of large language models. \href{https://arxiv.org/abs/2503.11280}{arXiv:2503.11280}, 2025.
+\bibitem{tang2024} T.~Tang, W.~Luo, H.~Huang, D.~Zhang, X.~Wang, X.~Zhao, F.~Wei, and J.-R.~Wen. Language-specific neurons: The key to multilingual capabilities in large language models. \emph{ACL}, 2024. \href{https://arxiv.org/abs/2402.16438}{arXiv:2402.16438}.
+\bibitem{participation} W. J. Johnston and S. Fusi. \emph{Abstract representations emerge naturally in neural networks trained to perform multiple tasks}. Nature Communications 14, 1040, 2023.
+\bibitem{stablece} J. T. Barron, D. Gnanapragasam, and M. Tschannen. \emph{A Fix for Softmax and Cross-Entropy}. 2026. \href{https://arxiv.org/abs/2610.31642}{arXiv:2610.31642}.
+\bibitem{charikar} M. S. Charikar. \emph{Similarity Estimation Techniques from Rounding Algorithms}. STOC, 2002.
+\bibitem{clip} A. Radford et al.. \emph{Learning Transferable Visual Models From Natural Language Supervision}. ICML, 2021. \href{https://arxiv.org/abs/2103.00020}{arXiv:2103.00020}.
+\bibitem{imagebind} R. Girdhar et al.. \emph{ImageBind: One Embedding Space To Bind Them All}. CVPR, 2023. \href{https://arxiv.org/abs/2305.05665}{arXiv:2305.05665}.
+\bibitem{platonic} M. Huh, B. Cheung, T. Wang, and P. Isola. \emph{The Platonic Representation Hypothesis}. ICML, 2024. \href{https://arxiv.org/abs/2405.07987}{arXiv:2405.07987}.
+\bibitem{vicreg} A. Bardes, J. Ponce, and Y. LeCun. \emph{VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning}. ICLR, 2022. \href{https://arxiv.org/abs/2105.04906}{arXiv:2105.04906}.
+\bibitem{barlowtwins} J. Zbontar, L. Jing, I. Misra, Y. LeCun, and S. Deny. \emph{Barlow Twins: Self-Supervised Learning via Redundancy Reduction}. ICML, 2021. \href{https://arxiv.org/abs/2103.03230}{arXiv:2103.03230}.
+\bibitem{vjepa} A. Bardes et al.. \emph{Revisiting Feature Prediction for Learning Visual Representations from Video}. 2024. \href{https://arxiv.org/abs/2404.08471}{arXiv:2404.08471}.
+\bibitem{mup} G. Yang et al.. \emph{Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer}. 2022. \href{https://arxiv.org/abs/2203.03466}{arXiv:2203.03466}.
+\bibitem{nfnets} A. Brock, S. De, S. L. Smith, and K. Simonyan. \emph{High-Performance Large-Scale Image Recognition Without Normalization}. ICML, 2021. \href{https://arxiv.org/abs/2102.06171}{arXiv:2102.06171}.
+\bibitem{fixup} H. Zhang, Y. N. Dauphin, and T. Ma. \emph{Fixup Initialization: Residual Learning Without Normalization}. ICLR, 2019. \href{https://arxiv.org/abs/1901.09321}{arXiv:1901.09321}.
+\bibitem{rezero} T. Bachlechner et al.. \emph{ReZero is All You Need: Fast Convergence at Large Depth}. UAI, 2021. \href{https://arxiv.org/abs/2003.04887}{arXiv:2003.04887}.
+\bibitem{dyt} J. Zhu, X. Chen, K. He, Y. LeCun, and Z. Liu. \emph{Transformers without Normalization}. CVPR, 2025. \href{https://arxiv.org/abs/2503.10622}{arXiv:2503.10622}.
+\bibitem{silu} S. Elfwing, E. Uchibe, and K. Doya. \emph{Sigmoid-Weighted Linear Units for Neural Network Function Approximation in Reinforcement Learning}. Neural Networks 107, 3--11, 2018. \href{https://arxiv.org/abs/1702.03118}{arXiv:1702.03118}.
+\bibitem{ewc} J. Kirkpatrick et al.. \emph{Overcoming Catastrophic Forgetting in Neural Networks}. PNAS 114(13), 3521--3526, 2017. \href{https://arxiv.org/abs/1612.00796}{arXiv:1612.00796}.
+\bibitem{gem} D. Lopez-Paz and M. Ranzato. \emph{Gradient Episodic Memory for Continual Learning}. NeurIPS, 2017. \href{https://arxiv.org/abs/1706.08840}{arXiv:1706.08840}.
+\bibitem{agem} A. Chaudhry, M. Ranzato, M. Rohrbach, and M. Elhoseiny. \emph{Efficient Lifelong Learning with A-GEM}. ICLR, 2019. \href{https://arxiv.org/abs/1812.00420}{arXiv:1812.00420}.
+\bibitem{lora} E. J. Hu et al.. \emph{LoRA: Low-Rank Adaptation of Large Language Models}. ICLR, 2022. \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
+\bibitem{houlsby2019} N. Houlsby et al.. \emph{Parameter-Efficient Transfer Learning for NLP}. ICML, 2019. \href{https://arxiv.org/abs/1902.00751}{arXiv:1902.00751}.
+\bibitem{rome} K. Meng, D. Bau, A. Andonian, and Y. Belinkov. \emph{Locating and Editing Factual Associations in GPT}. NeurIPS, 2022. \href{https://arxiv.org/abs/2202.05262}{arXiv:2202.05262}.
+\bibitem{gptq} E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh. \emph{GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers}. ICLR, 2023. \href{https://arxiv.org/abs/2210.17323}{arXiv:2210.17323}.
+\bibitem{sparsegpt} E. Frantar and D. Alistarh. \emph{SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot}. ICML, 2023. \href{https://arxiv.org/abs/2301.00774}{arXiv:2301.00774}.
+\bibitem{awq} J. Lin et al.. \emph{AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration}. MLSys, 2024. \href{https://arxiv.org/abs/2306.00978}{arXiv:2306.00978}.
+\bibitem{llmint8} T. Dettmers, M. Lewis, Y. Belkada, and L. Zettlemoyer. \emph{LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale}. NeurIPS, 2022. \href{https://arxiv.org/abs/2208.07339}{arXiv:2208.07339}.
+\bibitem{flashattn} T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. R\'e. \emph{FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness}. NeurIPS, 2022. \href{https://arxiv.org/abs/2205.14135}{arXiv:2205.14135}.
+\bibitem{gqa} J. Ainslie et al.. \emph{GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints}. EMNLP, 2023. \href{https://arxiv.org/abs/2305.13245}{arXiv:2305.13245}.
+\bibitem{mqa} N. Shazeer. \emph{Fast Transformer Decoding: One Write-Head is All You Need}. 2019. \href{https://arxiv.org/abs/1911.02150}{arXiv:1911.02150}.
+\bibitem{llama} H. Touvron et al.. \emph{LLaMA: Open and Efficient Foundation Language Models}. 2023. \href{https://arxiv.org/abs/2302.13971}{arXiv:2302.13971}.
+\bibitem{mixtral} A. Q. Jiang et al.. \emph{Mixtral of Experts}. 2024. \href{https://arxiv.org/abs/2401.04088}{arXiv:2401.04088}.
+\bibitem{deepseekv3} DeepSeek-AI. \emph{DeepSeek-V3 Technical Report}. 2024. \href{https://arxiv.org/abs/2412.19437}{arXiv:2412.19437}.
+\bibitem{olmo} D. Groeneveld et al.. \emph{OLMo: Accelerating the Science of Language Models}. ACL, 2024. \href{https://arxiv.org/abs/2402.00838}{arXiv:2402.00838}.
+\bibitem{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov. \emph{Proximal Policy Optimization Algorithms}. 2017. \href{https://arxiv.org/abs/1707.06347}{arXiv:1707.06347}.
+\bibitem{cot} J. Wei et al.. \emph{Chain-of-Thought Prompting Elicits Reasoning in Large Language Models}. NeurIPS, 2022. \href{https://arxiv.org/abs/2201.11903}{arXiv:2201.11903}.
+\bibitem{star} E. Zelikman, Y. Wu, J. Mu, and N. D. Goodman. \emph{STaR: Bootstrapping Reasoning With Reasoning}. NeurIPS, 2022. \href{https://arxiv.org/abs/2203.14465}{arXiv:2203.14465}.
+\bibitem{raft} H. Dong et al.. \emph{RAFT: Reward rAnked FineTuning for Generative Foundation Model Alignment}. TMLR, 2023. \href{https://arxiv.org/abs/2304.06767}{arXiv:2304.06767}.
+\bibitem{chen2023spec} C. Chen et al.. \emph{Accelerating Large Language Model Decoding with Speculative Sampling}. 2023. \href{https://arxiv.org/abs/2302.01318}{arXiv:2302.01318}.
+\bibitem{stern2018} M. Stern, N. Shazeer, and J. Uszkoreit. \emph{Blockwise Parallel Decoding for Deep Autoregressive Models}. NeurIPS, 2018. \href{https://arxiv.org/abs/1811.03115}{arXiv:1811.03115}.
+\bibitem{repe} A. Zou et al.. \emph{Representation Engineering: A Top-Down Approach to AI Transparency}. 2023. \href{https://arxiv.org/abs/2310.01405}{arXiv:2310.01405}.
+\bibitem{actadd} A. M. Turner et al.. \emph{Steering Language Models With Activation Engineering}. 2023. \href{https://arxiv.org/abs/2308.10248}{arXiv:2308.10248}.
+\bibitem{fedavg} H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Ag\"uera y Arcas. \emph{Communication-Efficient Learning of Deep Networks from Decentralized Data}. AISTATS, 2017. \href{https://arxiv.org/abs/1602.05629}{arXiv:1602.05629}.
+\bibitem{swa} P. Izmailov, D. Podoprikhin, T. Garipov, D. Vetrov, and A. G. Wilson. \emph{Averaging Weights Leads to Wider Optima and Better Generalization}. UAI, 2018. \href{https://arxiv.org/abs/1803.05407}{arXiv:1803.05407}.
+\bibitem{sennrich2016} R. Sennrich, B. Haddow, and A. Birch. \emph{Neural Machine Translation of Rare Words with Subword Units}. ACL, 2016. \href{https://arxiv.org/abs/1508.07909}{arXiv:1508.07909}.
+\bibitem{kudo2018} T. Kudo and J. Richardson. \emph{SentencePiece: A Simple and Language Independent Subword Tokenizer and Detokenizer for Neural Text Processing}. EMNLP, 2018. \href{https://arxiv.org/abs/1808.06226}{arXiv:1808.06226}.
+\bibitem{instructgpt} L. Ouyang et al.. \emph{Training Language Models to Follow Instructions with Human Feedback}. NeurIPS, 2022. \href{https://arxiv.org/abs/2203.02155}{arXiv:2203.02155}.
+\bibitem{babi} J. Weston et al.. \emph{Towards AI-Complete Question Answering: A Set of Prerequisite Toy Tasks}. ICLR, 2016. \href{https://arxiv.org/abs/1502.05698}{arXiv:1502.05698}.
+\bibitem{swebench} C. E. Jimenez et al.. \emph{SWE-bench: Can Language Models Resolve Real-World GitHub Issues?}. ICLR, 2024. \href{https://arxiv.org/abs/2310.06770}{arXiv:2310.06770}.
+\bibitem{whisper} A. Radford et al.. \emph{Robust Speech Recognition via Large-Scale Weak Supervision}. ICML, 2023. \href{https://arxiv.org/abs/2212.04356}{arXiv:2212.04356}.
+\bibitem{deepseekr1} DeepSeek-AI. \emph{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}. 2025. \href{https://arxiv.org/abs/2501.12948}{arXiv:2501.12948}.
+\bibitem{switch} W. Fedus, B. Zoph, and N. Shazeer. \emph{Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity}. JMLR 23, 1--39, 2022. \href{https://arxiv.org/abs/2101.03961}{arXiv:2101.03961}.
+\bibitem{shazeer2017} N. Shazeer et al.. \emph{Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer}. ICLR, 2017. \href{https://arxiv.org/abs/1701.06538}{arXiv:1701.06538}.
+\bibitem{scalinglaws} J. Kaplan et al.. \emph{Scaling Laws for Neural Language Models}. 2020. \href{https://arxiv.org/abs/2001.08361}{arXiv:2001.08361}.
+\bibitem{chinchilla} J. Hoffmann et al.. \emph{Training Compute-Optimal Large Language Models}. NeurIPS, 2022. \href{https://arxiv.org/abs/2203.15556}{arXiv:2203.15556}.
+\bibitem{smoothquant} G. Xiao, J. Lin, M. Seznec, H. Wu, J. Demouth, and S. Han. \emph{SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models}. ICML, 2023. \href{https://arxiv.org/abs/2211.10438}{arXiv:2211.10438}.
+\bibitem{medusa} T. Cai et al.. \emph{Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads}. ICML, 2024. \href{https://arxiv.org/abs/2401.10774}{arXiv:2401.10774}.
+\bibitem{eagle} Y. Li, F. Wei, C. Zhang, and H. Zhang. \emph{EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty}. ICML, 2024. \href{https://arxiv.org/abs/2401.15077}{arXiv:2401.15077}.
+\bibitem{packnet} A. Mallya and S. Lazebnik. \emph{PackNet: Adding Multiple Tasks to a Single Network by Iterative Pruning}. CVPR, 2018. \href{https://arxiv.org/abs/1711.05769}{arXiv:1711.05769}.
+\bibitem{pnn} A. A. Rusu et al.. \emph{Progressive Neural Networks}. 2016. \href{https://arxiv.org/abs/1606.04671}{arXiv:1606.04671}.
+\bibitem{taskarith} G. Ilharco et al.. \emph{Editing Models with Task Arithmetic}. ICLR, 2023. \href{https://arxiv.org/abs/2212.04089}{arXiv:2212.04089}.
+\bibitem{ties} P. Yadav, D. Tam, L. Choshen, C. Raffel, and M. Bansal. \emph{TIES-Merging: Resolving Interference When Merging Models}. NeurIPS, 2023. \href{https://arxiv.org/abs/2306.01708}{arXiv:2306.01708}.
+\bibitem{lorahub} C. Huang et al.. \emph{LoraHub: Efficient Cross-Task Generalization via Dynamic LoRA Composition}. COLM, 2024. \href{https://arxiv.org/abs/2307.13269}{arXiv:2307.13269}.
+\bibitem{byol} J.-B. Grill et al.. \emph{Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning}. NeurIPS, 2020. \href{https://arxiv.org/abs/2006.07733}{arXiv:2006.07733}.
+\bibitem{simclr} T. Chen, S. Kornblith, M. Norouzi, and G. Hinton. \emph{A Simple Framework for Contrastive Learning of Visual Representations}. ICML, 2020. \href{https://arxiv.org/abs/2002.05709}{arXiv:2002.05709}.
+\bibitem{mae} K. He et al.. \emph{Masked Autoencoders Are Scalable Vision Learners}. CVPR, 2022. \href{https://arxiv.org/abs/2111.06377}{arXiv:2111.06377}.
+\bibitem{dino} M. Caron et al.. \emph{Emerging Properties in Self-Supervised Vision Transformers}. ICCV, 2021. \href{https://arxiv.org/abs/2104.14294}{arXiv:2104.14294}.
+\bibitem{titans} A. Behrouz, P. Zhong, and V. Mirrokni. \emph{Titans: Learning to Memorize at Test Time}. 2025. \href{https://arxiv.org/abs/2501.00663}{arXiv:2501.00663}.
+\bibitem{ttt_layers} Y. Sun et al.. \emph{Learning to (Learn at Test Time): RNNs with Expressive Hidden States}. 2024. \href{https://arxiv.org/abs/2407.04620}{arXiv:2407.04620}.
+\bibitem{deltanet} S. Yang et al.. \emph{Parallelizing Linear Transformers with the Delta Rule over Sequence Length}. NeurIPS, 2024. \href{https://arxiv.org/abs/2406.06484}{arXiv:2406.06484}.
+\bibitem{kimik2} Kimi Team. \emph{Kimi K2: Open Agentic Intelligence}. 2025. \href{https://arxiv.org/abs/2507.20534}{arXiv:2507.20534}.
+\bibitem{eppspulley1983} T. W. Epps and L. B. Pulley. \emph{A Test for Normality Based on the Empirical Characteristic Function}. Biometrika 70(3), 723--726, 1983.
+\bibitem{royvetterli2007} O. Roy and M. Vetterli. \emph{The Effective Rank: A Measure of Effective Dimensionality}. European Signal Processing Conference (EUSIPCO), 606--610, 2007.
+\bibitem{hotelling1936} H. Hotelling. \emph{Relations Between Two Sets of Variates}. Biometrika 28(3/4), 321--377, 1936.
+\bibitem{doyle1979} J. Doyle. \emph{A Truth Maintenance System}. Artificial Intelligence 12(3), 231--272, 1979.
+\bibitem{pearl2009} J. Pearl. \emph{Causality: Models, Reasoning, and Inference} (2nd ed.). Cambridge University Press, 2009.
+\bibitem{obs1993} B. Hassibi and D. G. Stork. \emph{Second Order Derivatives for Network Pruning: Optimal Brain Surgeon}. NeurIPS, 1993.
+\bibitem{sphincs} D. J. Bernstein et al. \emph{The SPHINCS+ Signature Framework}. ACM CCS, 2019.
+\bibitem{mceliece1978} R. J. McEliece. \emph{A Public-Key Cryptosystem Based on Algebraic Coding Theory}. Jet Propulsion Laboratory DSN Progress Report 42-44, 114--116, 1978.
+\bibitem{stark} E. Ben-Sasson, I. Bentov, Y. Horesh, and M. Riabzev. \emph{Scalable, Transparent, and Post-Quantum Secure Computational Integrity}. IACR Cryptology ePrint Archive 2018/046, 2018.
+\bibitem{shamir1979} A. Shamir. \emph{How to Share a Secret}. Communications of the ACM 22(11), 612--613, 1979.
 \end{thebibliography}
 \end{document}
