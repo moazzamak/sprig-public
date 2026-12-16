@@ -1048,7 +1048,12 @@ with \emph{zero} small-eigenvalue inversion (immune to $N<D$ noise):
 Computing $Q_K$ via $D\times D$ symmetric eigendecomposition
 \texttt{eigh}$(P_c^\top P_c)$ costs constant $O(D^3)$ ($<1$~ms for $D=385$)
 and refreshes logarithmically only when $|P|$ grows by $\ge 25\%$ (yielding
-$>1{,}000\times$ speedup over per-ingest $O(ND^2)$ SVD). Active 1--3~hop
+$>1{,}000\times$ speedup over per-ingest $O(ND^2)$ SVD). To suppress dense
+template-cluster hubness at large store sizes, retrieval optionally layers
+Cross-Domain Similarity Local Scaling (CSLS~\cite{conneau2018}), scoring
+$2\cos(\hat{q}_{\mathrm{abtt}},\hat{p}_i) - r_T(\hat{q}_{\mathrm{abtt}}) - r_S(\hat{p}_i)$
+using cached block-matmul neighborhood densities ($<8$~ms for 3K links).
+Active 1--3~hop
 \texttt{PROVEN}-only traversal with uncertainty-gated kNN-LM~\cite{knnlm}
 scoring emits three additive signals: a concept-bus delta $\Delta h_{\mathrm{dag}}$,
 retrieved conclusion vectors for Surface Arm \texttt{ClauseRelevanceRead}, and
@@ -1109,8 +1114,40 @@ Three matched GPU validations on frozen \texttt{seed\_v4}/\texttt{seed\_v5}
   ($-0.0242$~bpb), while triggering its automatic diminishing-returns stop
   once broad un-rephrased math/code hit rates (34\%--91\%) introduced mild
   $+0.007$--$+0.011$~bpb retrieval variance (net $+0.00094$~bpb across 4-dom
-  mean), highlighting sharper per-link precision gating as an active next refinement.
+  mean), highlighting sharper per-link precision gating (now addressed by CSLS
+hubness suppression~\cite{conneau2018}) as an active refinement.
 \end{itemize}
+
+\paragraph{Strict hierarchical consolidation (\texttt{DAG} $\to$ \texttt{Lobe} $\to$ \texttt{Bank} $\to$ \texttt{Spine}), cross-modal DAG bridge (\texttt{P11}), and quorum coalescing (\texttt{P12}).}
+Three structural invariants govern how active DAG knowledge scales beyond one
+session without corrupting the frozen core:
+(i)~\textbf{No \texttt{DAG} $\to$ \texttt{Spine} bypass:} raw DAG links or
+compiled $W_{\mathrm{dag}}$ matrices \emph{never} write directly into
+\texttt{shared\_spine}, which would destroy the spine's low-rank cross-domain
+compression. Instead, \texttt{consolidate\_dag\_to\_domain\_lobe}
+(\nolinkurl{geode/core/lobe_consolidation.py}) enforces the strict bottom-up
+hierarchy
+$\texttt{Arms} + \texttt{Unfrozen DAG (PROVEN, objective\_global only)} \to \texttt{Domain Lobes} \to \texttt{Banks (P8-E2)} \to \texttt{Shared Spine (DSReg)}$,
+raising a fail-closed permission error on any \texttt{user\_memory} store and
+skipping all \texttt{CANDIDATE}/\texttt{REFUTED} edges.
+(ii)~\textbf{Cross-modal 385-D bus $\leftrightarrow$ DAG bridge (\texttt{P11}):}
+because every decoupled modality arm (Vision/\texttt{DINOv2}, 32-D Control,
+Audio, English/Chinese, and polyglot code arms) projects into the identical
+immutable 385-D concept bus, 1--2 example observations from any modality can
+ingest directly into \texttt{TwoTierUnifiedDag} so a rule acquired in one
+modality steers another without retraining (live GPU verification on
+\texttt{seed\_v5} is underway; no numerical \texttt{P11} claims are made here).
+(iii)~\textbf{Opt-in quorum-coalesced global DAG (\texttt{P12}):} across
+independent opted-in nodes (\texttt{coalesce\_federated\_objective\_dags}),
+strictly \texttt{objective\_global} stores undergo fail-closed zero-PII and
+zero-secret rescanning (rejecting \texttt{opt\_in=False} and
+\texttt{user\_memory}), anti-poisoning cross-node quorum promotion
+(\texttt{CANDIDATE} $\to$ \texttt{PROVEN} only when distinct agreeing nodes
+meet \texttt{min\_quorum}; global \texttt{REFUTED} on \texttt{refute\_quorum}),
+and dual-similarity deduplication before entering the same
+$\texttt{DAG}\to\texttt{Domain Lobe}\to\texttt{Bank}\to\texttt{Spine}$
+pipeline (decentralized network economics and protocol rules are documented in
+the companion whitepaper \texttt{WHITEPAPER\_GEODE}).
 
 \begin{table}[ht]
 \centering\scriptsize
@@ -1361,7 +1398,8 @@ Table~\ref{tab:cognitive-dag-spiral}).
 }
 \caption{Hierarchical conservation-transfer sleep consolidation
 (\texttt{spine} $\leftarrow$ \texttt{seed} $\leftarrow$ \texttt{lobes}
-$\leftarrow$ \texttt{arms}). Shared cross-domain linear structure moves inward
+$\leftarrow$ \texttt{arms} $+$ \texttt{PROVEN objective\_global DAG}; raw DAG
+entries never bypass domain lobes directly into \texttt{shared\_spine}). Shared cross-domain linear structure moves inward
 toward the compact shared spine while the exact projected component is
 subtracted from outer layers, keeping net residual outputs nearly invariant
 ($+0.000058$~bpb), freeing outer slot capacity, and thinning/myelinating
@@ -2177,8 +2215,8 @@ Layer-0 $\phi_t$ 10M episodic lobe & \texttt{LongMemLobe v8} + \texttt{ConceptDa
 Continual adapter + Unified DAG & \texttt{OneShotLobe} + \texttt{EpistemicGraph} & \nolinkurl{g4b_seed_v2_r33_r32_audit.json}; \nolinkurl{sprint4_l353_clbench_dag_oneshot_receipt_2026-12-13.json}\\
 Discriminative Eikonal + OPHD RLVR & \texttt{DiscriminativeEikonalGate} + \texttt{Prism} & \nolinkurl{g4b_seed_v2_r33_r32_audit.json}; \nolinkurl{g4a_seed_v2_ophd_rlvr_math.json}\\
 Cross-modal hub + Cholesky Pareto + SVD & \texttt{DINOv2} / \texttt{Q-Cholesky} / \texttt{EMH} & \nolinkurl{g2_seed_v2_crossmodal_snap.json}; \nolinkurl{g3_l353_real_donor_compression.json}; \nolinkurl{g6_seed_v2_u_svd_audit.json}\\
-Active Two-Tier DAG + 8L Cognitive Stack & \texttt{TwoTierUnifiedDag} / \texttt{P9} / \texttt{P10} & \nolinkurl{p9_v6_dag_cascade_ab_receipt_2026-12-16.json}; \nolinkurl{p10_v2_text_only_dag_receipt_2026-12-16.json}; \nolinkurl{spiral_step2_seedv5_dag_buildup_receipt_2026-12-16.json}\\
-\texttt{P8-E2} Key Transplant + \texttt{GA seed\_v5} & \texttt{lobe\_consolidation.py} (12L) & \nolinkurl{p8_ab_treatB_receipt_2026-12-16.json}; \nolinkurl{p8e2_key_transplant_receipt_2026-12-16.json}; \nolinkurl{seed_v5_12L_ga_portfolio_receipt_2026-12-16.json}\\
+Active Two-Tier DAG + 8L Cognitive Stack & \texttt{TwoTierUnifiedDag} / \texttt{CSLS} / \texttt{P9}--\texttt{P12} & \nolinkurl{p9_v6_dag_cascade_ab_receipt_2026-12-16.json}; \nolinkurl{p10_v2_text_only_dag_receipt_2026-12-16.json}; \nolinkurl{spiral_step2_seedv5_dag_buildup_receipt_2026-12-16.json}\\
+\texttt{P8-E2} Key Transplant + \texttt{DAG}$\to$\texttt{Lobe} & \texttt{lobe\_consolidation.py} (12L) & \nolinkurl{p8_ab_treatB_receipt_2026-12-16.json}; \nolinkurl{p8e2_key_transplant_receipt_2026-12-16.json}; \nolinkurl{seed_v5_12L_ga_portfolio_receipt_2026-12-16.json}\\
 Clean Arm-Switch + \texttt{L5} Polyglot SWE & \texttt{ConceptSpaceSweLobe} + 4 Arms & \nolinkurl{swe_sota_v75_seedv4_receipt_2026-12-16.json}; \nolinkurl{polyglot_swe_arms_v1_receipt_2026-12-16.json}\\
 Decoupled 7-lang SWE arm + lobe & \texttt{ProgrammingSurfaceArm} + \texttt{SweLobe} & \nolinkurl{swe_sota_v54_h100_l353_receipt_2026-12-14.json}\\
 Lobe-to-seed consolidation & \nolinkurl{geode/core/lobe_consolidation.py} & \nolinkurl{decision21_22_l353_falsifier_2026-12-14.json} (25/25 unit pass)\\
