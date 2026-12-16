@@ -23,46 +23,41 @@
   pdfsubject={Master Technical Report on LayerNorm-free additive architectures, closed-form Cholesky training, Horvitz-Thompson selective pretraining, Layer-0 episodic memory, and zero-interference modular composition}
 }
 
-\title{\bfseries Additive Networks: Master Technical Report\\[0.4em]
-\large Solvable Linear-in-Output Architectures for Growing Language Backbones,\\
-10M-Token Episodic Memory, Selective Pretraining, and Zero-Interference Modularity}
+\title{\bfseries Sprig Fields: Master Technical Report\\[0.4em]
+\large LayerNorm-Free Additive Networks for Growing, Grafting,\\
+and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r44)}}
-\date{December 15, 2026}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r50)}}
+\date{December 16, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Post-residual normalization makes deep neural networks easy to train, but
-destroys output linearity---preventing closed-form updates, zero-drift capacity
-growth, exact module isolation, and constant-memory recall.
+Modern foundation models rely on nonlinear residual-stream normalization to
+stabilize deep training, yet this normalization couples every layer's
+representation through scale-dependent rescaling---blocking closed-form weight
+updates, zero-drift capacity growth, exact module isolation, and flat-memory
+long context.
 
-We introduce \textbf{Additive Networks}, a LayerNorm-free architecture in which
-every stage---core backbone, recurrent neck, episodic memory, and domain
-specialist---writes additively into a shared residual bus through output
-projections that are strictly linear on their operating interior under a
-relative norm safety clamp. This single invariant enables split
-orthogonalized-key and batched GPU Cholesky-value pretraining, forgetting-free
-selective token skipping ($+39.9\%$ matched-LR and $+54\%$--$63\%$ tuned
-matched-wall learning), Layer-0 episodic memory out to 10M tokens in flat
-1.27~GB VRAM (no monotonic length decay across 0K--1M tokens; 70.3\% macro,
-76.0\% at 1M, 98.8\% \textsc{RULER}), 9.8--56.7~ms continual
-adaptation with live truth maintenance, an unfrozen two-tier active epistemic
-DAG and default-ON 8-layer cognitive stack ($O(D^3)$ logarithmic
-All-but-the-Top retrieval, 4-tier compounding pretraining cascade, and
-zero-logit pure-text frontier distillation at $-0.0482$~bpb with $0/80$ canary
-false positives), exact zero-interference modular composition, zero-training
-lobe-key transplant consolidation (\texttt{seed\_v5}), polyglot Clean Arm-Switch
-transfer, zero-data cross-seed Procrustes transport, and 366--625~tok/s native
-zero-PyTorch C++20 SIMD CPU serving.
+We introduce \textbf{Sprig Fields}, a LayerNorm-free \textbf{Additive Network}
+architecture in which every stage---core backbone, episodic memory, active
+epistemic graph, and detachable specialist modules---writes additively into a
+shared concept bus through projections that remain strictly linear in their
+output weights on their operating interior. Preserving this additive invariant
+unlocks closed-form linear-algebraic updates and exact superposition across
+four historically coupled challenges: organic seed-to-tree capacity growth and
+solvable pretraining, flat-VRAM long-context recall with zero KV-cache growth,
+millisecond continual learning with live fact retraction, and zero-interference
+modular composition and cross-model grafting across domains and modalities.
 
-At matched 6-leg (50.33M-token) and active-parameter budgets, our additive
-backbone outperforms Dense Transformer and Sparse MoE controls by
-$0.11$--$0.24$~bpb; matched single-worker 24-leg parity, post-competence
-adversarial safety benchmarking, frontier-scale real-donor compression, and
-frontier-scale pretraining remain open and are explicitly scoped.
+In initial matched active-compute controls, our additive backbone outperforms
+Dense Transformer and Sparse MoE baselines while demonstrating flat-VRAM
+episodic recall out to 10M tokens and exact zero-drift module removal;
+full-horizon matched-control re-evaluations, frontier-scale pretraining,
+frontier real-donor grafting, and post-competence safety benchmarking remain
+explicitly scoped open work.
 \end{abstract}
 
 \vspace{0.5em}
@@ -71,7 +66,7 @@ frontier-scale pretraining remain open and are explicitly scoped.
 \footnotesize
 \textbf{Document Scope and Pre-Release Verification Policy.}
 This document serves as the \textbf{Master Technical Report} for the
-\emph{Additive Networks} machine-learning research program, establishing the
+\emph{Sprig Fields / Additive Networks} machine-learning research program, establishing the
 timestamped architectural, algorithmic, and empirical record of our core
 contributions---including controlled ablations and explicitly falsified
 hypotheses---anchored by SHA-256 evidence manifests (decentralized network
@@ -126,10 +121,15 @@ memory)~\cite{flashattn,vllm2023}.
 
 \paragraph{The Central Hypothesis.}
 Building on normalization-free residual analyses~\cite{fixup,rezero,nfnets,dyt},
-this paper tests a single architectural discipline (implemented in our
-reference system \textsc{Geode} and its core additive stack \texttt{SprigStack})
-across continuous 3D geometry, multimodal perception, pretrained-model
-conversion, and from-scratch language modeling:
+this paper tests a single architectural discipline---the broad class of
+\textbf{Additive Networks}, instantiated as \textbf{Sprig Fields} in our
+reference system \textsc{Geode} and its core additive stack \texttt{SprigStack}
+(\emph{Sprig} capturing seed-to-tree organic growth, branching modular
+composition, and cross-model grafting onto a living core; \emph{Fields}
+capturing linear additive superposition on the concept bus paired with
+1-Lipschitz Eikonal signed-distance field routing)---across continuous 3D
+geometry, multimodal perception, pretrained-model conversion, and from-scratch
+language modeling:
 \begin{quote}
 \emph{Keep every learned update literally additive into a shared, unnormalized
 residual bus, and keep every module's output projection strictly linear in that
@@ -1425,12 +1425,19 @@ of this machine-learning paper and are documented separately in our companion
 system whitepaper.
 \end{enumerate}
 
-\subsection{Glass-Box Alignment and Security Properties for Looped Reasoning}
+\subsection{Glass-Box Safety, Alignment, and Security Properties for Looped Reasoning}
 \label{sec:glassbox-safety}
+Throughout this section we explicitly distinguish three non-interchangeable
+pillars: \textbf{safety} (preventing real-world harm, including non-adversarial
+accidents, epistemic miscalibration, negative side effects, and unsafe
+speculative leaps in high-stakes domains), \textbf{alignment} (ensuring goals
+and outputs faithfully reflect human intent without reward hacking or
+deception), and \textbf{security} (defending against malicious adversaries,
+prompt injection, poisoning, and covert channels).
 A rapidly growing body of work scales reasoning via recurrent latent depth in
 Looped Language Models (\texttt{LoopLMs})~\cite{ut,huginn,ouro,umolt}, yet
-recent analyses expose four acute alignment and security failure modes specific
-to normalized looped Transformers: (i)~\emph{cross-loop linear transport
+recent analyses expose four acute safety, alignment, and security failure modes
+specific to normalized looped Transformers: (i)~\emph{cross-loop linear transport
 failure}~\cite{jacobianlens}, where repeated RMSNorm/LayerNorm warps prevent
 standard linear readout probes from decoding intermediate loops without
 specialized per-loop adapters; (ii)~\emph{depth-dependent safety drift and
