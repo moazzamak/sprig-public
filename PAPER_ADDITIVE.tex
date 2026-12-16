@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r53)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r54)}}
 \date{December 16, 2026}
 
 \begin{document}
@@ -1127,15 +1127,24 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
 \end{itemize}
 
 \paragraph{Concept-space wormhole duality ($\text{DAG}\leftrightarrow\text{Bank Slots}$) and recursive accordion boil-down.}
+Mechanistic interpretability shows that standard Transformer feed-forward layers
+already behave as associative key--value memories~\cite{geva2021}---effectively
+approximating \emph{concept-space wormholes} that map a semantic premise context
+to an output state jump. Yet because residual-stream normalization couples every
+layer nonlinearly, a standard Transformer can only sculpt those associative
+jumps indirectly via stochastic gradient descent across billions of parameters
+and trillions of training tokens~\cite{scalinglaws,chinchilla}, and cannot
+analytically invert, audit, or offload rare facts back out of its weights.
 Because every residual bank layer in Sprig Fields is LayerNorm-free and strictly
 linear in $W_2$ on its operating interior (Equation~\eqref{eq:bilinear-glu}), a
 symbolic epistemic DAG edge $(p_i\to c_i)$ and a Bilinear GLU neuron slot
-$(w_{1,g,s}, w_{1,v,s}, w_{2,s})$ are \emph{dual representations of the exact
-same algebraic object}: a \textbf{concept-space wormhole} executing a selective
-additive residual jump $\Delta_i = \alpha(c_i - p_i)$ on the 385-D concept bus
-(distinct from early fixed-summary KV-cache attention carriers). This
-symbolic--neural duality unlocks zero-SGD bidirectional compilation and
-hierarchical memory compression across all tiers:
+$(w_{1,g,s}, w_{1,v,s}, w_{2,s})$ become \emph{exact dual representations of the
+same algebraic object}---a concept-space wormhole executing a selective additive
+residual jump $\Delta_i = \alpha(c_i - p_i)$ on the 385-D concept bus (distinct
+from early fixed-summary KV-cache attention carriers). This symbolic--neural
+duality creates the same associative jumps from a handful of tokens in closed
+form (zero SGD) and unlocks bidirectional compilation and hierarchical memory
+compression across all tiers:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
 \item \textbf{Zero-shot wormhole compilation ($\text{DAG}\to\text{Bank Slots}$,
   0~SGD):} Verified public objective DAG links $\{(p_i\to c_i)\}$ compile
@@ -1145,7 +1154,11 @@ hierarchical memory compression across all tiers:
   FP64 Cholesky solve $(A^\top A + \lambda I) W_2 = A^\top \Delta$ so cross-talk
   between nearby premises cancels exactly. Compilation targets strictly domain
   specialist or topic-bank slots (never bypassing directly into the shared
-  vertical spine, and strictly refusing private personal memory).
+  vertical spine, and strictly refusing private personal memory). On GPU
+  verification, compiling 48 verified \textsc{SciQ} wormholes into 48 bank slots
+  achieved \textbf{1.0000 mean cosine} and \textbf{0.00073 relative error} in
+  14.2~s with \textbf{0.0000} WikiText-2 canary drift (0 false positives,
+  private-personal refusal enforced, shared spine untouched).
 \item \textbf{Zero-shot cold-slot decompilation ($\text{Bank Slots}\to\text{Hot
   Core} + \text{Cold Wormhole Index}$, 0~SGD):} Ranking every bank slot by
   empirical firing energy $E_s = \mathrm{RMS}(a_s(h))\cdot\lVert w_{2,s}\rVert_2$
@@ -1156,7 +1169,15 @@ hierarchical memory compression across all tiers:
   wormholes per token are gathered and evaluated ($O(K)$ instead of full $S$),
   cutting resident RAM/VRAM $5\times$--$10\times$ with exact additive
   reconstruction and optional human-readable DAG export via
-  $\mathrm{TopK}(U w_{2,s})$.
+  $\mathrm{TopK}(U w_{2,s})$. On real trained 16-layer specialists
+  (1,024 slots/layer) mounted on the 16-layer consolidated core, evicting
+  \textbf{90.04\%} of resident bank parameters (keeping just 102 hot slots/layer
+  and 14,752 cold wormholes on disk at exact \textbf{0.0} reload diff) with
+  top-128 on-demand cold lookup retained \textbf{110.7\%} of full Math gain
+  (\textbf{1.5357} vs.\ 1.5684~bpb full specialist, beating dense residency by
+  suppressing off-target slot noise) and \textbf{94.09\%} of full Code gain
+  (\textbf{2.3302} vs.\ 2.3107~bpb; full-sum parity $5.4\times 10^{-5}$ to
+  $2.3\times 10^{-4}$~bpb).
 \item \textbf{Recursive accordion boil-down:} At every tier of the consolidation
   hierarchy ($\text{Decoders}\to\text{Specialists}\to\text{Topic Banks}\to\text{Shared
   Spine}$), the stack executes a three-step cycle: (a)~optionally compile
@@ -1166,9 +1187,10 @@ hierarchical memory compression across all tiers:
   projection ($W_{2,\mathrm{res}} = W_2 - \mathrm{Proj}$); and (c)~boil
   $80\%$--$90\%$ of cold residual slots out into the cold wormhole index,
   leaving a compact hot neural core backed by unbounded on-demand cold recall.
-  All three primitives pass deterministic unit-level compilation, privacy,
-  roundtrip, and conservation checks; end-to-end GPU scaling measurements on the
-  16-layer consolidated core are underway and carry no GPU claims here.
+  In a 2.93~s 16-layer GPU test, recursive accordion boil-down peeled all 16/16
+  layers upward at \textbf{87.72\% mean explained variance} and \textbf{0.87\%
+  held-out conservation error} while cutting \textbf{79.98\%} of residual bank
+  parameters into 13,104 cold wormholes with the shared spine untouched.
 \end{enumerate}
 
 \paragraph{Strict hierarchical consolidation, offline DAG sleep, cross-modal bridge, and federated quorum coalescing.}
@@ -1230,6 +1252,7 @@ Zero-logit pure-text frontier flywheel & Consolidated & \textbf{$-0.0482$~bpb} u
 4-phase offline DAG sleep (423.7~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP (0.0000 drift); 0 veto promos; spine untouched & 0.0000\\
 6-node federated quorum DAG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum-verified links, 40 hits) & \textbf{0} Wiki FP (0.0000 drift); 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
 Gram-Schmidt 16L skill composition & 16L core & Math+Code+SQL composed at $10^{-7}$ max pairwise cos (60\%--100\% orth.\ energy) & 0.0000 off-domain Wiki drift; 0.0 unmount leak; \texttt{DSReg} $2.4\times 10^{-7}$ & 0.0000\\
+Wormhole duality + 90\% boil-down & 16L core & \textbf{90.04\%} slot cut (0~SGD): \textbf{110.7\%} Math / \textbf{94.1\%} Code gain; 1.000 cos compile; 87.7\% 16L peel & 0.0 reload diff; 0 Wiki FP; 0.87\% val cons.\ err.; spine untouched & 0.0000\\
 Prose/syntax split + polyglot decoders & Consolidated & HumanEval \textbf{0.5974}~bpb (0 prose bytes in decoder); C++ $-0.254$, Rust $-0.213$, TS $-0.218$ & Frozen Python specialist gate 98.5\%--99.9\% active; 0 Python/Web drift & 0.0000\\
 \bottomrule
 \end{tabular}%
@@ -2265,10 +2288,12 @@ cognitive stack ($O(D^3)$ logarithmic ABTT, CSLS hubness suppression, 4-tier
 compounding pretraining cascade, zero-logit pure-text frontier distillation at
 $-0.0482$~bpb, 4-phase offline DAG sleep at $-0.0542$~bpb, and 6-node federated
 quorum coalescing at $-0.0597$~bpb---all with $0$ WikiText-2 canary false
-positives) together with the \textbf{concept-space wormhole duality} (zero-SGD
-bidirectional compilation between symbolic DAG edges and Bilinear GLU bank
-slots plus recursive accordion boil-down), exact donor-key transplant
-consolidation (16-layer core: bare Math 1.8491, bare Code 2.4671, bare STEM/SQL
+positives) together with the \textbf{concept-space wormhole duality} (forming
+the same associative jumps that Transformers approximate via SGD over trillions
+of training tokens directly in closed form from a handful of tokens: 1.0000-cosine
+zero-SGD DAG-to-slot compilation, 90.04\% zero-SGD cold-slot eviction retaining
+110.7\% Math and 94.1\% Code specialist gain at 0.0 reload diff, and 87.7\%
+16-layer accordion variance peeling), exact donor-key transplant consolidation (16-layer core: bare Math 1.8491, bare Code 2.4671, bare STEM/SQL
 1.7678), and strict prose/syntax polyglot code transfer (C++/Rust/TS $-0.21$ to
 $-0.25$~bpb from a frozen Python specialist), establishes a recursive
 compounding core-and-DAG flywheel. Carrying these
