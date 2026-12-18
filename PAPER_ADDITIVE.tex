@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r55)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r56)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -997,7 +997,7 @@ A continual learner must absorb new facts in milliseconds without forgetting
 old knowledge---a central challenge across regularization and episodic-replay
 methods~\cite{ewc,gem,agem,packnet,pnn}, parameter-efficient adapters and
 test-time adaptation~\cite{lora,houlsby2019,sun2020ttt,wang2021tent}, and
-direct weight-space factual editing~\cite{rome,memit}---and must \emph{update or retract} a learned fact when later
+direct weight-space factual editing~\cite{rome,memit,mend2022}---and must \emph{update or retract} a learned fact when later
 evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone adapters struggle?
 
 On a six-domain continual-learning comparison on our frozen consolidated
@@ -1016,16 +1016,17 @@ backbone). Unifying the closed-form Cholesky episodic adapter with our acyclic
 epistemic/causal concept DAG~\cite{pearl2009} (exporting 13,650 train-only
 causal-PMI~\cite{levy2014} edges in 0.628~MB compressed sparse row format) and
 live \textsc{Refuted} invalidation propagation~\cite{doyle1979} lifts 3-session
-\textsc{CL-Bench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
+\textsc{CL-Bench}~\cite{clbench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
 forgetting, 6/6 live refutations, 1.34~GB VRAM).
 
 \subsection{Active Two-Tier Epistemic DAG, 8-Layer Cognitive Stack, and Zero-Logit Flywheels}
 \label{sec:active-dag}
 \paragraph{Question.}
-Classical retrieval-augmented generation~\cite{lewis2020rag} appends retrieved
-text into a finite context window, while non-parametric kNN-LM~\cite{knnlm}
-interpolates flat next-token distributions without causal truth maintenance,
-privacy partitioning, or compositional abduction. On a LayerNorm-free additive
+Classical retrieval-augmented generation~\cite{lewis2020rag} and graph-indexed
+retrieval~\cite{graphrag,hipporag} append retrieved text into a finite context
+window, while lexical BM25~\cite{bm25} and non-parametric kNN-LM~\cite{knnlm}
+score flat token distributions without causal truth maintenance, privacy
+partitioning, or compositional abduction. On a LayerNorm-free additive
 concept bus, can an \emph{unfrozen} active epistemic DAG steer a \emph{frozen}
 core directly in concept space at $<1$~ms latency---powering an always-on
 cognitive loop, compounding pretraining, and zero-logit pure-text frontier
@@ -1109,7 +1110,7 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
   pre-query filter (System-1+DAG self-probe, 1-hop VOI $U\le 1$ prerequisite
   check, failure-histogram demand weighting, and atomic
   $(\text{premise}\to\text{conclusion})$ deduplication + zero-secret
-  verification) reduced unseen rephrased \textsc{SciQ} loss by
+  verification) reduced unseen rephrased \textsc{SciQ}~\cite{sciq} loss by
   \textbf{$-0.0482$~bpb} ($1.7356\to 1.6874$; $36/60$ hits, $-0.0803$~bpb/hit)
   in 38.4~s with \textbf{zero teacher logits and zero SGD}, while preserving
   \textbf{0.000000} WikiText-2 canary drift (\textbf{0/80} false positives),
@@ -1129,7 +1130,8 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
 \paragraph{Parametric--nonparametric key--value transition duality ($\text{DAG}\leftrightarrow\text{Bank Slots}$) and recursive accordion boil-down.}
 Mechanistic interpretability shows that standard Transformer feed-forward layers
 already behave as associative key--value memories~\cite{geva2021} operating
-along an additive residual vector field---executing non-local state jumps from a
+along an additive residual stream~\cite{elhage2021} / discrete residual vector
+field~\cite{neuralode}---executing non-local state jumps from a
 semantic premise coordinate to a distant conclusion coordinate (intuitively,
 concept-space ``wormhole'' shortcuts across the latent manifold). Yet because
 residual-stream normalization couples every layer nonlinearly, a standard
@@ -1244,15 +1246,16 @@ preserved transparently rather than collapsed.
 mounting a compact \textbf{8.29M-parameter} Eikonal-gated additive reasoning
 specialist (zero off-domain firing, $\text{neg\_max\_gate}=0.0$) that attends
 over retrieved multi-hop DAG wavefronts lifted unseen 7-panel 4-choice accuracy
-($n=650$ across \textsc{SciQ}, \textsc{ARC-Challenge}, \textsc{OpenBookQA}, and
-four \textsc{MMLU} domains) from 26.62\% (no-DAG) to \textbf{35.85\%}
+($n=650$ across \textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
+\textsc{OpenBookQA}~\cite{openbookqa}, and four \textsc{MMLU}~\cite{mmlu}
+domains) from 26.62\% (no-DAG) to \textbf{35.85\%}
 (\textbf{$+9.23$~pp} pure DAG lift, including \textbf{56.0\%} on \textsc{SciQ}
 and \textbf{42.22\%} on \textsc{MMLU-History}); post-hoc temperature
 scaling~\cite{guo2017} achieved \textbf{0.0194} 10-bin expected calibration
-error (selective accuracy climbing monotonically from 35.5\% at full coverage to
-70.6\% at 5.2\% coverage and 100.0\% at peak confidence), alongside a
-\textbf{$+3.75$~pp} held-out lift on \textsc{MusicTheoryBench}
-($30.0\%\to 33.75\%$, $n=80$). We note transparently that bare-core accuracy
+error (selective-classification~\cite{geifman2017} accuracy climbing
+monotonically from 35.5\% at full coverage to 70.6\% at 5.2\% coverage and
+100.0\% at peak confidence), alongside a \textbf{$+3.75$~pp} held-out lift on
+\textsc{MusicTheoryBench}~\cite{chatmusician} ($30.0\%\to 33.75\%$, $n=80$). We note transparently that bare-core accuracy
 without the mounted reasoning specialist remains near chance (25.7\%--28.5\%),
 confirming that scaling structured multi-hop retrieval and reasoning composition
 is the primary driver of discrete-choice accuracy.
@@ -1419,7 +1422,7 @@ control decoder trained strictly on text concept embeddings (zero images seen)
 yields \textbf{62.50\% top-1 / 79.25\% top-5} ($62.5\times$ chance)
 \emph{zero-shot} 100-class Vision$\to$Concept$\to$Control transfer
 ($6\times 10^{-7}$ \texttt{safetensors} roundtrip diff, $0.0000$ text drift);
-and on \texttt{Flickr8k} ($N{=}200$ held-out), a 21.5~ms Procrustes snap hits
+and on \texttt{Flickr8k}~\cite{flickr8k} ($N{=}200$ held-out), a 21.5~ms Procrustes snap hits
 11.5\% $R@1$ ($23\times$ chance) / 44.5\% $R@10$ (16.0\% $R@1$ / 54.5\% $R@10$
 on 104~ms Layer-0 $\phi_t$). Earlier smaller-scale prototypes ($<1.0\text{B}$
 tokens) had shown 91.7\% 10-class vision-to-concept top-1 and 100\% 10-class
@@ -1574,11 +1577,12 @@ systems whitepaper.
 \label{sec:glassbox-safety}
 Throughout this section we explicitly distinguish three non-interchangeable
 pillars: \textbf{safety} (preventing real-world harm, including non-adversarial
-accidents, epistemic miscalibration, negative side effects, and unsafe
+accidents, epistemic miscalibration, negative side effects~\cite{amodei2016},
+corrigibility failures~\cite{soares2015}, and unsafe
 speculative leaps in high-stakes domains), \textbf{alignment} (ensuring goals
 and outputs faithfully reflect human intent without reward hacking or
 deception), and \textbf{security} (defending against malicious adversaries,
-prompt injection, poisoning, and covert channels).
+indirect prompt injection~\cite{greshake2023,camel2025}, poisoning, and covert channels).
 A rapidly growing body of work scales reasoning via recurrent latent depth in
 Looped Language Models (\texttt{LoopLMs})~\cite{ut,huginn,ouro,umolt}, yet
 recent analyses expose four acute safety, alignment, and security failure modes
@@ -1676,14 +1680,14 @@ uncollapsed provenance, upgrading early English regex prototypes to
 language-agnostic 385-D concept clusters). Because a bounded local spine
 ($W{=}200$) cannot detect arbitrary multi-million-token split aliases or
 cryptographic input steganography at instruction time, full deployment pairs
-three explicit threat models (user/indirect-memory prompt injection, malicious
+three explicit threat models (user/indirect-memory prompt injection~\cite{greshake2023,camel2025}, malicious
 third-party modules, and internal RL reward hacking) with: (a)~\emph{complete
-spine mediation} (bus-only module composition and closed-loop decoder span
+spine mediation}~\cite{saltzer1975,anderson1972} (bus-only module composition and closed-loop decoder span
 feedback with no unvetted logit or cross-modal bypasses),
 (b)~\emph{execution-boundary interception} (post-retrieval bus auditing,
 deterministic command canonicalization, and worst-case consequence rehearsal
-inside a hermetic capability sandbox), (c)~\emph{delayed-trigger saga rollback}
-(SHA3-384-pinned deferred execution with activation-time spine re-gating and
+inside a hermetic capability sandbox), (c)~\emph{delayed-trigger saga rollback}~\cite{garciamolina1987}
+(SHA3-384-pinned~\cite{fips202} deferred execution with activation-time spine re-gating and
 revocable session-epoch leases), and (d)~an \emph{audited concept-to-surface
 bottleneck} where frozen $T{=}0$ surface decoders strip specialist modules of
 low-level token-entropy output-steganography bandwidth.
@@ -1734,7 +1738,7 @@ Modular capability (Section~\ref{sec:modularity}) & Core scale & Evaluation surf
 Six-module Group-DRO non-sticky bundles & 2.2--2.4B & 7-dom \& 12-surf EN/ZH & 1.7321 mean; 12/12 swept (50.4\%$\to$8.0\% crossfire) & 0.0000\\
 $O(385)$ Procrustes cross-core transport & 2.4$\to$2.6B & 12 domains (0 train data) & Layer-4 $R^2$ 0.4919$\to$0.9232 in 12.3~s (9/12 beat 0-retrain) & 0.0000\\
 3-family / 4-family open-logit packs & 1.71B & 3-fam / 4-fam frontier & 1.62~MiB beats PoE (1.950 vs.\ 1.962); 1.78~MiB $+0.091$ vs.\ PoE & 0.0000\\
-Key-space \texttt{SIGReg} + nullspace proj. & 2.96B & GSM8K / HumanEval & $-0.0039$ math, $-0.0066$ code; key $R$: $0.911\to 0.658$ & 0.0000\\
+Key-space \texttt{SIGReg} + nullspace proj. & 2.96B & GSM8K~\cite{gsm8k} / HumanEval & $-0.0039$ math, $-0.0066$ code; key $R$: $0.911\to 0.658$ & 0.0000\\
 Zero-drift \texttt{DSReg} fold + \texttt{SplitJEPA} & Generalist & 24-task \textsc{CL-Bench} & $4\times 10^{-8}$ 6L fold drift; \texttt{hit@50} 29.9\%$\to$39.2\% (30.7~ms) & $4\times 10^{-8}$\\
 English / pointer-copy surface decoders & 2.96B & WikiText-2 / poetic inv. & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ ($249.5\times$ CPU) & 0.0000\\
 Zero-PyTorch C++20 SIMD CPU engine & 2.72B & Real 16L$\times$9,216 & 366.4--533.1~tok/s (490.6--624.9 L3-resident; 30.9~MiB) & 0.0000\\
@@ -2189,7 +2193,7 @@ Elastic Weight Consolidation, GEM/A-GEM, PackNet, orthogonal gradient projection
 (OGD/GPM), LoRA, adapters, LoraHub, task arithmetic, TIES-Merging, and submodule
 linearity~\cite{ewc,gem,agem,packnet,ogd,gpm,lora,houlsby2019,lorahub,taskarith,ties,submodlin2025},
 test-time adaptation (TTT, Tent)~\cite{sun2020ttt,wang2021tent},
-model editing (ROME, MEMIT)~\cite{rome,memit},
+model editing (ROME, MEMIT, MEND)~\cite{rome,memit,mend2022},
 PMI factorization, causal graphical models, and classical Truth Maintenance Systems~\cite{levy2014,pearl2009,doyle1979},
 and Complementary Learning Systems and hippocampal sharp-wave ripples~\cite{cls,buzsaki2015}.
 
@@ -2212,8 +2216,8 @@ interlingual subspaces, language-specific
 neurons)~\cite{mikolov2013,artetxe2016,artetxe2018,smith2017,conneau2018,ruder2017,lample2019,conneau2020,interlingua2026,interlingual2025,tang2024},
 model stitching, linear mode connectivity, permutation alignment, relative
 representations, function-preserving transforms, and superposition~\cite{moschella2022,relgeom2024,stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024,superpos2024,elsayed2019},
-key-value FFN interpretation, linear probes, transcoders, circuit tracing, and
-neuron Shapley attribution~\cite{geva2021,alain2016,hewitt2019,tenney2019,voita2019,clark2019,dunefsky2024,ameisen2025,cltvit2026,ghorbani2020},
+key-value FFN interpretation, residual-stream circuits, linear probes, transcoders, circuit tracing, and
+neuron Shapley attribution~\cite{geva2021,elhage2021,alain2016,hewitt2019,tenney2019,voita2019,clark2019,dunefsky2024,ameisen2025,cltvit2026,shapley1953,ghorbani2020},
 and contemporaneous closed-form cross-model transfer in \emph{Plato's
 Key}~\cite{platoskey} and \emph{Plato's Imprint}~\cite{platosimprint}.
 
@@ -2739,5 +2743,27 @@ hardware across all primary experimental tables in this paper.}
 \bibitem{howard1966} R. A. Howard. \emph{Information Value Theory}. IEEE Trans.\ Systems Science and Cybernetics 2(1), 22--26, 1966.
 \bibitem{lehman2011} J. Lehman and K. O. Stanley. \emph{Abandoning Objectives: Evolution Through the Search for Novelty Alone}. Evolutionary Computation 19(2), 189--223, 2011.
 \bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger. \emph{On Calibration of Modern Neural Networks}. ICML, 2017. \href{https://arxiv.org/abs/1706.04599}{arXiv:1706.04599}.
+\bibitem{sciq} J. Welbl, N. F. Liu, and M. Gardner. \emph{Crowdsourcing Multiple Choice Science Questions}. W-NUT (EMNLP), 2017. \href{https://arxiv.org/abs/1707.06209}{arXiv:1707.06209}.
+\bibitem{openbookqa} T. Mihaylov, P. Clark, T. Khot, and A. Sabharwal. \emph{Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering}. EMNLP, 2018. \href{https://arxiv.org/abs/1809.02789}{arXiv:1809.02789}.
+\bibitem{chatmusician} R. Yuan et al. \emph{ChatMusician: Understanding and Generating Music Intrinsically with LLM}. Findings of ACL, 2024. \href{https://arxiv.org/abs/2402.16153}{arXiv:2402.16153}.
+\bibitem{gsm8k} K. Cobbe et al. \emph{Training Verifiers to Solve Math Word Problems}. 2021. \href{https://arxiv.org/abs/2110.14168}{arXiv:2110.14168}.
+\bibitem{clbench} S. Dou et al. \emph{CL-bench: A Benchmark for Context Learning}. 2026. \href{https://arxiv.org/abs/2602.03587}{arXiv:2602.03587}.
+\bibitem{flickr8k} M. Hodosh, P. Young, and J. Hockenmaier. \emph{Framing Image Description as a Ranking Task: Data, Models and Evaluation Metrics}. JAIR 47, 853--899, 2013.
+\bibitem{neuralode} R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and D. Duvenaud. \emph{Neural Ordinary Differential Equations}. NeurIPS, 2018. \href{https://arxiv.org/abs/1806.07366}{arXiv:1806.07366}.
+\bibitem{elhage2021} N. Elhage et al. \emph{A Mathematical Framework for Transformer Circuits}. Transformer Circuits Thread, Anthropic, 2021.
+\bibitem{graphrag} D. Edge et al. \emph{From Local to Global: A Graph RAG Approach to Query-Focused Summarization}. 2024. \href{https://arxiv.org/abs/2404.16130}{arXiv:2404.16130}.
+\bibitem{hipporag} B. J. Guti\'errez, Y. Shu, Y. Gu, M. Yasunaga, and Y. Su. \emph{HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models}. NeurIPS, 2024. \href{https://arxiv.org/abs/2405.14831}{arXiv:2405.14831}.
+\bibitem{bm25} S. Robertson and H. Zaragoza. \emph{The Probabilistic Relevance Framework: BM25 and Beyond}. Foundations and Trends in Information Retrieval 3(4), 333--389, 2009.
+\bibitem{mend2022} E. Mitchell, C. Lin, A. Bosselut, C. Finn, and C. D. Manning. \emph{Fast Model Editing at Scale}. ICLR, 2022. \href{https://arxiv.org/abs/2110.11309}{arXiv:2110.11309}.
+\bibitem{geifman2017} Y. Geifman and R. El-Yaniv. \emph{Selective Classification for Deep Neural Networks}. NeurIPS, 2017. \href{https://arxiv.org/abs/1705.08500}{arXiv:1705.08500}.
+\bibitem{shapley1953} L. S. Shapley. \emph{A Value for $n$-Person Games}. Contributions to the Theory of Games, Vol.~II, Princeton University Press, 307--317, 1953.
+\bibitem{greshake2023} K. Greshake et al. \emph{Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection}. ACM AISec, 2023. \href{https://arxiv.org/abs/2302.12173}{arXiv:2302.12173}.
+\bibitem{camel2025} E. Debenedetti et al. \emph{Defeating Prompt Injections by Design}. 2025. \href{https://arxiv.org/abs/2503.18813}{arXiv:2503.18813}.
+\bibitem{garciamolina1987} H. Garcia-Molina and K. Salem. \emph{Sagas}. ACM SIGMOD, 249--259, 1987.
+\bibitem{amodei2016} D. Amodei et al. \emph{Concrete Problems in AI Safety}. 2016. \href{https://arxiv.org/abs/1606.06565}{arXiv:1606.06565}.
+\bibitem{soares2015} N. Soares, B. Fallenstein, E. Yudkowsky, and S. Armstrong. \emph{Corrigibility}. AAAI Workshop on AI and Ethics, 2015.
+\bibitem{saltzer1975} J. H. Saltzer and M. D. Schroeder. \emph{The Protection of Information in Computer Systems}. Proceedings of the IEEE 63(9), 1278--1308, 1975.
+\bibitem{anderson1972} J. P. Anderson. \emph{Computer Security Technology Planning Study}. ESD-TR-73-51, U.S.\ Air Force Electronic Systems Division, 1972.
+\bibitem{fips202} National Institute of Standards and Technology (NIST). \emph{SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}. FIPS PUB 202, 2015.
 \end{thebibliography}
 \end{document}
