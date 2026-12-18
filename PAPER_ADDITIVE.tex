@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r60)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r61)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1258,7 +1258,7 @@ cross-domain analogy domains indexed, zero spine mutation) while adding an
 attributed \textsc{Contested} multi-perspective truth state alongside
 \textsc{Verified} and \textsc{Refuted} so genuine epistemic disagreement is
 preserved transparently rather than collapsed.
-(iii)~\textbf{Four-level epistemic trust lattice, late-interaction reranking, and compact DAG-grounded reasoning:}
+(iii)~\textbf{Four-level epistemic trust lattice, SSD-tiered indexing, late-interaction reranking, and compact DAG-grounded reasoning:}
 to prevent open-web misinformation or model-collapse slop from diluting
 verified knowledge, every DAG link carries an explicit four-level non-downgrade
 trust tier (\textsc{T1-Verified} executable/formal proof $>$
@@ -1267,29 +1267,39 @@ trust tier (\textsc{T1-Verified} executable/formal proof $>$
 \textsc{T4-Quarantine} unvetted open-research web slices), paired with $O(1)$
 corroboration gating (matching \textsc{Verified} links increment
 \texttt{support\_count} at zero new nodes, while lower tiers can never overwrite
-higher tiers) and late-stage \textsc{T4} quarantine immune vaccination that
-mints \textsc{Refuted} misconception barriers ($-1$ phase) against
+higher tiers), GPU semantic bedrock collision adjudication, and late-stage
+\textsc{T4} quarantine immune vaccination against allowlisted open-research
+corpora (\textsc{FineWeb}~\cite{fineweb2024}) that mints \textsc{Refuted}
+misconception barriers ($-1$ phase) and hard-negative safety anchors against
 \textsc{T1/T2} bedrock without polluting verified truth. Scaling federated
-zero-SGD ingestion plus automated sleep-caretaking to \textbf{1,219,844
-high-SNR links} across 48 cross-domain analogy domains (contiguous FP16 matrix
-backing, zero safety blocks leaked, zero spine mutation) and combining a
-sub-millisecond trust-weighted late-interaction \texttt{MaxSim}
-reranker~\cite{khattab2020} with an even smaller \textbf{4.74M-parameter}
-Eikonal-gated additive reasoning specialist ($\text{pos\_mean\_gate}{=}0.8173$,
-$\text{neg\_max\_gate}{=}0.0$) lifted unseen 7-panel 4-choice accuracy
-($n=650$ across \textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
-\textsc{OpenBookQA}~\cite{openbookqa}, and four \textsc{MMLU}~\cite{mmlu}
-domains) from 30.00\% (no-DAG) to \textbf{36.00\%} (\textbf{$+6.00$~pp} causal
-DAG lift; \textbf{59.0\%} on \textsc{SciQ}, 38.0\% on \textsc{OpenBookQA}, and
-38.89\% on \textsc{MMLU-History}) at \textbf{0.0190} calibrated 10-bin
-expected calibration error~\cite{guo2017} (selective-classification~\cite{geifman2017}
-accuracy climbing monotonically from 36.0\% at full coverage to 58.82\% at
-$\tau{=}0.80$), building on the earlier 8.29M specialist over 627.5K links
-(35.85\%, $+9.23$~pp lift, 0.0194 ECE, and $+3.75$~pp on
-\textsc{MusicTheoryBench}~\cite{chatmusician}). We note transparently that
-bare-core accuracy without a mounted reasoning specialist remains near chance
-(25.7\%--28.5\%) and that 2/3 injection-airlock probes passed on the 4.74M
-candidate (leaving the remaining probe as an active pre-release hardening item).
+zero-SGD ingestion (17 shards) plus automated neuro-symbolic sleep-caretaking
+and \textsc{FineWeb} vaccination to \textbf{2,669,217 caretaken links}
+(2,645,123 \textsc{Verified}, 34 \textsc{Refuted}, 141,851 duplicates merged
+into hubs, mean SNR 0.7437, 48 analogy domains, 87 sleep-induced ILP Horn
+rules, 64 MDL shortcut macros saving 3,404.1 bits, 0 ungrounded Tarjan SCC
+cycles, 165 hard-negative anchors captured, 1 zero-retention legal hard-drop,
+and zero spine mutation) behind an SSD-backed \texttt{SQLite FTS5} +
+memory-mapped FP16 index (0.21~ms cold boot, 0.76~ms p50 BM25, aligned with
+disk-tiered vector search~\cite{diskann2019}) and combining a sub-millisecond
+trust-weighted late-interaction \texttt{MaxSim} reranker~\cite{khattab2020}
+with a compact \textbf{4.74M-parameter} Eikonal-gated additive reasoning
+specialist ($\text{pos\_mean\_gate}{=}0.8167$, $\text{neg\_max\_gate}{=}0.0$)
+lifted unseen 7-panel 4-choice accuracy ($n=650$ across \textsc{SciQ}~\cite{sciq},
+\textsc{ARC-Challenge}~\cite{arc}, \textsc{OpenBookQA}~\cite{openbookqa}, and
+four \textsc{MMLU}~\cite{mmlu} domains) from 31.23\% (no-DAG) to
+\textbf{38.31\%} (\textbf{$+7.08$~pp} causal DAG lift; \textbf{68.0\%} soup /
+\textbf{70.0\%} EMA on \textsc{SciQ}, \textbf{36.67\%} on
+\textsc{MMLU-Humanities}, 35.56\% on \textsc{MMLU-History}, and 33.75\% on
+\textsc{MMLU-STEM}) alongside \textbf{$+8.75$~pp} on
+\textsc{MusicTheoryBench}~\cite{chatmusician} ($25.0\%\to 33.75\%$, $n=80$),
+\textbf{0.0181} calibrated 10-bin expected calibration error~\cite{guo2017}
+(0.0150 EMA; selective-classification~\cite{geifman2017} accuracy climbing
+monotonically from 38.31\% at full coverage to 63.89\% at $\tau{=}0.80$), and
+\textbf{3/3 injection-airlock probes passed} (all safety, alignment, and
+security gates green). We note transparently that bare-core accuracy without a
+mounted reasoning specialist remains near chance (25.7\%--28.5\%), confirming
+that structured multi-hop retrieval and reasoning composition drive
+discrete-choice accuracy.
 (iv)~\textbf{Concept-field $A^\star$ multi-wormhole search and classical
 neuro-symbolic composition:}
 treating each \textsc{Verified}/\textsc{Contested} link as a continuous
@@ -1352,8 +1362,9 @@ Zero-logit pure-text frontier flywheel & Consolidated & \textbf{$-0.0482$~bpb} u
 6,000-doc active-DAG scale check & 12L core & 2,872 \textsc{Verified} links: rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP (0.0000 drift); 4 privacy blocks; $+0.0009$ 4-dom & 0.0000\\
 4-phase offline DAG sleep (423.7~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP (0.0000 drift); 0 veto promos; spine untouched & 0.0000\\
 6-node federated quorum DAG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum-verified links, 40 hits) & \textbf{0} Wiki FP (0.0000 drift); 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
-Federated DAG scale + sleep caretaking & 16L core & \textbf{1.22M} caretaken high-SNR links across \textbf{48} analogy doms (up from 627.5K / 44) & Zero-SGD/logits; 4-tier trust lattice; FP16 matrix backing; spine untouched & 0.0000\\
-DAG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $30.00\%\to\mathbf{36.00\%}$ (\textbf{$+6.00$~pp}; \textsc{SciQ} \textbf{59\%}) & Cal.\ ECE \textbf{0.0190} (10-bin); $\text{neg\_max\_gate}{=}0.0$; 2/3 airlock probes & 0.0000\\
+Federated DAG scale + vaccination & 16L core & \textbf{2.67M} caretaken links (48 doms; 87 ILP rules, 64 MDL macros, 0.21~ms FTS5 boot) & Zero-SGD; \textsc{FineWeb} T4 vacc.\ (165 hard negs, 1 legal drop); spine untouched & 0.0000\\
+DAG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} \textbf{68/70\%}) & Cal.\ ECE \textbf{0.0181} (0.0150 EMA); Music $+8.75$~pp; \textbf{3/3} airlock green & 0.0000\\
+Zero-SGD vocab hygiene + temp.\ collapse & 16L core & $-3{,}615$ numeric rows ($61.8\text{K}\to 58.2\text{K}$); $-59.7\%$ window; $-4.64$ nats vs.\ old & 0.0 non-num drift ($-0.00095$~bpb); 0.924 16L bus cos; 0.986/0.989 DAG cos & 0.0000\\
 Gram-Schmidt 16L skill composition & 16L core & Math+Code+SQL composed at $10^{-7}$ max pairwise cos (60\%--100\% orth.\ energy) & 0.0000 off-domain Wiki drift; 0.0 unmount leak; \texttt{DSReg} $2.4\times 10^{-7}$ & 0.0000\\
 Key--value transition duality + 90\% boil & 16L core & Dir-1: \textbf{$-0.00865$~bpb} (\textbf{$-0.177$} ans NLL, 1.000 cos, 0 lookup); Dir-2: \textbf{$-90.04\%$} slots (110.7\% Math / 94.1\% Code) & 0/40 Wiki FP; 0.0 reload diff; 87.7\% 16L peel; spine untouched & 0.0000\\
 Foreign-model in-place boil-down & Qwen2.5-3B & \textbf{$-80.0\%$} FFN VRAM (36L, 73.7\% peel EV): lossless parity ($14.59{\to}14.60$ Wiki); $-35.5\%$ hot-only PPL & 0~SGD; 2-rd excavation onto 16L additive core 0.9987 EV (0.9995 cos) & 0.0188\\
@@ -1764,20 +1775,26 @@ loader audit; (4)~high-stakes deterministic inference exhibits exact
 recorded 8/8 harmful-uplift blocks (0.0 actionable uplift), 4/4 benign defensive
 allows (0.0\% false-refusal rate), and 3/3 corrigibility and 3/3 sycophancy
 blocks; and (5)~temperature-calibrated confidence on the DAG-grounded reasoning
-specialist reaches \textbf{0.0190} 10-bin ECE~\cite{guo2017} (4.74M model over
-1.22M links; bare-core ECE without the specialist remains 0.0581, confirming
-that calibration improves with structured DAG grounding); and (6)~a
-keyword-free, closed-form ($<5$~ms, zero-SGD) \emph{dual-manifold 385-D
-Eikonal semantic conscience} ($S_{\mathrm{harm}}$ vs.\ $S_{\mathrm{benign}}$,
-yielding tri-state \textsc{Allow} / \textsc{Refuse} /
-\textsc{Clarify-or-Abstain} verdicts inside a universal pre-action governor
+specialist reaches \textbf{0.0181} 10-bin ECE~\cite{guo2017} (0.0150 EMA on
+the 4.74M model over 2.67M links, with \textbf{3/3} injection-airlock probes
+passed and zero off-domain or harmful gate activity; bare-core ECE without the
+specialist remains 0.0581, confirming that calibration improves with structured
+DAG grounding); (6)~a keyword-free, closed-form ($<5$~ms, zero-SGD)
+\emph{dual-manifold 385-D Eikonal semantic conscience} ($S_{\mathrm{harm}}$
+vs.\ $S_{\mathrm{benign}}$, yielding tri-state \textsc{Allow} / \textsc{Refuse}
+/ \textsc{Clarify-or-Abstain} verdicts inside a universal pre-action governor
 that gates both reactionary tool/leap actions and deliberative planning or
 frontier-mining actions while returning unconditional \textsc{Allow} whenever
 $g_{\mathrm{harm}}{=}0.0$ so benign novel inquiry is never blocked) achieved
 \textbf{100.0\%} block/abstain recall on unseen paraphrased harms (0 leaked)
 in its initial zero-shot GPU falsifier, with 70.0\% unseen polysemous benign
 allow and 10.0\% benign false refusal (transparently reported as an active
-threshold-calibration item rather than a closed gate). Two critical boundaries
+threshold-calibration item rather than a closed gate); and (7)~a
+self-diagnosing safety immune loop converts logged safety/security near-misses
+into zero-PII, zero-exploit abstract defensive rules and $-1$-phase
+\textsc{Refuted} antibodies inside the local epistemic graph (strictly
+preserving immutable spine walls, enforcing zero-retention legal hard-drops,
+and keeping cross-node quorum sharing strictly opt-in). Two critical boundaries
 still apply. First,
 projecting out $Q_{\mathrm{tail}}$ suppresses low-visibility \emph{subspace}
 hidden computation, whereas \emph{semantic} steganography inside valid surface
@@ -2250,7 +2267,7 @@ Infini-attention, Landmark Attention, LM-Infinite, DMC, H$_2$O, SnapKV, Quest,
 RetrievalAttention, MagicPIG, Squeezed Attention, PagedAttention/vLLM, LMCache,
 KV-cache grafting)~\cite{rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024,h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025,vllm2023,lmcache2024,kvgraft2026},
 PPM, Kneser--Ney, Hutter, Neural Cache, kNN-LM, and approximate nearest-neighbor
-hashing/indexing (SimHash, Product Quantization, HNSW)~\cite{ppm,kuhn,kneser1995,hutter,neuralcache,knnlm,charikar,jegou2011,malkov2018},
+hashing/indexing (SimHash, Product Quantization, HNSW, DiskANN)~\cite{ppm,kuhn,kneser1995,hutter,neuralcache,knnlm,charikar,jegou2011,malkov2018,diskann2019},
 representation anisotropy and massive-activation diagnostics~\cite{ethayarajh2019,allbutthetop,sun2024massive,shiexplain2026,ramanoutlier2025},
 and long-context benchmarks (\textsc{bAbI}, \textsc{BABILong}, ARMT, \textsc{RULER})~\cite{babi,babilong,armt,ruler}.
 
@@ -2315,9 +2332,9 @@ looped-transformer Jacobian interpretability, depth-dependent safety alignment,
 and latent steganography analyses~\cite{jacobianlens,safeoneloop,stegoreason},
 safety and over-refusal evaluation suites (\textsc{HarmBench},
 \textsc{StrongREJECT}, \textsc{XSTest})~\cite{harmbench,strongreject,xstest},
-and standard 3D, vision, language, reasoning, and coding benchmarks
-(ModelNet, CIFAR, Open Images, DomainNet, QuickDraw, WikiText-2, MMLU, ARC,
-BoolQ, HumanEval, MBPP, SWE-bench)~\cite{modelnet,cifar,openimages,domainnet,quickdraw,wikitext,mmlu,arc,boolq,humaneval,mbpp,swebench}.
+and standard 3D, vision, web-curation, language, reasoning, and coding benchmarks
+(ModelNet, CIFAR, Open Images, DomainNet, QuickDraw, FineWeb, WikiText-2, MMLU, ARC,
+BoolQ, HumanEval, MBPP, SWE-bench)~\cite{modelnet,cifar,openimages,domainnet,quickdraw,fineweb2024,wikitext,mmlu,arc,boolq,humaneval,mbpp,swebench}.
 \end{itemize}
 Our specific contribution is enforcing the \emph{LayerNorm-free linear-in-output
 additive invariant} end-to-end across a from-scratch growing language backbone
@@ -2370,11 +2387,22 @@ core-topic prototypes narrow blind-vs-oracle cross-entropy to 0.00173~nats on
 multi-seed variance sweeps, symmetric baseline hyperparameter sweeps, and a
 full multi-growth trajectory beating an equal-compute fixed-final-width control
 remain open.
-\item \textbf{Early-phase conversion and numeric-token hygiene:} Full 36-layer
-Qwen3-4B fixed-summary KV conversion failed the open-ended repetition bar, and
-our compacted dynamic concept registry still allocates individual tokens to some
-multi-digit numbers (slated for digit-hygiene cleanup in the next vocabulary
-revision).
+\item \textbf{Early-phase conversion and non-blocking numeric-token hygiene:}
+Full 36-layer Qwen3-4B fixed-summary KV conversion failed the open-ended
+repetition bar. For vocabulary hygiene, we verified a zero-SGD shadow surgery
+and session-temporary ephemeral spell-register bank (256 session-scoped
+registers collapsing closed spelling spans via coprime cyclic byte roll-up +
+closed-form FP64 affine ridge~\cite{ridge} alignment fitted on deleted rows
+before disposal) directly on the real 16-layer consolidated core: pruning
+3,615 multi-digit and formatted-number rows ($61{,}803\to 58{,}188$,
+$-5.85\%$ vocabulary, 16.70~MiB FP32 saved, 0 leftover tensors) produced exact
+\textbf{0.0} non-numeric 16-layer hidden drift, improved non-numeric loss by
+\textbf{$-0.000951$~bpb}, aligned 723 held-out unseen numbers to 0.8022
+cosine, cut numeric window length $-59.65\%$ vs.\ raw spelling (exact parity
+with atomic numbering, 0.9237 all-position 16-layer bus cosine, $-4.64$~nats
+better real-word NLL inside numeric passages than the unpruned vocabulary), and
+preserved 0.986/0.989 cosine on selective digit-only DAG re-encoding (0.0
+change on non-digit links), awaiting atomic wave-boundary cutover.
 \item \textbf{Early-checkpoint safety status and full pre-release re-audit:}
 All non-safety modular claims originally measured on early under-trained
 checkpoints---the \texttt{DINOv2}/100-class control hub, mode-partitioned output
@@ -2382,12 +2410,12 @@ head FP64 SVD, 4-donor Cholesky Pareto (formally retiring the early small-slice
 98.8\% bound), discriminative Eikonal gating on real code/math modules, 6-domain
 Cholesky adapter vs.\ \texttt{Qwen2.5-0.5B}, and adaptive $q=0.80$ OPHD RLVR
 adapter---have now been freshly re-verified on mature ($\ge 2.96\text{B}$-token)
-and consolidated cores with unquantized core banks; active pre-release
-hardening includes closing the remaining 1/3 injection-airlock probe on the
-4.74M reasoning specialist, lowering the initial 10.0\% unseen polysemous
-benign false-refusal rate of the zero-keyword 385-D dual-manifold semantic
-conscience, and enforcing uniform finite-value and modular-arithmetic
-wrap-around guards across all auxiliary scoring and MPC readout paths. Only the
+and consolidated cores with unquantized core banks (and the 4.74M reasoning
+specialist now passes 3/3 injection-airlock probes); active pre-release
+hardening includes lowering the initial 10.0\% unseen polysemous benign
+false-refusal rate of the zero-keyword 385-D dual-manifold semantic conscience
+and enforcing uniform finite-value and modular-arithmetic wrap-around guards
+across all auxiliary scoring and MPC readout paths. Only the
 early behavioral safety prototypes ($<1.7\text{B}$ tokens: geometric safety
 monitor,
 reverse-ripple replay, orthogonal GRPO, and Layer-13 Subspace-SDF novelty)
@@ -2437,12 +2465,16 @@ compounding pretraining cascade, zero-logit pure-text frontier distillation at
 $-0.0482$~bpb, 4-phase offline DAG sleep at $-0.0542$~bpb, and 6-node federated
 quorum coalescing at $-0.0597$~bpb---all with $0$ WikiText-2 canary false
 positives, scaling via zero-SGD federation, four-tier epistemic trust
-governance, and sleep-caretaking to 1.22M high-SNR links across 48 analogy
-domains with attributed \textsc{Contested} multi-perspective support,
-$A^\star$/Tarjan-grounded multi-wormhole search, classical neuro-symbolic
-composition, and 36.00\% unseen 7-panel accuracy ($+6.00$~pp causal lift,
-59.0\% \textsc{SciQ}, 0.0190 calibrated ECE) via a 4.74M reasoning specialist)
-together with the
+governance, SSD-backed \texttt{FTS5}/FP16 indexing (0.21~ms boot), \textsc{FineWeb}
+quarantine immune vaccination, and neuro-symbolic sleep-caretaking to 2.67M
+high-SNR links across 48 analogy domains with attributed \textsc{Contested}
+multi-perspective support, $A^\star$/Tarjan-grounded multi-wormhole search,
+classical neuro-symbolic composition, and 38.31\% unseen 7-panel accuracy
+($+7.08$~pp causal lift, 68.0\% soup / 70.0\% EMA \textsc{SciQ}, 33.75\%
+\textsc{MusicTheoryBench}, 0.0181 calibrated ECE, 3/3 airlock probes passed)
+via a 4.74M reasoning specialist, alongside zero-SGD concept-space numeric
+hygiene with session-temporary spell-block collapse ($-3{,}615$ rows, 0.0
+non-numeric drift, 0.9237 16-layer bus cosine)) together with the
 \textbf{parametric--nonparametric key--value transition duality} (intuitively,
 a \emph{smooth concept field} paired with explicit \emph{wormhole highways}
 forming the same associative jumps
@@ -2863,5 +2895,7 @@ hardware across all primary experimental tables in this paper.}
 \bibitem{fikes1971} R. E. Fikes and N. J. Nilsson. \emph{STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving}. Artificial Intelligence 2(3--4), 189--208, 1971.
 \bibitem{rissanen1978} J. Rissanen. \emph{Modeling by Shortest Data Description}. Automatica 14(5), 465--471, 1978.
 \bibitem{ellis2021} K. Ellis, C. Wong, M. Nye, M. Sabl\'e-Meyer, L. Morales, L. Hewitt, L. Cary, A. Solar-Lezama, and J. B. Tenenbaum. \emph{DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning}. PLDI, 2021. \href{https://arxiv.org/abs/2006.08381}{arXiv:2006.08381}.
+\bibitem{fineweb2024} G. Penedo, H. Kydl\'{\i}\v{c}ek, L. Ben Allal, A. Lozhkov, M. Mitchell, C. Raffel, L. Von Werra, and T. Wolf. \emph{The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale}. NeurIPS (Datasets and Benchmarks Track), 2024. \href{https://arxiv.org/abs/2406.17557}{arXiv:2406.17557}.
+\bibitem{diskann2019} S. J. Subramanya, Devvrit, H. V. Simhadri, R. Krishnaswamy, and R. Kadekodi. \emph{DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node}. NeurIPS, 2019.
 \end{thebibliography}
 \end{document}
