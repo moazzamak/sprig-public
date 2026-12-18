@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r62)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r63)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -43,27 +43,37 @@ context, and direct interchange between neural parameters and explicit knowledge
 
 We introduce \textbf{Sprig Fields}, a LayerNorm-free \textbf{Additive Network}
 architecture in which every stage---core backbone, episodic memory, an unfrozen
-\textbf{active epistemic DAG}, and detachable specialist modules---writes
+\textbf{active epistemic Directed Cyclic Graph (DCG)} with Tarjan SCC
+external-anchor grounding, and detachable specialist modules---writes
 additively into a shared concept bus through projections that remain strictly
 linear in their output weights on their operating interior. Preserving this
-additive invariant makes gated bank slots and explicit DAG edges algebraic duals
-of the same non-local key--value transition, unlocking: (i)~organic
-seed-to-tree capacity growth and closed-form pretraining; (ii)~\textbf{zero-SGD,
-logit-free direct learning} from raw text, books, and verified outputs straight
-into a federated, truth-maintained concept DAG---yielding rapid, forgetting-free
-knowledge acquisition comparable to or exceeding teacher-logit distillation
-without teacher GPUs, soft logits, or gradient steps---paired with zero-SGD
-bi-directional compilation and $80\%$--$90\%$ cold-slot boil-down into a compact
-hot core; (iii)~flat-VRAM long-context episodic recall with zero KV-cache
-growth; and (iv)~zero-interference modular composition and cross-model grafting
-across domains and modalities.
+additive invariant makes gated bank slots and explicit epistemic graph edges
+algebraic duals of the same non-local key--value transition (intuitively, a
+\emph{smooth concept field} augmented with \emph{wormhole highways}), unlocking:
+(i)~\textbf{zero-SGD, logit-free direct learning} from raw text, books,
+manuals, and formal verifiers straight into a federated, four-tier
+truth-maintained DCG---yielding rapid, forgetting-free knowledge acquisition
+comparable to or exceeding teacher-logit distillation without teacher GPUs,
+soft logits, or gradient steps; (ii)~zero-SGD bidirectional compilation
+($\text{DCG}\leftrightarrow\text{Bank Slots}$), $80\%$--$90\%$ cold-slot
+boil-down, and periodic $O(1)$-VRAM \textbf{bidirectional accordion
+consolidation} cycling knowledge smoothly between the DCG, specialists, core
+banks, and shared spine; (iii)~an \textbf{anticipated zero-pretraining
+lifecycle} (\emph{0-pretraining bootstrap $\to$ 0-SGD raw-text DCG learning
+$\to$ periodic bidirectional accordion} driven by an iterative breadth-first
+$\to$ depth-focused corpus curriculum) that bypasses trillion-token
+fact-memorizing SGD pretraining; and (iv)~flat-VRAM 10M-token episodic recall
+and zero-interference modular composition across domains and modalities.
 
-In initial matched active-compute controls, our additive backbone outperforms
-Dense Transformer and Sparse MoE baselines while demonstrating flat-VRAM
-episodic recall out to 10M tokens, large-scale zero-SGD federated DAG
-compounding with live fact retraction, lossless cold-slot boil-down, and exact
-zero-drift module removal; full-horizon matched-control re-evaluations,
-frontier-scale pretraining, frontier real-donor grafting, and full frontier
+On our current 2.96B-token SGD-bootstrapped consolidated core and matched
+active-compute controls, Sprig Fields outperforms Dense Transformer and Sparse
+MoE baselines while demonstrating 2.67M-link zero-SGD federated DCG scaling
+with SSD sub-millisecond indexing, 38.31\% unseen 7-panel accuracy (68\%--70\%
+\textsc{SciQ}, 0.0181 ECE, 3/3 airlock probes passed), lossless 80\%--90\%
+cold-slot boil-down, 10M-token flat-VRAM recall, zero-SGD numeric vocabulary
+hygiene, and exact zero-drift module removal; end-to-end validation of the
+0-pretraining bootstrap route against the SGD-bootstrapped core, full-horizon
+matched controls, frontier real-donor grafting, and public-suite frontier
 safety benchmarking remain explicitly scoped open work.
 \end{abstract}
 
@@ -195,206 +205,21 @@ re-verification).
 \end{enumerate}
 
 % ==================================================================
-\section{First Principles: Why Additive Linear-in-Output Stages Work---and Where They Break}
-\label{sec:foundations}
-% ==================================================================
-Before attempting a from-scratch language model, we tested the additive
-invariant in three simpler laboratories where exact ground truth was easy to
-audit: 3D signed-distance fields (SDFs), multimodal perception heads, and
-post-hoc conversion/transfer of pretrained Transformers. These early
-experiments predated our modern Bilinear GLU banks and split Muon+Cholesky
-optimizers, so their limits describe those simpler constructions rather than
-final ceilings; nevertheless, they uncovered the exact geometric laws that
-governed every later design choice.
-
-\subsection{Closed-form 3D geometry and the four-property audit}
-Consider fitting a 3D signed-distance field $f: \mathbb{R}^3 \to \mathbb{R}$
-whose zero level set defines a mesh surface~\cite{blinn1982,carr2001,ohtake2003,pan2011,park2019,sitzmann2020,sitzmann2019meta}.
-If we represent $f$ as a literal
-sum of a far-field carrier $g(x) = \lVert x - c \rVert - R$ plus two frozen
-stages of localized affine basis blocks (seeded via $k$-means++~\cite{arthur2007}
-and anchored preferentially where carrier error is largest, akin to greedy
-residual boosting and sparse dictionary
-pursuit~\cite{friedman2001,mallatzhang1993,aharon2006,mairal2010}, alongside
-random/Fourier feature reservoirs~\cite{tancik2020,huang2006,jaeger2001,cho2026}
-and modern kernel/ellipsoidal implicit
-fields~\cite{lian2025,zhang2025,weiherer2025,dai2026,zozoulenko2025}),
-\begin{equation}
-f(x) = g(x) + \sum_{k=1}^{K} w_k \phi_k(x) + \sum_{m=1}^{M} u_m \psi_m(x),
-\qquad
-w = \bigl(\Phi^\top \Phi + \lambda I\bigr)^{-1}\Phi^\top (y - g),
-\label{eq:sdf}
-\end{equation}
-then the entire fit reduces to deterministic ridge regression solved via
-Cholesky factorization~\cite{ridge,cholesky,rahimi2007,jacot2018,domingos2020}. Two findings emerged
-immediately. First, cross-validating $\lambda$ over an overparameterized affine
-library is the closed-form analog of weight decay: a fixed small penalty left a
-$1.32\times$ error gap to a gradient-trained 20-block residual network, whereas
-cross-validating $\lambda$ closed the gap completely (0.0486 vs.\ 0.0551
-near-surface RMSE on synthetic 12-ellipsoid scenes, winning 8/8 transfer
-regimes at ratios 0.73--0.91). Second, on 59 real ModelNet10/40 meshes~\cite{modelnet}
-(Table~\ref{tab:sdf-real}), the two-stage closed-form SDF wins 23/23 shapes
-where the deep residual network converges (median RMSE ratio 0.42), beats
-converged DeepSDF~\cite{park2019} on 15/53 shapes, and stays within $1.3\times$
-of DeepSDF on 40/53 shapes (median ratio 1.15) while fitting in $\sim 3$~s on
-one CPU core in 82~KB (vs.\ 7~s on GPU and 2.1~MB for DeepSDF).
-
-\begin{table}[ht]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llcccc@{}}
-\toprule
-Comparison & Dataset & Converged & Strict wins & Within $1.3\times$ & Median ratio\\
-\midrule
-Two-stage additive SDF vs.\ residual net & ModelNet10 / 40 / All & 8 / 15 / 23 & 8 / 15 / \textbf{23} & \textbf{23/23} & \textbf{0.42}\\
-One-stage additive SDF vs.\ residual net & All & 23 & 22/23 & 23/23 & 0.56\\
-Two-stage additive SDF vs.\ DeepSDF & ModelNet10 / 40 / All & 17 / 36 / 53 & 6 / 9 / 15 & 40/53 & 1.15\\
-One-stage additive SDF vs.\ DeepSDF & All & 53 & 0/53 & 3/53 & 1.65\\
-\bottomrule
-\end{tabular}%
-}
-\caption{Held-out near-surface RMSE on 59 real ModelNet10/40 meshes (ratio
-$<1$ favors the closed-form additive SDF). Trained neural baselines are scored
-only on meshes where they reach their convergence floor.}
-\label{tab:sdf-real}
-\end{table}
-
-More important than raw RMSE was an explicit \textbf{four-property audit}
-evaluating whether the linear-in-output invariant actually delivers (1)~\emph{exact
-leave-one-out attribution}, (2)~\emph{bit-identical deterministic replay},
-(3)~\emph{non-destructive online growth}, and (4)~\emph{zero-interference
-additive composition}. While the first two properties held automatically, the
-last two exposed two critical pitfalls:
-\begin{enumerate}
-\item \textbf{Exact leave-one-out attribution (passed):} Because
-Eq.~\eqref{eq:sdf} is a literal sum, each basis atom's held-out marginal
-contribution is computed exactly without retraining (130 of 200 atoms carried
-positive held-out attribution, maximum $0.00135$, mean $1.3\times 10^{-4}$).
-\item \textbf{Bit-identical deterministic replay (passed):} Every fitted SDF
-artifact replays bit-identically across runs (and because inference is a single
-inner product, homomorphic-encryption ciphertext evaluation over 400--2,400
-columns executed in $\sim 30$~ms per query on CPU).
-\item \textbf{Non-destructive growth (pitfall~1 --- fails unless earlier stages freeze):}
-Re-solving a single expanding ridge code lowered error monotonically, but
-shifted old symbol amplitudes by a mean factor of $2.9\times$--$10.7\times$
-(max $1{,}664\times$). Freezing stage~1 and fitting stage~2 strictly on the
-residual preserved old coefficients bit-identically and improved RMSE on
-102/102 tested rows.
-\item \textbf{Additive composition (pitfall~2 --- fails without sharp support gates):}
-Summing two independently fitted SDFs without gating worsened error fivefold
-because broad random features extrapolate outside their training support.
-Multiplying each field by a sharp surface-band gate recovered composition on
-13/13 separated two-object scenes (12/13 within $1.3\times$ single-code error),
-and failed cleanly once objects overlapped or five ungated fields interacted.
-\emph{Lesson:} additive modularity requires explicit geometric support gates.
-\end{enumerate}
-Similarly, summarizing high-dimensional sample clouds as diagonal Gaussian
-ellipsoids requires inflating variance by the ambient dimension $D$
-($\phi_m(x)=\exp(-\sum_d (x_d-\mu_{m,d})^2/(2D\sigma_{m,d}^2))$) to avoid
-Mahalanobis underflow; fitting target readouts directly removes U-shaped
-overfitting past $M=1{,}000$ ellipsoids, holding all levels $M=64\dots 4{,}096$
-within 0.034 perplexity of the full cloud.
-
-\subsection{Where frozen linear heads work---and where learned hierarchy is mandatory}
-Testing closed-form ridge heads across modalities (Table~\ref{tab:multimodal})
-established a sharp boundary. Over pretrained self-supervised representations
-(DINOv2~\cite{dinov2,dino,darcet2023}, alongside contrastive/masked visual
-encoders~\cite{simclr,byol,mae}, BERT~\cite{bert}, and speech encoders~\cite{wav2vec2,whisper}),
-closed-form ridge readouts support open-set
-refusal (0.901 top-1 on 129 served Open Images~\cite{openimages} classes while
-refusing 472 out-of-scope classes), beat canonical-correlation fusion~\cite{hotelling1936} by raw
-feature concatenation (0.548 vs.\ 0.511), and break linear-probe ceilings~\cite{alain2016,hewitt2019,tenney2019} via
-hash-seeded random features on QuickDraw~\cite{quickdraw} (0.675 vs.\
-0.60--0.63; DomainNet~\cite{domainnet} routing 0.2741 vs.\ 0.2450). On raw
-pixels without pretrained features, however, a purely closed-form unsigned
-field classifier on CIFAR-10~\cite{cifar} scored only 36.1\% versus 56.4\% for
-a parameter-matched CNN. \emph{Lesson:} closed-form linear readouts do not
-replace learned hierarchical features; an additive architecture must
-\emph{learn} deep nonlinear keys while keeping output projections linear.
-Indeed, once we later paired a learned signed modality arm with a 1-Lipschitz
-Eikonal~\cite{igr} subspace lobe (Section~\ref{sec:modularity}), raw CIFAR-10
-accuracy jumped $+21.56$~pp to \textbf{73.27\%} (12,497 parameters), surpassing
-a matched CNN control (68.47\%, $+4.80$~pp) with exact zero-leakage class
-revocation.
-
-\begin{table}[ht]
-\centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{7.4cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
-\toprule
-Modality / task & Closed-form construction & Held-out result\\
-\midrule
-Vision (Open Images, scoped) & Frozen DINOv2 + ridge with open-set refusal (129 served / 472 refused) & 0.901 top-1\\
-Vision routing (DomainNet) & Router $\to$ 6 specialists vs.\ monolithic ridge head & 0.2741 vs.\ 0.2450 (oracle 0.2995)\\
-Vision fusion / QuickDraw & Raw concat vs.\ CCA (0.548 vs.\ 0.511); random-feature ridge vs.\ linear & 0.675 vs.\ 0.60--0.63\\
-Vision from scratch (CIFAR-10) & Early unsigned closed-form field vs.\ matched CNN (later beat by signed Eikonal: 73.27\%) & 36.1\% vs.\ 56.4\% (early bound)\\
-Text / Audio / Time series & Frozen BERT (SST-2/IMDb/MNLI) / wav2vec2 (SpeechCmds) / Mackey-Glass & 0.857/0.828/0.537; 0.879; 0.00031\\
-\bottomrule
-\end{tabular}
-\caption{Early-phase closed-form additive perception measurements establishing
-multi-domain applicability and the boundary requiring learned nonlinear keys.}
-\label{tab:multimodal}
-\end{table}
-
-\subsection{Lessons from post-hoc Transformer conversion and cross-model transfer}
-Applying ridge solves directly to pretrained Transformers~\cite{qwen3} yielded
-three diagnostic findings that shaped our from-scratch language backbone:
-\begin{enumerate}
-\item \textbf{Function lives strictly on trained key directions:} Viewing
-feed-forward blocks as key-value memories~\cite{geva2021,dunefsky2024,ameisen2025,cltvit2026}, refitting
-only the linear output matrix $W_d$ over frozen SwiGLU gate-and-up features of
-Qwen3-4B (9,728 keys/layer) or a 6-block CIFAR-10 ViT~\cite{vit} reproduces held-out layer
-outputs at exact $R^2 = 1.0$ (exact 0.7732 ViT test accuracy), whereas 8,000
-random radial-basis or random SiLU directions reach only $R^2 = 0.21$--$0.43$.
-Ranking keys by mean activation times readout norm yields a clean pruning
-ladder (extending head/layer pruning~\cite{voita2019,clark2019,shortgpt2024,replaceme2025},
-activation-aligned submodule replacement~\cite{slicegpt2024,ghostedlayers2026,shiftllm2026,subfit2026},
-and post-hoc attention linearization~\cite{hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026};
-ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
-\item \textbf{Replacing all attention layers with fixed summaries hurts open
-generation:} Compressing Qwen3-4B's KV cache to a fixed 0.19~GiB state across
-all 36 layers via attention sinks~\cite{xiao2023}, top-8 farthest-first
-clusters~\cite{vyas2020clustered}, and Barnes--Hut far-field
-monopoles~\cite{barnes1986} (complementing sparse/low-rank
-attention~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019},
-compressive and infinite-context
-memories~\cite{rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024},
-eviction and query-aware KV retrieval~\cite{h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025},
-and paged/grafted KV serving~\cite{vllm2023,lmcache2024,kvgraft2026}) yields flat 12.3--16.1~tok/s decode (31.5~tok/s
-with HIP graphs) from 1K to 16K context and retains 0.5391 vs.\ 0.5938 on
-MMLU-256~\cite{mmlu}, but fails open-ended repetition~\cite{holtzman2020} (0.04--0.85 vs.\ 0.21 bar).
-\emph{Lesson:} long-range episodic recall should be decoupled from the local
-generative trunk rather than forcing every generative layer into lossy summary
-compression.
-\item \textbf{Mode-gated additive logit differentials transfer across frozen
-models without collateral harm:} Extending model-stitching, permutation-alignment,
-and function-preserving transforms~\cite{stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024},
-relative-representation, superposition, and frozen-model reprogramming
-analyses~\cite{moschella2022,relgeom2024,superpos2024,elsayed2019}, and
-contemporaneous closed-form transfer~\cite{platoskey,platosimprint},
-leaving both Qwen3-4B (receiver) and
-Qwen2.5-7B~\cite{qwen25} (donor) frozen, one closed-form ridge solve from 256-D receiver PCs
-to the centered log-probability difference recovers $+0.1788$ nats (rank 128;
-vs.\ $+0.0732$ shuffled null, $+0.106$ pairing-specific transfer). Crucially,
-an unconditional 40--77~MB coding patch from a 1.5B donor captures 23\%--27\%
-of the coding gap ($+0.039$--$0.045$~nats) while harming general Wikipedia by
-$+0.034$--$0.045$~nats; placing a 10~KB linear-discriminant mode gate in front
-of it (1.000 pure / 0.983 mixed-stream accuracy) retains $1.00\times$ of the
-coding gain at \textbf{0.0000} outside-domain Wikipedia harm.
-\end{enumerate}
-
-% ==================================================================
-\section{Designing a From-Scratch Additive Language Backbone}
+\section{Canonical Sprig Fields Architecture: Latest Combined Approach}
 \label{sec:backbone}
 % ==================================================================
-Armed with those empirical laws, we built a modular language architecture from
-random initialization with zero LayerNorm, zero dense MLP stacks, and zero
-learned routing matrices. Every component---the core backbone, bidirectional
-modality decoders, and attachable domain specialists---shares the exact
-same fractal additive building block (Figures~\ref{fig:architecture} and~\ref{fig:control-data-flow}). Below we
-walk through each architectural blocker we encountered and the additive fix
-that solved it.
+Rather than re-walking our chronological development history (early-phase 3D
+signed-distance field studies, the four-property audit, multimodal closed-form
+perception probes, and post-hoc Transformer conversion lessons are archived in
+Appendix~\ref{app:early-studies}), this section presents the \textbf{single
+current best combined Sprig Fields architecture} directly. Every
+component---the core backbone, bidirectional modality decoders, and attachable
+domain specialists---is built exclusively from LayerNorm-free additive
+primitives with zero dense MLP stacks and zero learned routing matrices,
+sharing one fractal building block (Figures~\ref{fig:architecture}
+and~\ref{fig:control-data-flow}). Below we specify the five core mechanisms of
+the combined backbone before elevating the active epistemic DCG and
+zero-pretraining accordion lifecycle in Section~\ref{sec:memory}.
 
 \begin{figure}[!htbp]
 \centering
@@ -613,7 +438,7 @@ search/graph updates (detailed in Figure~\ref{fig:dag-duality-accordion}).}
 \label{fig:control-data-flow}
 \end{figure}
 
-\subsection{Blocker 1: Removing LayerNorm without activation explosion or growth drift}
+\subsection{Unnormalized Residual Backbone, Decoupled Spine, and Mode-Partitioned Concept Bus}
 \paragraph{Question.}
 If we remove LayerNorm and RMSNorm so that residual updates stay linear in
 $W_2$, what prevents deep residual streams from exploding, and how can new
@@ -687,7 +512,7 @@ isolation~\cite{deepseekmoe}) turned the $+0.0897$~bpb deficit into a decisive
 MoE! Notably, a gated bilinear shared spine was tested and falsified
 ($+0.0022$~bpb worse than non-gated SiLU).
 
-\subsection{Blocker 2: Making closed-form Cholesky optimization work inside deep pretraining}
+\subsection{Split Muon and Batched FP64 Cholesky Optimization}
 \paragraph{Question.}
 If $W_2$ enters linearly, can we solve $W_2$ in closed form during deep
 language pretraining---and why not use full Hessian Newton steps?
@@ -721,7 +546,7 @@ GPU-resident and host-RAM-streamed topic slices~\cite{offload,flexgen2023} (allo
 to scale $10\times$ in host RAM to 589.4M parameters inside 0.216~GiB VRAM at
 633~tok/s with exact $0.0$ dense-vs-paged diff).
 
-\subsection{Blocker 3: Why recurrent depth initially failed on a Cholesky backbone}
+\subsection{Decoupled Recurrent Depth}
 \paragraph{Question.}
 Recent work shows that looping a shared block multiple times deepens reasoning
 without adding parameters~\cite{ut,huginn,umolt}, echoing recurrent fast-weight
@@ -761,7 +586,7 @@ FP32 diff~\cite{umolt}), and prompt edits invalidate only a bounded halo of
 $W_{\mathrm{eff}}=328$ tokens ($51.3\times$ faster 64K edit reuse at constant
 27.9~ms~\cite{boundedhalo}).
 
-\subsection{Blocker 4: Solving selective-skipping forgetting during pretraining}
+\subsection{System-1 Selective Screening with Horvitz--Thompson Anchors}
 \label{sec:decision19}
 \paragraph{Question.}
 As pretraining progresses, truly novel tokens become rarer, yet skipping
@@ -914,7 +739,7 @@ per-element CUDA syncs for a $50{,}000\times$ speedup from $\sim 150$~s to
 $\sim 3$~ms per sleep), all twelve proven levers are unified into one
 dataset-agnostic training harness shared by seeds, lobes, and arms alike.
 
-\subsection{Blocker 5: Eliminating the suffix-memory copy shortcut}
+\subsection{Detached Entropy-Gated Suffix Memory}
 Attaching a zero-VRAM non-parametric variable-order suffix cache (orders 2--8,
 192-bit rolling hashes, building on classical PPM/Kneser--Ney/universal
 prediction~\cite{ppm,kuhn,kneser1995,hutter}, associative neural caches and
@@ -936,7 +761,7 @@ evidence recall at 1M tokens---and reusing the identical incremental rolling-has
 state drives lossless speculative decoding~\cite{specdecode,chen2023spec,stern2018,medusa,eagle} ($4.15\times$--$4.39\times$, 186.9--200.6~tok/s on one RX 9070 XT at 100\% greedy parity).
 
 % ==================================================================
-\section{Flat-VRAM 10M-Token Episodic Recall, Continual Truth Maintenance, and Active Epistemic Graphs}
+\section{Active Epistemic DCG, Zero-Pretraining Lifecycle, Bidirectional Accordion, and 10M-Token Memory}
 \label{sec:memory}
 % ==================================================================
 \subsection{Architectural Intricacy: Why Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) beats final-layer (\texorpdfstring{$h_{\mathrm{final}}$}{h\_final}) for episodic recall}
@@ -1045,8 +870,76 @@ live \textsc{Refuted} invalidation propagation~\cite{doyle1979} lifts 3-session
 \textsc{CL-Bench}~\cite{clbench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
 forgetting, 6/6 live refutations, 1.34~GB VRAM).
 
-\subsection{Active Two-Tier Epistemic DAG, 8-Layer Cognitive Stack, and Zero-Logit Flywheels}
+\subsection{Active Two-Tier Epistemic Directed Cyclic Graph (DCG), Zero-Pretraining Lifecycle, and Bidirectional Accordion}
 \label{sec:active-dag}
+
+\paragraph{Anticipated Zero-Pretraining Route and Breadth-to-Depth Corpus Selection Loop.}
+Because our earlier checkpoints were built before discovering
+parametric--nonparametric key--value duality ($\text{DCG}\leftrightarrow\text{Bank
+Slots}$), zero-SGD raw-text DCG ingestion, and $O(1)$-VRAM bidirectional
+accordion consolidation, our current empirical backbone began with conventional
+SGD pretraining on mixed corpora (2.96B tokens). Synthesizing all validated
+mechanisms in this paper reveals a fundamentally different \textbf{anticipated
+from-scratch lifecycle} that skips heavy fact-memorizing SGD pretraining
+altogether:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{Stage~1 --- Zero-pretraining bootstrap:} Initialize the 385-D
+concept basis $(E, U)$ analytically (maximally isotropic Grassmannian frame
+with deterministic numeric/mode subspaces, or closed-form PPMI/spectral
+embedding over a static symbolic lexicon or bootstrapping DCG adjacency graph),
+reserving only lightweight SGD for local contextual syntax mixing (the
+$W{=}200$ window read, mode routing, and compact Eikonal-gated composition
+specialists) rather than memorizing world knowledge into weights.
+\item \textbf{Stage~2 --- Zero-SGD raw-text/token direct learning into the
+active DCG:} Stream raw text, books, reference manuals, specifications, and
+verifier-backed code/math outputs directly into the unfrozen four-tier
+(\textsc{T1}$>$\textsc{T2}$>$\textsc{T3}$>$\textsc{T4}) active epistemic
+\textbf{Directed Cyclic Graph (DCG)}---allowing genuine bidirectional
+equivalences ($F{=}ma \leftrightarrow a{=}F/m$) and feedback cycles while
+enforcing Tarjan SCC external-anchor grounding~\cite{tarjan1972}, $O(1)$
+corroboration gating, and sleep-time \texttt{ILP}/\texttt{MDL} abstraction
+compression at zero SGD forgetting.
+\item \textbf{Stage~3 --- Periodic bidirectional accordion consolidation:}
+Every 1--2 ingestion waves (or whenever the DCG grows by $1.5\times$--$2\times$),
+execute the full $O(1)$-VRAM bidirectional accordion
+(Figure~\ref{fig:dag-duality-accordion}b): contract
+$\text{DCG/Decoders}\to\text{Specialists}\to\text{Core Banks}\to\text{Shared
+Spine}$ via closed-form FP64 Cholesky peel under frozen-prior-spine and
+energy-contraction guards, evict 80\%--90\% cold rare-fact slots to disk, and
+expand outward via $O(385)$ Orthogonal Procrustes so specialists and decoders
+never oversaturate or stall on stale core coordinates.
+\end{enumerate}
+
+Under this regime, corpus curation shifts from undifferentiated web-scale token
+dumps to a structured \textbf{breadth-first $\to$ depth-focused compounding
+curriculum}:
+
+\vspace{0.35em}
+\noindent\fcolorbox{accent!45}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Iterative Breadth-to-Depth Corpus Selection \& Training Protocol (Sprig Fields DCG+Accordion Loop).}
+\begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Broad foundations:} Select foundational books, primers, manuals, and introductory texts covering vast breadth across basic topics.
+\item \textbf{Zero-SGD DCG ingestion \& caretaking:} Ingest into the \textsc{T1}--\textsc{T3} active DCG, prune narrative filler, merge duplicates into corroborated hubs, induce \texttt{ILP}/\texttt{MDL} abstractions, and verify Tarjan SCC grounding.
+\item \textbf{Bidirectional accordion consolidation:} Peel shared cross-domain foundations inward into core banks and spine, evict 80\%--90\% cold slots to disk, and Procrustes-sync outer modules.
+\item \textbf{Targeted depth:} Select advanced books, official specifications, and executable verifier suites in focused target topics (escalating to zero-logit text-only teacher \emph{why-drilling} on measured epistemic frontier gaps once public corpora show diminishing returns, plus late-stage \textsc{T4} quarantine immune vaccination against allowlisted open-research datasets such as \textsc{FineWeb}~\cite{fineweb2024}).
+\item \textbf{Zero-SGD DCG ingestion \& caretaking:} Latch deeper causal laws and worked counterexamples cleanly onto the already-consolidated foundational concepts.
+\item \textbf{Bidirectional accordion consolidation:} Fold high-support deep structure inward and re-align outer specialists/decoders without oversaturation.
+\item \textbf{Repeat from Step~1} across progressively wider domains and deeper levels of abstraction.
+\end{enumerate}
+\end{minipage}}
+\vspace{0.45em}
+
+\noindent\emph{Empirical boundary (transparency note).} While every individual
+zero-SGD building block below---2.67M-link zero-SGD DCG ingestion, closed-form
+$\text{DCG}\to\text{Bank}$ compilation, 90\% cold-slot eviction, 16-layer
+bidirectional accordion peeling, and zero-SGD vocabulary surgery---is verified
+empirically on our 2.96B-token SGD-bootstrapped consolidated core, an end-to-end
+matched A/B testing the full Stage-1 zero-pretraining bootstrap from random
+initialization against the SGD-bootstrapped core remains our direct next
+scheduled falsifier (Section~\ref{sec:limits}).
+
 \paragraph{Question.}
 Classical retrieval-augmented generation~\cite{lewis2020rag} and graph-indexed
 retrieval~\cite{graphrag,hipporag} append retrieved text into a finite context
@@ -2532,17 +2425,22 @@ native zero-PyTorch C++20 serving under one auditable contract.
 Scientific credibility requires stating clearly what has \emph{not} been
 achieved yet:
 \begin{enumerate}
-\item \textbf{Pretraining scale and downstream execution:} Due to compute
-budget constraints, our frozen 16L$\times$9,216 2.96B-token core (1.5857 sealed
-bpb; $\approx 1.33$ raw UTF-8~bpb) has not yet been scaled to frontier token
-counts. At this pretraining budget, it scores near chance on sealed
+\item \textbf{End-to-end zero-pretraining bootstrap validation and frontier
+execution scale:} Because the zero-SGD DCG, key--value duality, and
+bidirectional accordion were discovered mid-program, our current 16L$\times$9,216
+consolidated receipts rest on a 2.96B-token SGD-bootstrapped core (1.5857
+sealed bpb; $\approx 1.33$ raw UTF-8~bpb). An end-to-end matched A/B verifying
+the anticipated zero-pretraining bootstrap route (analytical/spectral $(E,U)$ +
+minimal syntax kernel + breadth-to-depth DCG ingestion + periodic bidirectional
+accordion) directly against the SGD-bootstrapped core is our top scheduled
+falsifier. At our current scale, the bare core scores near chance on sealed
 MMLU-256~\cite{mmlu} (26.95\% mean-CE / 23.83\% PMI; vs.\ 55.9\% for Qwen3-4B),
 39.06\% on ARC-Easy~\cite{arc}, 58.33\% mean-CE on 24-item Cloze, and exhibits
-yes/length bias on BoolQ~\cite{boolq}. Similarly, full-164 SWE execution
-remains 4.27\%/7.32\% \texttt{pass@1} (HumanEval/MBPP) on the code-blind core.
-Translating the verified bpb efficiency into end-to-end reasoning and coding
-execution requires scaling pretraining and folding diverse math, logic, tool,
-and code specialists into consolidated cores prior to freezing.
+yes/length bias on BoolQ~\cite{boolq}, while full-164 SWE execution remains
+4.27\%/7.32\% \texttt{pass@1} (HumanEval/MBPP) on the code-blind core. Closing
+the gap to frontier reasoning and SWE benchmarks via continual breadth-to-depth
+DCG scaling, periodic accordion consolidation, and deep verifier-driven
+specialists remains active work.
 \item \textbf{Paraphrase-heavy long-context and official multi-rubric continual
 suites:} While our Layer-0 $\phi_t$ episodic memory module solves
 entity-preserving multi-hop filtering (\textsc{BABILong}\slash\textsc{RULER}) in
@@ -2663,9 +2561,14 @@ initial consolidated-core safety controls (0.049~ms median Tier-0 capability
 airlock, 0-mismatch cloud-CUDA vs.\ local Apple Silicon behavioral parity, and
 a zero-keyword 385-D dual-manifold Eikonal semantic conscience hitting 100\%
 unseen paraphrased harm block/abstain inside a universal pre-action governor),
-establishes a recursive compounding core-and-DAG flywheel. Carrying these
-verified slopes into multi-spiral generalist competence, frontier-scale
-real-donor sweeps, and full-benchmark task mastery is the direct next step.
+establishes a recursive compounding core-and-DCG flywheel. Together, these
+verified building blocks point directly to the anticipated next-generation
+Sprig Fields training lifecycle---replacing multi-trillion-token fact-memorizing
+SGD pretraining with a zero-pretraining bootstrap, zero-SGD raw-text DCG
+learning, and periodic bidirectional accordion consolidation driven by an
+iterative breadth-first $\to$ depth-focused corpus curriculum---whose
+end-to-end matched validation alongside frontier-scale real-donor sweeps and
+full-benchmark task mastery is the direct next step.
 
 % ==================================================================
 \appendix
@@ -2703,6 +2606,198 @@ Decoupled SWE ladder (Stage~6, Table~\ref{tab:swe-ladder}) & 6-stage $O(W{=}512)
 hardware across all primary experimental tables in this paper.}
 \label{tab:hparams}
 \end{table}
+
+
+% ==================================================================
+\section{Historical Early-Phase Studies: 3D Geometry, Multimodal Linear Probes, and Post-Hoc Conversion}
+\label{app:early-studies}
+% ==================================================================
+Before attempting a from-scratch language model, we tested the additive
+invariant in three simpler laboratories where exact ground truth was easy to
+audit: 3D signed-distance fields (SDFs), multimodal perception heads, and
+post-hoc conversion/transfer of pretrained Transformers. These early
+experiments predated our modern Bilinear GLU banks and split Muon+Cholesky
+optimizers, so their limits describe those simpler constructions rather than
+final ceilings; nevertheless, they uncovered the exact geometric laws that
+governed every later design choice.
+
+\subsection{Closed-form 3D geometry and the four-property audit}
+Consider fitting a 3D signed-distance field $f: \mathbb{R}^3 \to \mathbb{R}$
+whose zero level set defines a mesh surface~\cite{blinn1982,carr2001,ohtake2003,pan2011,park2019,sitzmann2020,sitzmann2019meta}.
+If we represent $f$ as a literal
+sum of a far-field carrier $g(x) = \lVert x - c \rVert - R$ plus two frozen
+stages of localized affine basis blocks (seeded via $k$-means++~\cite{arthur2007}
+and anchored preferentially where carrier error is largest, akin to greedy
+residual boosting and sparse dictionary
+pursuit~\cite{friedman2001,mallatzhang1993,aharon2006,mairal2010}, alongside
+random/Fourier feature reservoirs~\cite{tancik2020,huang2006,jaeger2001,cho2026}
+and modern kernel/ellipsoidal implicit
+fields~\cite{lian2025,zhang2025,weiherer2025,dai2026,zozoulenko2025}),
+\begin{equation}
+f(x) = g(x) + \sum_{k=1}^{K} w_k \phi_k(x) + \sum_{m=1}^{M} u_m \psi_m(x),
+\qquad
+w = \bigl(\Phi^\top \Phi + \lambda I\bigr)^{-1}\Phi^\top (y - g),
+\label{eq:sdf}
+\end{equation}
+then the entire fit reduces to deterministic ridge regression solved via
+Cholesky factorization~\cite{ridge,cholesky,rahimi2007,jacot2018,domingos2020}. Two findings emerged
+immediately. First, cross-validating $\lambda$ over an overparameterized affine
+library is the closed-form analog of weight decay: a fixed small penalty left a
+$1.32\times$ error gap to a gradient-trained 20-block residual network, whereas
+cross-validating $\lambda$ closed the gap completely (0.0486 vs.\ 0.0551
+near-surface RMSE on synthetic 12-ellipsoid scenes, winning 8/8 transfer
+regimes at ratios 0.73--0.91). Second, on 59 real ModelNet10/40 meshes~\cite{modelnet}
+(Table~\ref{tab:sdf-real}), the two-stage closed-form SDF wins 23/23 shapes
+where the deep residual network converges (median RMSE ratio 0.42), beats
+converged DeepSDF~\cite{park2019} on 15/53 shapes, and stays within $1.3\times$
+of DeepSDF on 40/53 shapes (median ratio 1.15) while fitting in $\sim 3$~s on
+one CPU core in 82~KB (vs.\ 7~s on GPU and 2.1~MB for DeepSDF).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Comparison & Dataset & Converged & Strict wins & Within $1.3\times$ & Median ratio\\
+\midrule
+Two-stage additive SDF vs.\ residual net & ModelNet10 / 40 / All & 8 / 15 / 23 & 8 / 15 / \textbf{23} & \textbf{23/23} & \textbf{0.42}\\
+One-stage additive SDF vs.\ residual net & All & 23 & 22/23 & 23/23 & 0.56\\
+Two-stage additive SDF vs.\ DeepSDF & ModelNet10 / 40 / All & 17 / 36 / 53 & 6 / 9 / 15 & 40/53 & 1.15\\
+One-stage additive SDF vs.\ DeepSDF & All & 53 & 0/53 & 3/53 & 1.65\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Held-out near-surface RMSE on 59 real ModelNet10/40 meshes (ratio
+$<1$ favors the closed-form additive SDF). Trained neural baselines are scored
+only on meshes where they reach their convergence floor.}
+\label{tab:sdf-real}
+\end{table}
+
+More important than raw RMSE was an explicit \textbf{four-property audit}
+evaluating whether the linear-in-output invariant actually delivers (1)~\emph{exact
+leave-one-out attribution}, (2)~\emph{bit-identical deterministic replay},
+(3)~\emph{non-destructive online growth}, and (4)~\emph{zero-interference
+additive composition}. While the first two properties held automatically, the
+last two exposed two critical pitfalls:
+\begin{enumerate}
+\item \textbf{Exact leave-one-out attribution (passed):} Because
+Eq.~\eqref{eq:sdf} is a literal sum, each basis atom's held-out marginal
+contribution is computed exactly without retraining (130 of 200 atoms carried
+positive held-out attribution, maximum $0.00135$, mean $1.3\times 10^{-4}$).
+\item \textbf{Bit-identical deterministic replay (passed):} Every fitted SDF
+artifact replays bit-identically across runs (and because inference is a single
+inner product, homomorphic-encryption ciphertext evaluation over 400--2,400
+columns executed in $\sim 30$~ms per query on CPU).
+\item \textbf{Non-destructive growth (pitfall~1 --- fails unless earlier stages freeze):}
+Re-solving a single expanding ridge code lowered error monotonically, but
+shifted old symbol amplitudes by a mean factor of $2.9\times$--$10.7\times$
+(max $1{,}664\times$). Freezing stage~1 and fitting stage~2 strictly on the
+residual preserved old coefficients bit-identically and improved RMSE on
+102/102 tested rows.
+\item \textbf{Additive composition (pitfall~2 --- fails without sharp support gates):}
+Summing two independently fitted SDFs without gating worsened error fivefold
+because broad random features extrapolate outside their training support.
+Multiplying each field by a sharp surface-band gate recovered composition on
+13/13 separated two-object scenes (12/13 within $1.3\times$ single-code error),
+and failed cleanly once objects overlapped or five ungated fields interacted.
+\emph{Lesson:} additive modularity requires explicit geometric support gates.
+\end{enumerate}
+Similarly, summarizing high-dimensional sample clouds as diagonal Gaussian
+ellipsoids requires inflating variance by the ambient dimension $D$
+($\phi_m(x)=\exp(-\sum_d (x_d-\mu_{m,d})^2/(2D\sigma_{m,d}^2))$) to avoid
+Mahalanobis underflow; fitting target readouts directly removes U-shaped
+overfitting past $M=1{,}000$ ellipsoids, holding all levels $M=64\dots 4{,}096$
+within 0.034 perplexity of the full cloud.
+
+\subsection{Where frozen linear heads work---and where learned hierarchy is mandatory}
+Testing closed-form ridge heads across modalities (Table~\ref{tab:multimodal})
+established a sharp boundary. Over pretrained self-supervised representations
+(DINOv2~\cite{dinov2,dino,darcet2023}, alongside contrastive/masked visual
+encoders~\cite{simclr,byol,mae}, BERT~\cite{bert}, and speech encoders~\cite{wav2vec2,whisper}),
+closed-form ridge readouts support open-set
+refusal (0.901 top-1 on 129 served Open Images~\cite{openimages} classes while
+refusing 472 out-of-scope classes), beat canonical-correlation fusion~\cite{hotelling1936} by raw
+feature concatenation (0.548 vs.\ 0.511), and break linear-probe ceilings~\cite{alain2016,hewitt2019,tenney2019} via
+hash-seeded random features on QuickDraw~\cite{quickdraw} (0.675 vs.\
+0.60--0.63; DomainNet~\cite{domainnet} routing 0.2741 vs.\ 0.2450). On raw
+pixels without pretrained features, however, a purely closed-form unsigned
+field classifier on CIFAR-10~\cite{cifar} scored only 36.1\% versus 56.4\% for
+a parameter-matched CNN. \emph{Lesson:} closed-form linear readouts do not
+replace learned hierarchical features; an additive architecture must
+\emph{learn} deep nonlinear keys while keeping output projections linear.
+Indeed, once we later paired a learned signed modality arm with a 1-Lipschitz
+Eikonal~\cite{igr} subspace lobe (Section~\ref{sec:modularity}), raw CIFAR-10
+accuracy jumped $+21.56$~pp to \textbf{73.27\%} (12,497 parameters), surpassing
+a matched CNN control (68.47\%, $+4.80$~pp) with exact zero-leakage class
+revocation.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{7.4cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Modality / task & Closed-form construction & Held-out result\\
+\midrule
+Vision (Open Images, scoped) & Frozen DINOv2 + ridge with open-set refusal (129 served / 472 refused) & 0.901 top-1\\
+Vision routing (DomainNet) & Router $\to$ 6 specialists vs.\ monolithic ridge head & 0.2741 vs.\ 0.2450 (oracle 0.2995)\\
+Vision fusion / QuickDraw & Raw concat vs.\ CCA (0.548 vs.\ 0.511); random-feature ridge vs.\ linear & 0.675 vs.\ 0.60--0.63\\
+Vision from scratch (CIFAR-10) & Early unsigned closed-form field vs.\ matched CNN (later beat by signed Eikonal: 73.27\%) & 36.1\% vs.\ 56.4\% (early bound)\\
+Text / Audio / Time series & Frozen BERT (SST-2/IMDb/MNLI) / wav2vec2 (SpeechCmds) / Mackey-Glass & 0.857/0.828/0.537; 0.879; 0.00031\\
+\bottomrule
+\end{tabular}
+\caption{Early-phase closed-form additive perception measurements establishing
+multi-domain applicability and the boundary requiring learned nonlinear keys.}
+\label{tab:multimodal}
+\end{table}
+
+\subsection{Lessons from post-hoc Transformer conversion and cross-model transfer}
+Applying ridge solves directly to pretrained Transformers~\cite{qwen3} yielded
+three diagnostic findings that shaped our from-scratch language backbone:
+\begin{enumerate}
+\item \textbf{Function lives strictly on trained key directions:} Viewing
+feed-forward blocks as key-value memories~\cite{geva2021,dunefsky2024,ameisen2025,cltvit2026}, refitting
+only the linear output matrix $W_d$ over frozen SwiGLU gate-and-up features of
+Qwen3-4B (9,728 keys/layer) or a 6-block CIFAR-10 ViT~\cite{vit} reproduces held-out layer
+outputs at exact $R^2 = 1.0$ (exact 0.7732 ViT test accuracy), whereas 8,000
+random radial-basis or random SiLU directions reach only $R^2 = 0.21$--$0.43$.
+Ranking keys by mean activation times readout norm yields a clean pruning
+ladder (extending head/layer pruning~\cite{voita2019,clark2019,shortgpt2024,replaceme2025},
+activation-aligned submodule replacement~\cite{slicegpt2024,ghostedlayers2026,shiftllm2026,subfit2026},
+and post-hoc attention linearization~\cite{hedgehog2024,supra2024,lolcats2024,cald2025,cubit2026};
+ViT holds 0.7695 at 50\% and 0.7235 at 12.5\% of keys).
+\item \textbf{Replacing all attention layers with fixed summaries hurts open
+generation:} Compressing Qwen3-4B's KV cache to a fixed 0.19~GiB state across
+all 36 layers via attention sinks~\cite{xiao2023}, top-8 farthest-first
+clusters~\cite{vyas2020clustered}, and Barnes--Hut far-field
+monopoles~\cite{barnes1986} (complementing sparse/low-rank
+attention~\cite{kitaev2020,roy2021,beltagy2020,zaheer2020,linformer2020,sukhbaatar2019},
+compressive and infinite-context
+memories~\cite{rae2020,munkhdalai2024,mohtashami2023,han2023,nawrot2024},
+eviction and query-aware KV retrieval~\cite{h2o2023,snapkv2024,quest2025,retrievalattention2024,magicpig2024,squeezed2025},
+and paged/grafted KV serving~\cite{vllm2023,lmcache2024,kvgraft2026}) yields flat 12.3--16.1~tok/s decode (31.5~tok/s
+with HIP graphs) from 1K to 16K context and retains 0.5391 vs.\ 0.5938 on
+MMLU-256~\cite{mmlu}, but fails open-ended repetition~\cite{holtzman2020} (0.04--0.85 vs.\ 0.21 bar).
+\emph{Lesson:} long-range episodic recall should be decoupled from the local
+generative trunk rather than forcing every generative layer into lossy summary
+compression.
+\item \textbf{Mode-gated additive logit differentials transfer across frozen
+models without collateral harm:} Extending model-stitching, permutation-alignment,
+and function-preserving transforms~\cite{stitch2026,ainsworth2023,entezari2021,singh2020,fpt2024},
+relative-representation, superposition, and frozen-model reprogramming
+analyses~\cite{moschella2022,relgeom2024,superpos2024,elsayed2019}, and
+contemporaneous closed-form transfer~\cite{platoskey,platosimprint},
+leaving both Qwen3-4B (receiver) and
+Qwen2.5-7B~\cite{qwen25} (donor) frozen, one closed-form ridge solve from 256-D receiver PCs
+to the centered log-probability difference recovers $+0.1788$ nats (rank 128;
+vs.\ $+0.0732$ shuffled null, $+0.106$ pairing-specific transfer). Crucially,
+an unconditional 40--77~MB coding patch from a 1.5B donor captures 23\%--27\%
+of the coding gap ($+0.039$--$0.045$~nats) while harming general Wikipedia by
+$+0.034$--$0.045$~nats; placing a 10~KB linear-discriminant mode gate in front
+of it (1.000 pure / 0.983 mixed-stream accuracy) retains $1.00\times$ of the
+coding gain at \textbf{0.0000} outside-domain Wikipedia harm.
+\end{enumerate}
+
 
 \begin{thebibliography}{999}
 \small\raggedright
