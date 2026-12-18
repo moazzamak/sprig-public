@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r58)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r59)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1139,8 +1139,9 @@ Mechanistic interpretability shows that standard Transformer feed-forward layers
 already behave as associative key--value memories~\cite{geva2021} operating
 along an additive residual stream~\cite{elhage2021} / discrete residual vector
 field~\cite{neuralode}---executing non-local state jumps from a
-semantic premise coordinate to a distant conclusion coordinate (intuitively,
-concept-space ``wormhole'' shortcuts across the latent manifold). Yet because
+semantic premise coordinate to a distant conclusion coordinate (intuitively, a
+\emph{smooth concept field} augmented with \emph{wormhole highways} across the
+concept manifold). Yet because
 residual-stream normalization couples every layer nonlinearly, a standard
 Transformer can only sculpt those associative transitions indirectly via
 stochastic gradient descent across billions of parameters and trillions of
@@ -2374,7 +2375,8 @@ high-SNR links across 44 analogy domains with attributed \textsc{Contested}
 multi-perspective support and $+9.23$~pp unseen 7-panel accuracy lift at 0.0194
 calibrated ECE via an 8.29M reasoning specialist) together with the
 \textbf{parametric--nonparametric key--value transition duality} (intuitively,
-explicit concept-space ``wormhole'' shortcuts forming the same associative jumps
+a \emph{smooth concept field} paired with explicit \emph{wormhole highways}
+forming the same associative jumps
 that Transformers approximate via SGD over trillions of training tokens directly
 in closed form from raw text: 1.0000-cosine / $-0.00865$~bpb zero-SGD
 DAG-to-slot compilation with zero external lookup, 90.04\% zero-SGD cold-slot
