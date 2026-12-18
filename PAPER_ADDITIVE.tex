@@ -797,9 +797,11 @@ execute the full $O(1)$-VRAM bidirectional accordion
 (Figure~\ref{fig:dag-duality-accordion}b): contract
 $\text{DCG/Decoders}\to\text{Specialists}\to\text{Core Banks}\to\text{Shared
 Spine}$ via closed-form FP64 Cholesky peel under frozen-prior-spine and
-energy-contraction guards, evict 80\%--90\% cold rare-fact slots to disk, and
-expand outward via $O(385)$ Orthogonal Procrustes so specialists and decoders
-never oversaturate or stall on stale core coordinates.
+energy-contraction guards (formalized in Equation~\eqref{eq:cholesky-peel},
+Section~\ref{sec:duality-accordion}), evict 80\%--90\% cold rare-fact slots to
+disk, and expand outward via $O(385)$ Orthogonal Procrustes~\cite{schonemann1966}
+so specialists and decoders never oversaturate or stall on stale core
+coordinates.
 \end{enumerate}
 
 Under this regime, corpus curation shifts from undifferentiated web-scale token
@@ -940,6 +942,7 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
 \end{itemize}
 
 \subsection{Parametric--Nonparametric Duality and Bidirectional Accordion}
+\label{sec:duality-accordion}
 Mechanistic interpretability shows that standard Transformer feed-forward layers
 already behave as associative key--value memories~\cite{geva2021} operating
 along an additive residual stream~\cite{elhage2021} / discrete residual vector
@@ -1118,20 +1121,52 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
   donor excavation:} Consolidation operates as a \emph{bidirectional accordion}
   across the hierarchy ($\text{Decoders}\leftrightarrow\text{Specialists}\leftrightarrow
   \text{Topic Banks}\leftrightarrow\text{Shared Spine}$) via an $O(1)$-VRAM
-  layer-streaming cycle. On the \emph{inward stroke}, the stack (a)~optionally
-  compiles verified DAG transitions into outer slots, (b)~peels maximum shared
-  smooth variance upward via two-pass asymmetric subspace-intersection FP64
-  Cholesky under a frozen-prior-spine and held-out conservation guard while
-  subtracting the exact transferred projection ($W_{2,\mathrm{res}} = W_2 -
-  \mathrm{Proj}$, enforcing bounded residual energy contraction), and
-  (c)~evicts $80\%$--$90\%$ of cold residual slots out into the cold-slot
-  index, leaving a compact hot neural core backed by unbounded on-demand cold
-  recall. On the complementary \emph{outward stroke}
+  layer-streaming cycle. The inward stroke combines three settled numerical and
+  continual-learning primitives---Tikhonov/Cholesky normal
+  equations~\cite{ridge,cholesky,varpro}, orthogonal residual
+  peeling~\cite{mallatzhang1993,pati1993,friedman2001}, and frozen-capacity
+  anchored continual projection~\cite{pnn,net2net,ewc,zeng2019owm}---into a
+  single closed-form conservation-transfer operator on the LayerNorm-free bus.
+  On the \emph{inward stroke}, the stack (a)~optionally compiles verified DAG
+  transitions into outer slots, (b)~peels shared smooth variance inward layer by
+  layer via closed-form FP64 Cholesky while subtracting the exact moved field
+  from outer modules under two explicit algebraic invariants:
+  \begin{equation}
+  \begin{aligned}
+  \Delta W_{\mathrm{sp,new}} &= \bigl(A_{\mathrm{new}}^\top A_{\mathrm{new}} + \gamma A_{\mathrm{gen,new}}^\top A_{\mathrm{gen,new}} + \lambda_{\mathrm{sp}} I\bigr)^{-1} A_{\mathrm{new}}^\top Y_{\mathrm{fit}}, \qquad \Delta W_{\mathrm{sp},[0:w_{\mathrm{old}}]} = 0,\\
+  \Delta W_i &= \bigl(Z_i^\top Z_i + \lambda_{\mathrm{lb}} I\bigr)^{-1} Z_i^\top \bigl(\beta A_{\mathrm{sp}}\Delta W_{\mathrm{sp}}\bigr), \qquad W_i^{\mathrm{post}} = W_i - \alpha_i^* \Delta W_i,
+  \end{aligned}
+  \label{eq:cholesky-peel}
+  \end{equation}
+  with
+  $\alpha_i^* = 1$ when $\lVert W_i - \Delta W_i\rVert_F^2 \le \lVert W_i\rVert_F^2$
+  and otherwise the exact closed-form Frobenius-ball damping step
+  $\alpha_i^* = \mathrm{clip}\bigl(\langle W_i,\,\Delta W_i\rangle_F / \lVert\Delta W_i\rVert_F^2,\,0,\,1\bigr)$.
+  In Equation~\eqref{eq:cholesky-peel}, the \emph{frozen-prior-spine guard}
+  ($\Delta W_{\mathrm{sp},[0:w_{\mathrm{old}}]} = 0$, solving strictly over
+  newly appended zero-birth spine columns $[w_{\mathrm{old}}:w_{\mathrm{sp}}]$
+  pinned by the general-corpus anchor Gram $\gamma A_{\mathrm{gen,new}}^\top
+  A_{\mathrm{gen,new}}$) guarantees zero overwriting of prior consolidation
+  waves~\cite{pnn,net2net,zeng2019owm}; the \emph{energy-contraction guard}
+  ($\alpha_i^*$) guarantees strict non-expansive residual thinning
+  ($\lVert W_i^{\mathrm{post}}\rVert_F^2 \le \lVert W_i\rVert_F^2$) even when an
+  outer specialist's activation subspace $Z_i$ is ill-conditioned relative to
+  the transferred field. For bank-to-bank peeling into a fixed target bank, the
+  identical normal equations solve jointly over $[A_{\mathrm{src}}, A_{\mathrm{tgt}}]$
+  with an asymmetric ridge sweep ($\lambda_s \gg \lambda_t$) that selects the
+  maximum variance peel satisfying a held-out conservation bound
+  ($\lVert y_{\mathrm{after}} - y_{\mathrm{before}}\rVert_2 / \lVert y_{\mathrm{before}}\rVert_2 \le \varepsilon_{\max}$)
+  before refitting $W_{2,\mathrm{src}}^{\mathrm{res}}$ against the unpeeled
+  residual $Y_{\mathrm{src}} - \beta A_{\mathrm{tgt}}\Delta W_{\mathrm{tgt}}$~\cite{pati1993}.
+  Finally, (c)~the inward stroke evicts $80\%$--$90\%$ of cold residual slots
+  out into the cold-slot index, leaving a compact hot neural core backed by
+  unbounded on-demand cold recall. On the complementary \emph{outward stroke}
   ($\text{Core}\to\text{Specialists}\to\text{Decoders}$), once the shared spine
   and topic banks absorb cross-domain structure into an upgraded core version,
-  existing domain specialists, surface decoders, and DAG vectors re-align
-  zero-shot via $O(385)$ Orthogonal Procrustes transport~\cite{schonemann1966}
-  with residual thinning so every outer module immediately inherits the
+  low-entropy single-domain spine columns can fission outward with exact
+  additive conservation while existing domain specialists, surface decoders, and
+  DAG vectors re-align zero-shot via $O(385)$ Orthogonal Procrustes
+  transport~\cite{schonemann1966} so every outer module immediately inherits the
   stronger core without retraining from scratch. In a 2.93~s 16-layer GPU test,
   recursive accordion boil-down peeled all 16/16 layers upward at \textbf{87.72\%
   mean explained variance} and \textbf{0.87\% held-out conservation error} while
@@ -2293,8 +2328,8 @@ carriers~\cite{carr2001,ohtake2003,pan2011,lian2025,weiherer2025,zhang2025,dai20
 ridge regression and Cholesky factorization~\cite{ridge,cholesky}, random
 features, Fourier features, extreme learning machines, and neural tangent
 kernels~\cite{rahimi2007,tancik2020,huang2006,cho2026,zozoulenko2025,jacot2018,domingos2020},
-$k$-means++ seeding, greedy boosting, matching pursuit, and dictionary
-learning~\cite{arthur2007,friedman2001,mallatzhang1993,aharon2006,mairal2010},
+$k$-means++ seeding, greedy boosting, matching pursuit / orthogonal matching pursuit, and dictionary
+learning~\cite{arthur2007,friedman2001,mallatzhang1993,pati1993,aharon2006,mairal2010},
 implicit geometric Eikonal regularization~\cite{igr}, and neural implicit
 surfaces (DeepSDF, SIREN, MetaSDF)~\cite{park2019,sitzmann2020,sitzmann2019meta}.
 
@@ -2343,9 +2378,9 @@ representation anisotropy and massive-activation diagnostics~\cite{ethayarajh201
 and long-context benchmarks (\textsc{bAbI}, \textsc{BABILong}, ARMT, \textsc{RULER})~\cite{babi,babilong,armt,ruler}.
 
 \item \textbf{Continual learning, adapters, model editing, causal graphs, and memory consolidation:}
-Elastic Weight Consolidation, GEM/A-GEM, PackNet, orthogonal gradient projection
-(OGD/GPM), LoRA, adapters, LoraHub, task arithmetic, TIES-Merging, and submodule
-linearity~\cite{ewc,gem,agem,packnet,ogd,gpm,lora,houlsby2019,lorahub,taskarith,ties,submodlin2025},
+Elastic Weight Consolidation, GEM/A-GEM, PackNet, orthogonal weight/gradient projection
+(OWM/OGD/GPM), LoRA, adapters, LoraHub, task arithmetic, TIES-Merging, and submodule
+linearity~\cite{ewc,gem,agem,packnet,zeng2019owm,ogd,gpm,lora,houlsby2019,lorahub,taskarith,ties,submodlin2025},
 test-time adaptation (TTT, Tent)~\cite{sun2020ttt,wang2021tent},
 model editing (ROME, MEMIT, MEND)~\cite{rome,memit,mend2022},
 PMI factorization, causal graphical models, and classical Truth Maintenance Systems~\cite{levy2014,pearl2009,doyle1979},
@@ -3170,5 +3205,7 @@ coding gain at \textbf{0.0000} outside-domain Wikipedia harm.
 \bibitem{ellis2021} K. Ellis, C. Wong, M. Nye, M. Sabl\'e-Meyer, L. Morales, L. Hewitt, L. Cary, A. Solar-Lezama, and J. B. Tenenbaum. \emph{DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning}. PLDI, 2021. \href{https://arxiv.org/abs/2006.08381}{arXiv:2006.08381}.
 \bibitem{fineweb2024} G. Penedo, H. Kydl\'{\i}\v{c}ek, L. Ben Allal, A. Lozhkov, M. Mitchell, C. Raffel, L. Von Werra, and T. Wolf. \emph{The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale}. NeurIPS (Datasets and Benchmarks Track), 2024. \href{https://arxiv.org/abs/2406.17557}{arXiv:2406.17557}.
 \bibitem{diskann2019} S. J. Subramanya, Devvrit, H. V. Simhadri, R. Krishnaswamy, and R. Kadekodi. \emph{DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node}. NeurIPS, 2019.
+\bibitem{pati1993} Y. C. Pati, R. Rezaiifar, and P. S. Krishnaprasad. \emph{Orthogonal Matching Pursuit: Recursive Function Approximation with Applications to Wavelet Decomposition}. Proc.\ 27th Asilomar Conf.\ on Signals, Systems and Computers, Vol.~1, 40--44, 1993.
+\bibitem{zeng2019owm} G. Zeng, Y. Chen, B. Cui, and S. Yu. \emph{Continual Learning of Context-Dependent Processing in Neural Networks}. Nature Machine Intelligence 1(8), 364--372, 2019.
 \end{thebibliography}
 \end{document}
