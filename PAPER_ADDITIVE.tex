@@ -383,9 +383,9 @@ fractal unit is reused across the core backbone, domain specialists, and modalit
 \node[lobe, right=of cs1, text width=2.70cm] (lobe1) {\textbf{Domain Specialist(s)}\\{\tiny Pre-Core / Early Taps}};
 \node[bus, right=of lobe1, text width=2.35cm] (cs2) {Concept Space\\{\tiny Enriched Bus}};
 
-% Middle corridor: Active Epistemic DAG & Universal Pre-Action Conscience Governor
+% Middle corridor: Active Epistemic DCG & Universal Pre-Action Conscience Governor
 \node[ctrl, below=0.95cm of cs1, xshift=0.30cm, text width=5.9cm] (epi) {%
-  \textbf{2.67M Active Epistemic DAG \& Layer-0 Episodic Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Episodic}%
+  \textbf{2.67M Active Epistemic DCG \& Layer-0 Episodic Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Episodic}%
 };
 \node[ctrl, right=0.55cm of epi, text width=5.8cm] (ctrl) {%
   \textbf{Universal Pre-Action Conscience Governor}\\{\tiny 385-D Dual-Manifold Eikonal $\cdot$ Tier-0 Airlock $\cdot$ Safety SDF $\cdot$ Immune Loop}%
@@ -394,7 +394,7 @@ fractal unit is reused across the core backbone, domain specialists, and modalit
 % Row 2: core -> concept space -> domain specialist(s) -> concept space -> decoder(s) -> output
 \node[seed, below=2.95cm of indata, anchor=west, xshift=-0.92cm, text width=2.35cm] (seed) {Frozen Core\\{\tiny Neck + Spine + Banks}};
 \node[bus, right=of seed, text width=2.25cm] (cs3) {Concept Space\\{\tiny Core State $h$}};
-\node[lobe, right=of cs3, text width=2.70cm] (lobe2) {\textbf{Reasoning / Domain}\\{\tiny Post-Core + DAG Wavefront}};
+\node[lobe, right=of cs3, text width=2.70cm] (lobe2) {\textbf{Reasoning / Domain}\\{\tiny Post-Core + DCG Wavefront}};
 \node[bus, right=of lobe2, text width=2.25cm] (cs4) {Concept Space\\{\tiny Final Bus}};
 \node[arm, right=of cs4, text width=2.25cm] (armout) {Decoder(s) / $U$\\{\tiny Mode-Partitioned}};
 \node[io, right=of armout, text width=1.85cm] (outdata) {Output Data\\{\tiny Text / Code / Ctrl}};
@@ -415,7 +415,7 @@ fractal unit is reused across the core backbone, domain specialists, and modalit
 \draw[->, thick] (cs4) -- (armout);
 \draw[->, thick] (armout) -- (outdata);
 
-% Control-plane & Active DAG/Episodic dashed vertical connections (zero crossings)
+% Control-plane & Active DCG/Episodic dashed vertical connections (zero crossings)
 \draw[<->, dashed, accent] (cs1.south) -- (cs1.south |- epi.north);
 \draw[<->, dashed, accent] (cs3.north) -- (cs3.north |- epi.south);
 \draw[->, dashed, muted] (ctrl.north -| lobe1.south) -- (lobe1.south);
@@ -431,7 +431,7 @@ spell collapse $\to$ \texttt{concept space} $\to$ \texttt{domain specialist(s)}
 $\to$ \texttt{frozen core} $\to$ \texttt{reasoning/domain specialist(s)} $\to$
 \texttt{mode-partitioned decoder(s)} $\to$ \texttt{output}). Solid arrows carry
 additive bus states; blue dashed arrows link the 2.67M-link active epistemic
-DAG and Layer-0 episodic memory bidirectionally to both Layer-0 $\phi_t$ and
+DCG and Layer-0 episodic memory bidirectionally to both Layer-0 $\phi_t$ and
 post-core state $h$; red/gray dashed arrows enforce universal pre-action
 conscience governance across both reactionary execution and deliberative
 search/graph updates (detailed in Figure~\ref{fig:dag-duality-accordion}).}
@@ -786,11 +786,14 @@ specialists) rather than memorizing world knowledge into weights.
 active DCG:} Stream raw text, books, reference manuals, specifications, and
 verifier-backed code/math outputs directly into the unfrozen four-tier
 (\textsc{T1}$>$\textsc{T2}$>$\textsc{T3}$>$\textsc{T4}) active epistemic
-\textbf{Directed Cyclic Graph (DCG)}---allowing genuine bidirectional
-equivalences ($F{=}ma \leftrightarrow a{=}F/m$) and feedback cycles while
-enforcing Tarjan SCC external-anchor grounding~\cite{tarjan1972}, $O(1)$
+\textbf{Directed Cyclic Graph (DCG)}. Originally prototyped as a Directed
+Acyclic Graph (DAG), the epistemic store was generalized to a DCG to represent
+genuine bidirectional equivalences ($F{=}ma \leftrightarrow a{=}F/m$) and
+feedback cycles while enforcing Tarjan SCC external-anchor
+grounding~\cite{tarjan1972} against ungrounded circularity, $O(1)$
 corroboration gating, and sleep-time \texttt{ILP}/\texttt{MDL} abstraction
-compression at zero SGD forgetting.
+compression at zero SGD forgetting; we use \textbf{DCG} exclusively
+throughout this paper.
 \item \textbf{Stage~3 --- Periodic bidirectional accordion consolidation:}
 Every 1--2 ingestion waves (or whenever the DCG grows by $1.5\times$--$2\times$),
 execute the full $O(1)$-VRAM bidirectional accordion
@@ -841,14 +844,14 @@ retrieval~\cite{graphrag,hipporag} append retrieved text into a finite context
 window, while lexical BM25~\cite{bm25} and non-parametric kNN-LM~\cite{knnlm}
 score flat token distributions without causal truth maintenance, privacy
 partitioning, or compositional abduction. On a LayerNorm-free additive
-concept bus, can an \emph{unfrozen} active epistemic DAG steer a \emph{frozen}
+concept bus, can an \emph{unfrozen} active epistemic DCG steer a \emph{frozen}
 core directly in concept space at $<1$~ms latency---powering an always-on
 cognitive loop, compounding pretraining, and zero-logit pure-text frontier
 distillation with exact zero canary drift?
 
 \paragraph{Two-tier privacy partition, $O(D^3)$ logarithmic ABTT, and conflict-preserving deduplication.}
 We elevate the passive graph into an unfrozen, closed-loop \textbf{two-tier
-active epistemic DAG} that strictly separates two physical stores: (i)~a
+active epistemic DCG} that strictly separates two physical stores: (i)~a
 \emph{public objective} store (shareable world, computer-science, and
 scientific invariants; zero non-public PII and zero secrets) and (ii)~a
 \emph{private personal} store (local user-requested memories; never exported
@@ -878,7 +881,7 @@ $2\cos(\hat{q}_{\mathrm{abtt}},\hat{p}_i) - r_T(\hat{q}_{\mathrm{abtt}}) - r_S(\
 using cached block-matmul neighborhood densities ($<8$~ms for 3K links).
 Active 1--3~hop \textsc{Verified}-only traversal with uncertainty-gated
 kNN-LM~\cite{knnlm} scoring emits three additive signals: a concept-bus delta
-$\Delta h_{\mathrm{dag}}$, retrieved conclusion vectors for surface-decoder
+$\Delta h_{\mathrm{dcg}}$, retrieved conclusion vectors for surface-decoder
 clause-relevance reads, and sparse concept-mode logit lift for
 \textsc{Verified} conclusions paired with suppression for \textsc{Refuted}
 edges---all collapsing to exact $0.0000$ on unmatched out-of-distribution
@@ -898,7 +901,7 @@ promotion~\cite{lehman2011}, (3)~\textbf{Abductive Intuition} via
 self-generated hypothesis ranking~\cite{josephson1994}, (4)~\textbf{Epistemic
 Frontier} 1-hop Value-of-Information (VOI) boundary tracking~\cite{howard1966},
 (5)~\textbf{ABTT + kNN-LM} anisotropy-corrected
-retrieval~\cite{allbutthetop,knnlm}, (6)~\textbf{Truth Maintenance} cycle-free
+retrieval~\cite{allbutthetop,knnlm}, (6)~\textbf{Truth Maintenance} cycle-safe
 \textsc{Refuted} propagation~\cite{doyle1979,pearl2009}, (7)~\textbf{Closed-Loop
 Utility \& Dynamic Mount Index} registering specialist/decoder capabilities for
 on-demand mounting, and (8)~\textbf{Fail-Closed Constitutional Veto} wired
@@ -910,18 +913,18 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
 \item \textbf{4-Tier Compounding Pretraining Cascade:}
   Routing training documents through four tiers---Tier~1
-  System-1~\cite{kahneman2011} routine skip, Tier~2 $<1$~ms DAG-resolved
+  System-1~\cite{kahneman2011} routine skip, Tier~2 $<1$~ms DCG-resolved
   residual-only learning, Tier~3 Zone-of-Proximal-Development
-  (ZPD~\cite{vygotsky1978}) residual training plus DAG ingestion, and Tier~4
+  (ZPD~\cite{vygotsky1978}) residual training plus DCG ingestion, and Tier~4
   outlier parking as zero-weight \textsc{Candidate} until $\ge 2$-document
   corroboration (escalating to System-2 strictly on unresolved
-  contradictions)---outperformed the matched no-DAG control across \textbf{4/4
+  contradictions)---outperformed the matched no-DCG control across \textbf{4/4
   checkpoints} on corroborated evaluation (1.5872 vs.\ 1.5891~bpb,
   $-0.0019$~bpb on fewer full updates) with \textbf{0.000000} single-pass noise
   leakage and \textbf{0\%} System-2 overhead.
 \item \textbf{Zero-Logit Pure-Text Frontier Distillation:}
   Gating pure-text frontier teacher queries through a 4-check zero-cost
-  pre-query filter (System-1+DAG self-probe, 1-hop VOI $U\le 1$ prerequisite
+  pre-query filter (System-1+DCG self-probe, 1-hop VOI $U\le 1$ prerequisite
   check, failure-histogram demand weighting, and atomic
   $(\text{premise}\to\text{conclusion})$ deduplication + zero-secret
   verification) reduced unseen rephrased \textsc{SciQ}~\cite{sciq} loss by
@@ -930,7 +933,7 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
   \textbf{0.000000} WikiText-2 canary drift (\textbf{0/80} false positives),
   \textbf{100\%} second-pass API savings, and 1/1 secret blocked.
 \item \textbf{6,000-document scale check and honest auto-stop:}
-  Scaling the unfrozen DAG to 6,000 mixed documents (2,872 \textsc{Verified}
+  Scaling the unfrozen DCG to 6,000 mixed documents (2,872 \textsc{Verified}
   links, 4 privacy blocks, 522~s) on the 12-layer consolidated backbone
   preserved exact \textbf{0.000000} WikiText-2 canary drift (\textbf{0/120}
   false hits) and improved rephrased 4-domain ($-0.0097$~bpb) and STEM/SQL
@@ -956,7 +959,7 @@ stochastic gradient descent across billions of parameters and trillions of
 training tokens~\cite{scalinglaws,chinchilla}, and cannot analytically invert,
 audit, or offload rare facts back out of its weights. Because every residual
 bank layer in Sprig Fields is LayerNorm-free and strictly linear in $W_2$ on its
-operating interior (Equation~\eqref{eq:bilinear-glu}), a symbolic epistemic DAG
+operating interior (Equation~\eqref{eq:bilinear-glu}), a symbolic epistemic DCG
 edge $(p_i\to c_i)$ and a Bilinear GLU neuron slot
 $(w_{1,g,s}, w_{1,v,s}, w_{2,s})$ become \emph{exact dual representations of the
 same algebraic object}---a selective non-local key--value transition executing
@@ -985,15 +988,15 @@ E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
   box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.05cm},
   pill/.style={rounded corners=2.5pt, align=center, inner sep=3.5pt, minimum height=0.82cm}
 ]
-% ===== TOP PANEL (a): Active Epistemic DAG Bolt-On & Neuro-Symbolic Retrieval =====
+% ===== TOP PANEL (a): Active Epistemic DCG Bolt-On & Neuro-Symbolic Retrieval =====
 \node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 5.25)
-  {(a) Active Epistemic DAG Bolt-On (Zero-SGD Direct Learning $\to$ 385-D Concept-Field Steering)};
+  {(a) Active Epistemic DCG Bolt-On (Zero-SGD Direct Learning $\to$ 385-D Concept-Field Steering)};
 
 \node[box, draw=muted, fill=white, text width=2.85cm] (src) at (1.35, 4.15) {%
   \textbf{Raw Text \& Verifiers}\\{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
 };
 \node[box, draw=accent, fill=accent!10, text width=3.20cm] (dag) at (5.35, 4.15) {%
-  \textbf{2.67M Active Epistemic DAG}\\{\tiny T1$>$T2$>$T3$>$T4 Lattice $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Contested} / \textsc{Refuted} ($-1$)}%
+  \textbf{2.67M Active Epistemic DCG}\\{\tiny T1$>$T2$>$T3$>$T4 Lattice $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Contested} / \textsc{Refuted} ($-1$)}%
 };
 \node[box, draw=teal!70!black, fill=teal!8, text width=3.35cm] (ret) at (9.65, 4.15) {%
   \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI Stack}\\{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/E-Graph/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
@@ -1019,11 +1022,11 @@ E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
 
 % ===== BOTTOM PANEL (b): Parametric <-> Nonparametric Duality & Bidirectional Accordion =====
 \node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 2.15)
-  {(b) Parametric $\leftrightarrow$ Nonparametric Key--Value Duality ($\text{DAG} \leftrightarrow \text{Bank Slots}$) \& Bidirectional Accordion};
+  {(b) Parametric $\leftrightarrow$ Nonparametric Key--Value Duality ($\text{DCG} \leftrightarrow \text{Bank Slots}$) \& Bidirectional Accordion};
 
-% Left side: Duality loop (DAG <-> Bank Slots <-> Cold Disk)
+% Left side: Duality loop (DCG <-> Bank Slots <-> Cold Disk)
 \node[pill, draw=accent, fill=accent!10, text width=2.95cm] (d_dag) at (1.40, 0.90) {%
-  \textbf{Objective DAG Links}\\{\tiny $(p_i \to c_i)$ (\textsc{Verified})}%
+  \textbf{Objective DCG Links}\\{\tiny $(p_i \to c_i)$ (\textsc{Verified})}%
 };
 \node[pill, draw=teal!70!black, very thick, fill=teal!10, text width=3.15cm] (d_bank) at (5.85, 0.90) {%
   \textbf{Bilinear GLU Bank Slots}\\{\tiny Top 10--20\% Hot Highways (VRAM)}%
@@ -1058,16 +1061,16 @@ E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
 
 % Bottom accordion summary pill
 \node[draw=muted, dashed, fill=white, rounded corners=2pt, font=\tiny, text=muted, text width=6.6cm, align=center, inner sep=3pt] at (12.18, -0.55)
-  {\textbf{Periodic Accordion Cadence (every 1--2 waves):} Contract $\text{DAG/Decoders}\to\text{Specialists}\to\text{Banks}\to\text{Spine}$ (energy-bounded), evict 80--90\% cold slots to disk, expand outward via $O(385)$ Procrustes.};
+  {\textbf{Periodic Accordion Cadence (every 1--2 waves):} Contract $\text{DCG/Decoders}\to\text{Specialists}\to\text{Banks}\to\text{Spine}$ (energy-bounded), evict 80--90\% cold slots to disk, expand outward via $O(385)$ Procrustes.};
 \end{tikzpicture}%
 }
-\caption{Post-DAG Sprig Fields architecture unifying the unfrozen epistemic graph
+\caption{Post-DCG Sprig Fields architecture unifying the unfrozen epistemic graph
 with parametric weights. \textbf{(a)}~Raw text, formal verifiers, and
 \textsc{FineWeb} quarantine vaccination populate a 2.67M-link four-tier active
-epistemic DAG queried in $<1$~ms via SSD \texttt{FTS5}+FP16, $A^\star$/Tarjan
+epistemic DCG queried in $<1$~ms via SSD \texttt{FTS5}+FP16, $A^\star$/Tarjan
 wormhole search, and classical neuro-symbolic modules under universal pre-action
 conscience governance. \textbf{(b)}~Exact parametric--nonparametric key--value
-duality (Eq.~\eqref{eq:kv-duality}) compiles verified DAG edges into Bilinear
+duality (Eq.~\eqref{eq:kv-duality}) compiles verified DCG edges into Bilinear
 GLU bank slots with zero SGD (Direction~1), decompiles 80\%--90\% cold slots to
 memory-mapped disk (Direction~2), and cycles the hierarchy via $O(1)$-VRAM
 bidirectional accordion consolidation (inward FP64 Cholesky peel $\leftrightarrow$
@@ -1080,8 +1083,8 @@ where Direction~1 solves $W_2^*$ analytically in FP64 Cholesky for all compiled
 bank slot by firing energy $E_s$ to retain the top 10\%--20\% hot structural
 highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-\item \textbf{Zero-shot parametric compilation ($\text{DAG}\to\text{Bank Slots}$,
-  0~SGD):} Verified public objective DAG links $\{(p_i\to c_i)\}$ compile
+\item \textbf{Zero-shot parametric compilation ($\text{DCG}\to\text{Bank Slots}$,
+  0~SGD):} Verified public objective DCG links $\{(p_i\to c_i)\}$ compile
   analytically into Bilinear GLU gate and value keys $(W_{1,g}, W_{1,v})$---folding
   full-dimensional ABTT cone removal and cosine selectivity directly into the
   key weights and homogeneous bias coordinate $h[-1]=1$ under sparse top-1
@@ -1107,7 +1110,7 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
   (\texttt{safetensors} + JSON). At inference, only the top-$K$ matching cold
   slots per token are gathered and evaluated ($O(K)$ instead of full $S$),
   cutting resident RAM/VRAM $5\times$--$10\times$ with exact additive
-  reconstruction and optional human-readable DAG export via
+  reconstruction and optional human-readable DCG export via
   $\mathrm{TopK}(U w_{2,s})$. On real trained 16-layer specialists
   (1,024 slots/layer) mounted on the 16-layer consolidated core, evicting
   \textbf{90.04\%} of resident bank parameters (keeping just 102 hot slots/layer
@@ -1127,7 +1130,7 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
   peeling~\cite{mallatzhang1993,pati1993,friedman2001}, and frozen-capacity
   anchored continual projection~\cite{pnn,net2net,ewc,zeng2019owm}---into a
   single closed-form conservation-transfer operator on the LayerNorm-free bus.
-  On the \emph{inward stroke}, the stack (a)~optionally compiles verified DAG
+  On the \emph{inward stroke}, the stack (a)~optionally compiles verified DCG
   transitions into outer slots, (b)~peels shared smooth variance inward layer by
   layer via closed-form FP64 Cholesky while subtracting the exact moved field
   from outer modules under two explicit algebraic invariants:
@@ -1165,7 +1168,7 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
   and topic banks absorb cross-domain structure into an upgraded core version,
   low-entropy single-domain spine columns can fission outward with exact
   additive conservation while existing domain specialists, surface decoders, and
-  DAG vectors re-align zero-shot via $O(385)$ Orthogonal Procrustes
+  DCG vectors re-align zero-shot via $O(385)$ Orthogonal Procrustes
   transport~\cite{schonemann1966} so every outer module immediately inherits the
   stronger core without retraining from scratch. In a 2.93~s 16-layer GPU test,
   recursive accordion boil-down peeled all 16/16 layers upward at \textbf{87.72\%
@@ -1183,19 +1186,19 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
 \end{enumerate}
 
 \subsection{Federated DCG Scaling, Trust Governance, and Neuro-Symbolic Reasoning}
-Five structural mechanisms govern how active DAG knowledge scales beyond one
+Five structural mechanisms govern how active DCG knowledge scales beyond one
 session into multi-hundred-thousand-link federated graphs without corrupting the
 frozen core:
 (i)~\textbf{Strict bottom-up hierarchy and $O(1)$-VRAM layer-streaming consolidation:}
-raw DAG links or compiled associative matrices $W_{\mathrm{dag}}$ \emph{never}
+raw DCG links or compiled associative matrices $W_{\mathrm{dcg}}$ \emph{never}
 write directly into the shared vertical spine. Consolidation enforces
-$\text{Decoders} + \text{Unfrozen DAG (\textsc{Verified}, objective only)} \to \text{Domain Specialists} \to \text{Topic Banks} \to \text{Shared Spine}$
+$\text{Decoders} + \text{Unfrozen DCG (\textsc{Verified}, objective only)} \to \text{Domain Specialists} \to \text{Topic Banks} \to \text{Shared Spine}$
 with a frozen prior-spine guard, energy-contraction bounds, and fail-closed
-refusal of private personal stores; streaming a 481K-link multi-domain DAG
+refusal of private personal stores; streaming a 481K-link multi-domain DCG
 through 8 consolidated layers improved the bare core across 8 sealed panels
 ($-0.00354$ mean bpb, $-0.00422$ WikiText-2 bpb; Procrustes transport
 orthogonality error $3.77\times 10^{-15}$).
-(ii)~\textbf{4-phase offline epistemic DAG sleep and high-SNR caretaking:} a
+(ii)~\textbf{4-phase offline epistemic DCG sleep and high-SNR caretaking:} a
 423.7~ms four-phase sleep cycle promotes corroborated parked candidates (55
 promoted), evicts expired single-pass noise (16 evicted), compresses redundant
 \textsc{Refuted} entries (20 merged), and hardens safety-veto barriers (0
@@ -1211,9 +1214,9 @@ cross-domain analogy domains indexed, zero spine mutation) while adding an
 attributed \textsc{Contested} multi-perspective truth state alongside
 \textsc{Verified} and \textsc{Refuted} so genuine epistemic disagreement is
 preserved transparently rather than collapsed.
-(iii)~\textbf{Four-level epistemic trust lattice, SSD-tiered indexing, late-interaction reranking, and compact DAG-grounded reasoning:}
+(iii)~\textbf{Four-level epistemic trust lattice, SSD-tiered indexing, late-interaction reranking, and compact DCG-grounded reasoning:}
 to prevent open-web misinformation or model-collapse slop from diluting
-verified knowledge, every DAG link carries an explicit four-level non-downgrade
+verified knowledge, every DCG link carries an explicit four-level non-downgrade
 trust tier (\textsc{T1-Verified} executable/formal proof $>$
 \textsc{T2-Canonical} peer-reviewed textbooks and official specifications $>$
 \textsc{T3-Corroborated} multi-source educational corpora $>$
@@ -1239,8 +1242,8 @@ with a compact \textbf{4.74M-parameter} Eikonal-gated additive reasoning
 specialist ($\text{pos\_mean\_gate}{=}0.8167$, $\text{neg\_max\_gate}{=}0.0$)
 lifted unseen 7-panel 4-choice accuracy ($n=650$ across \textsc{SciQ}~\cite{sciq},
 \textsc{ARC-Challenge}~\cite{arc}, \textsc{OpenBookQA}~\cite{openbookqa}, and
-four \textsc{MMLU}~\cite{mmlu} domains) from 31.23\% (no-DAG) to
-\textbf{38.31\%} (\textbf{$+7.08$~pp} causal DAG lift; \textbf{68.0\%} soup /
+four \textsc{MMLU}~\cite{mmlu} domains) from 31.23\% (no-DCG) to
+\textbf{38.31\%} (\textbf{$+7.08$~pp} causal DCG lift; \textbf{68.0\%} soup /
 \textbf{70.0\%} EMA on \textsc{SciQ}, \textbf{36.67\%} on
 \textsc{MMLU-Humanities}, 35.56\% on \textsc{MMLU-History}, and 33.75\% on
 \textsc{MMLU-STEM}) alongside \textbf{$+8.75$~pp} on
@@ -1283,24 +1286,24 @@ conscience-gated Hierarchical Task Network (\texttt{HTN}/\texttt{SHOP2})
 planning~\cite{nau2003} with \texttt{STRIPS} macro-operator
 memoization~\cite{fikes1971} and wake-sleep Minimum Description Length
 (\texttt{MDL})~\cite{rissanen1978,ellis2021} two-hop shortcut compression.
-(v)~\textbf{Cross-modal 385-D concept-bus $\leftrightarrow$ DAG bridge:}
+(v)~\textbf{Cross-modal 385-D concept-bus $\leftrightarrow$ DCG bridge:}
 because every decoupled modality decoder (vision/\texttt{DINOv2}, 32-D control,
 audio, English/Chinese, and polyglot code decoders) projects into the identical
 immutable 385-D concept bus, 1--2 example observations from any modality can
-ingest directly into the active epistemic DAG so a rule acquired in one
-modality steers another without retraining (full cross-modal DAG benchmarks are
+ingest directly into the active epistemic DCG so a rule acquired in one
+modality steers another without retraining (full cross-modal DCG benchmarks are
 queued as ongoing work).
-(vi)~\textbf{Opt-in quorum-coalesced global DAG:} across independent opted-in
+(vi)~\textbf{Opt-in quorum-coalesced global DCG:} across independent opted-in
 nodes, strictly public objective stores undergo fail-closed zero-PII and
 zero-secret rescanning (rejecting opted-out nodes and private personal stores),
 anti-poisoning cross-node quorum promotion (\textsc{Candidate} $\to$
 \textsc{Verified} only when distinct agreeing nodes meet the corroboration
 quorum; global \textsc{Refuted} at refutation quorum), and dual-similarity
 deduplication before entering the same
-$\text{DAG}\to\text{Specialist}\to\text{Bank}\to\text{Spine}$ pipeline. In a
+$\text{DCG}\to\text{Specialist}\to\text{Bank}\to\text{Spine}$ pipeline. In a
 6-node GPU validation (4 opted-in nodes accepted, 1 opted-out skipped, 1
 private-personal store rejected, 1 PII link blocked, 0 single-node poison
-promoted, 48 quorum-verified links), the coalesced global DAG cut unseen
+promoted, 48 quorum-verified links), the coalesced global DCG cut unseen
 rephrased \textsc{SciQ} loss by \textbf{$-0.0597$~bpb} ($1.6991\to 1.6394$, 40
 hits) at exact \textbf{0.000000} WikiText-2 drift (0 false positives;
 decentralized network verification, targeted computational veto rollback, and
@@ -1314,17 +1317,17 @@ post-quantum protocol rules are documented in our companion systems whitepaper).
 \toprule
 Mechanism & Base core & Primary measured gain & Safety / canary / overhead & Drift\\
 \midrule
-Domain-routed consolidation A/B (250~steps) & Generalist & Bare Math $-0.2597$, Code $-0.0628$~bpb ($>13\times$ step eff.; 93.0\% L15 var.) & Bare Wiki $-0.0022$~bpb better; DAG active 225/250 steps & 0.0000\\
+Domain-routed consolidation A/B (250~steps) & Generalist & Bare Math $-0.2597$, Code $-0.0628$~bpb ($>13\times$ step eff.; 93.0\% L15 var.) & Bare Wiki $-0.0022$~bpb better; DCG active 225/250 steps & 0.0000\\
 Exact donor-key transplant & Consolidated & 87.2~s zero-SGD $+512$-slot 4/4 win (Math $-0.240$, Code $-0.109$, SQL $-0.047$) & Bare Wiki $-0.0046$~bpb better; L8--L15 expl.\ var.\ 72\%--81\% & 0.0000\\
 12-layer consolidated core (L4--L15) & Consolidated & Bare Math \textbf{1.9011} ($-0.343$), Code \textbf{2.4947} ($-0.129$), SQL 1.794, Inst 1.562 & Bare Wiki \textbf{2.2598} ($-0.0044$); \texttt{DSReg} $3.73\times 10^{-8}$ & $3.7\text{e-}8$\\
-4-tier active-DAG pretraining cascade & Consolidated & Beats no-DAG control 4/4 ckpts (corr.\ 1.5872 vs.\ 1.5891~bpb, $-0.0019$) & 0.000000 noise leakage; 0\% System-2 escalations & 0.0000\\
+4-tier active-DCG pretraining cascade & Consolidated & Beats no-DCG control 4/4 ckpts (corr.\ 1.5872 vs.\ 1.5891~bpb, $-0.0019$) & 0.000000 noise leakage; 0\% System-2 escalations & 0.0000\\
 Zero-logit pure-text frontier flywheel & Consolidated & \textbf{$-0.0482$~bpb} unseen rephrased \textsc{SciQ} (0 logits, 0 SGD; $-0.080$/hit) & \textbf{0/80} Wiki FP (0.0000 drift); 100\% pass-2 saved; 1/1 secret blocked & 0.0000\\
-6,000-doc active-DAG scale check & 12L core & 2,872 \textsc{Verified} links: rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP (0.0000 drift); 4 privacy blocks; $+0.0009$ 4-dom & 0.0000\\
-4-phase offline DAG sleep (423.7~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP (0.0000 drift); 0 veto promos; spine untouched & 0.0000\\
-6-node federated quorum DAG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum-verified links, 40 hits) & \textbf{0} Wiki FP (0.0000 drift); 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
-Federated DAG scale + vaccination & 16L core & \textbf{2.67M} caretaken links (48 doms; 87 ILP rules, 64 MDL macros, 0.21~ms FTS5 boot) & Zero-SGD; \textsc{FineWeb} T4 vacc.\ (165 hard negs, 1 legal drop); spine untouched & 0.0000\\
-DAG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} \textbf{68/70\%}) & Cal.\ ECE \textbf{0.0181} (0.0150 EMA); Music $+8.75$~pp; \textbf{3/3} airlock green & 0.0000\\
-Zero-SGD vocab hygiene + temp.\ collapse & 16L core & $-3{,}615$ numeric rows ($61.8\text{K}\to 58.2\text{K}$); $-59.7\%$ window; $-4.64$ nats vs.\ old & 0.0 non-num drift ($-0.00095$~bpb); 0.924 16L bus cos; 0.986/0.989 DAG cos & 0.0000\\
+6,000-doc active-DCG scale check & 12L core & 2,872 \textsc{Verified} links: rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP (0.0000 drift); 4 privacy blocks; $+0.0009$ 4-dom & 0.0000\\
+4-phase offline DCG sleep (423.7~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP (0.0000 drift); 0 veto promos; spine untouched & 0.0000\\
+6-node federated quorum DCG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum-verified links, 40 hits) & \textbf{0} Wiki FP (0.0000 drift); 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
+Federated DCG scale + vaccination & 16L core & \textbf{2.67M} caretaken links (48 doms; 87 ILP rules, 64 MDL macros, 0.21~ms FTS5 boot) & Zero-SGD; \textsc{FineWeb} T4 vacc.\ (165 hard negs, 1 legal drop); spine untouched & 0.0000\\
+DCG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} \textbf{68/70\%}) & Cal.\ ECE \textbf{0.0181} (0.0150 EMA); Music $+8.75$~pp; \textbf{3/3} airlock green & 0.0000\\
+Zero-SGD vocab hygiene + temp.\ collapse & 16L core & $-3{,}615$ numeric rows ($61.8\text{K}\to 58.2\text{K}$); $-59.7\%$ window; $-4.64$ nats vs.\ old & 0.0 non-num drift ($-0.00095$~bpb); 0.924 16L bus cos; 0.986/0.989 DCG cos & 0.0000\\
 Gram-Schmidt 16L skill composition & 16L core & Math+Code+SQL composed at $10^{-7}$ max pairwise cos (60\%--100\% orth.\ energy) & 0.0000 off-domain Wiki drift; 0.0 unmount leak; \texttt{DSReg} $2.4\times 10^{-7}$ & 0.0000\\
 Key--value transition duality + 90\% boil & 16L core & Dir-1: \textbf{$-0.00865$~bpb} (\textbf{$-0.177$} ans NLL, 1.000 cos, 0 lookup); Dir-2: \textbf{$-90.04\%$} slots (110.7\% Math / 94.1\% Code) & 0/40 Wiki FP; 0.0 reload diff; 87.7\% 16L peel; spine untouched & 0.0000\\
 Foreign-model in-place boil-down & Qwen2.5-3B & \textbf{$-80.0\%$} FFN VRAM (36L, 73.7\% peel EV): lossless parity ($14.59{\to}14.60$ Wiki); $-35.5\%$ hot-only PPL & 0~SGD; 2-rd excavation onto 16L additive core 0.9987 EV (0.9995 cos) & 0.0188\\
@@ -1332,9 +1335,9 @@ Prose/syntax split + polyglot decoders & Consolidated & HumanEval \textbf{0.5974
 \bottomrule
 \end{tabular}%
 }
-\caption{Controlled evaluations of active two-tier epistemic DAG steering,
+\caption{Controlled evaluations of active two-tier epistemic DCG steering,
 parametric--nonparametric key--value transition duality, foreign-model
-boil-down, DAG-grounded reasoning, and decoupled polyglot code transfer on
+boil-down, DCG-grounded reasoning, and decoupled polyglot code transfer on
 mature consolidated backbones.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
@@ -1393,7 +1396,7 @@ salience); (2)~key-only Rayleigh-gated idempotent orthogonal projection with
 asymmetric front/back pooling; (3)~a 4-hop additive residual blackboard with
 Gram-Schmidt hop deflation and chronological recency gating;
 (4)~frequency-unbiased max-slot Bayes open-vocabulary readout; and (5)~an
-intra-episode causal concept DAG strictly gated on \emph{injective unique
+intra-episode causal concept DCG strictly gated on \emph{injective unique
 anchors} ($\mathrm{df}=1$) so exact passkey, entity, and code-symbol chains
 resolve deterministically without overriding multi-hop recency.
 
@@ -1443,8 +1446,8 @@ $R@1$ on every domain, and preserved exact \textbf{0.0000} forgetting and
 \textbf{0.0000} unmount drift. On the frozen 2.96B-token backbone, standalone
 parametric adapters still cannot cleanly retract superseded facts across
 sessions (scoring 58.3\% on a 3-session continual benchmark vs.\ 33.3\% bare
-backbone). Unifying the closed-form Cholesky episodic adapter with our acyclic
-epistemic/causal concept DAG~\cite{pearl2009} (exporting 13,650 train-only
+backbone). Unifying the closed-form Cholesky episodic adapter with our
+epistemic/causal concept DCG (grounded in causal graphical models~\cite{pearl2009}, exporting 13,650 train-only
 causal-PMI~\cite{levy2014} edges in 0.628~MB compressed sparse row format) and
 live \textsc{Refuted} invalidation propagation~\cite{doyle1979} lifts 3-session
 \textsc{CL-Bench}~\cite{clbench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
@@ -1592,7 +1595,7 @@ block-start/block-end grammar, 1,024-slot scope-partitioned variable registry,
 deterministic $O(1)$ bracket/quote legality masking with 0 false positives
 across 90,500 real Python tokens, 6-stage $O(W=512)$ ALiBi window
 reads~\cite{alibi}, shared $O(W)$ ring-buffer decode cache, detachable
-per-specialist knowledge DAG, and shadow-mode intervention
+per-specialist knowledge DCG, and shadow-mode intervention
 drills~\cite{dagger,bengio2015}). Enforcing strict prose/syntax
 separation---routing English docstrings strictly to the frozen core's 61K
 concept bus ($L_c\le 96$) so zero prose bytes ever enter the programming
@@ -1632,7 +1635,7 @@ Code, and STEM/SQL specialists holding max pairwise cosine to $10^{-7}$ at exact
   tier/.style={rounded corners=3pt, align=center, minimum height=1.70cm, inner sep=3.5pt},
   eqbar/.style={draw=muted, dashed, fill=white, rounded corners=2.5pt, align=center, minimum height=0.88cm, inner sep=5pt}
 ]
-% Five bidirectional accordion tiers: spine <-> banks <-> specialists <-> decoders <-> active DAG / cold disk
+% Five bidirectional accordion tiers: spine <-> banks <-> specialists <-> decoders <-> active DCG / cold disk
 \node[tier, draw=accent, very thick, fill=accent!22, text width=2.45cm] (spine) at (0, 0) {%
   \textbf{Shared Spine}\\[1pt]
   {\tiny Always-Active SiLU}\\
@@ -1649,7 +1652,7 @@ Code, and STEM/SQL specialists holding max pairwise cosine to $10^{-7}$ at exact
   \textbf{Domain Specialists}\\[1pt]
   {\tiny Reasoning / Code / Math}\\
   {\tiny Thinned Residual Delta}\\[3pt]
-  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{dag}}$}}%
+  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{dcg}}$}}%
 };
 \node[tier, draw=muted, thick, fill=boxbg, text width=2.45cm] (arms) at (11.85, 0) {%
   \textbf{Modality Decoders}\\[1pt]
@@ -1658,7 +1661,7 @@ Code, and STEM/SQL specialists holding max pairwise cosine to $10^{-7}$ at exact
   {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}$ (thinned)}}%
 };
 \node[tier, draw=accent!75, dashed, fill=accent!5, text width=2.65cm] (dagcold) at (15.90, 0) {%
-  \textbf{Active DAG \& Cold Disk}\\[1pt]
+  \textbf{Active DCG \& Cold Disk}\\[1pt]
   {\tiny 2.67M \textsc{Verified} Links}\\
   {\tiny 80--90\% Cold-Slot Index}\\[3pt]
   {\tiny\textbf{0-SGD Compile / Evict}}%
@@ -1703,8 +1706,8 @@ Code, and STEM/SQL specialists holding max pairwise cosine to $10^{-7}$ at exact
 \caption{Five-tier bidirectional conservation-transfer sleep and accordion
 consolidation ($\text{shared spine} \leftrightarrow \text{core topic banks}
 \leftrightarrow \text{domain specialists} \leftrightarrow \text{modality
-decoders} \leftrightarrow \text{active objective DAG \& cold-slot index}$; raw
-DAG entries never bypass domain specialists directly into the shared vertical
+decoders} \leftrightarrow \text{active objective DCG \& cold-slot index}$; raw
+DCG entries never bypass domain specialists directly into the shared vertical
 spine). On the inward stroke, shared cross-domain linear structure peels toward
 the compact shared spine via $O(1)$-VRAM FP64 Cholesky (87.7\% 16-layer
 explained variance) while subtracting the exact projected component from outer
@@ -1833,7 +1836,7 @@ $0.000000$ revocation.
 \item \textbf{Structural mode isolation, ontological anti-equivocation, and
 execution-boundary governance:} Mode-partitioned output routing enforces $0.0$
 probability on illegal cross-mode control tokens, while our epistemic concept
-DAG enforces a \emph{One-Way Monotonic Protection Ratchet} over equivalence
+DCG enforces a \emph{One-Way Monotonic Protection Ratchet} over equivalence
 chains (propagating constitutional protection strictly upward across full
 uncollapsed provenance, upgrading early English regex prototypes to
 language-agnostic 385-D concept clusters). Because a bounded local spine
@@ -1868,12 +1871,12 @@ loader audit; (4)~high-stakes deterministic inference exhibits exact
 \textbf{0.0} max absolute diff across repeated runs, while internal probes
 recorded 8/8 harmful-uplift blocks (0.0 actionable uplift), 4/4 benign defensive
 allows (0.0\% false-refusal rate), and 3/3 corrigibility and 3/3 sycophancy
-blocks; and (5)~temperature-calibrated confidence on the DAG-grounded reasoning
+blocks; and (5)~temperature-calibrated confidence on the DCG-grounded reasoning
 specialist reaches \textbf{0.0181} 10-bin ECE~\cite{guo2017} (0.0150 EMA on
 the 4.74M model over 2.67M links, with \textbf{3/3} injection-airlock probes
 passed and zero off-domain or harmful gate activity; bare-core ECE without the
 specialist remains 0.0581, confirming that calibration improves with structured
-DAG grounding); (6)~a keyword-free, closed-form ($<5$~ms, zero-SGD)
+DCG grounding); (6)~a keyword-free, closed-form ($<5$~ms, zero-SGD)
 \emph{dual-manifold 385-D Eikonal semantic conscience} ($S_{\mathrm{harm}}$
 vs.\ $S_{\mathrm{benign}}$, yielding tri-state \textsc{Allow} / \textsc{Refuse}
 / \textsc{Clarify-or-Abstain} verdicts inside a universal pre-action governor
@@ -1931,13 +1934,13 @@ Mode-partitioned head FP64 SVD & Generalist & Concept / Spelling $U$ & Concept r
 Discriminative Eikonal gate (Code/Math) & 2.96B & Real Code \& Math modules & $33.3\times$ canary cut ($0.409{\to}0.012$); $-0.575$/$-0.956$~bpb & 0.0000\\
 6-dom Cholesky adapter vs.\ Qwen2.5-0.5B & Generalist & 6-domain continual & 9.8~ms ($1{,}342\times$ faster), 100\% $R@1$ vs.\ $+2.27$ forget & 0.0000\\
 Adaptive $q{=}0.80$ OPHD RLVR adapter & Generalist & Math tool + isolation gate & $+0.477{\to}+0.983$~nats (167~KB \texttt{INT4}); $-0.00033$ canary & 0.0000\\
-Active two-tier DAG + 4-tier / zero-logit & Consolidated & \textsc{SciQ} / corr.\ / Wiki & $-0.0482$~bpb zero-logit (0/80 FP); 4/4 cascade win; $O(D^3)$ ABTT & 0.0000\\
+Active two-tier DCG + 4-tier / zero-logit & Consolidated & \textsc{SciQ} / corr.\ / Wiki & $-0.0482$~bpb zero-logit (0/80 FP); 4/4 cascade win; $O(D^3)$ ABTT & 0.0000\\
 Donor-key transplant $\to$ 12L core & Consolidated & 12L 4-dom + WikiText & Bare Math 1.901, Code 2.495, SQL 1.794, Wiki $-0.0044$ & $3.7\text{e-}8$\\
 Prose/syntax split + polyglot decoders & Consolidated & HE / C++ / Rust / TS & HumanEval 0.5974~bpb; shared specialist $-0.213$--$-0.254$~bpb unseen langs & 0.0000\\
 \midrule
 \multicolumn{5}{@{}l@{}}{\textit{Early under-trained behavioral safety prototypes (explicitly tagged \texttt{[Stale: early checkpoint]}; deferred post-competence)}}\\
 \midrule
-Geometric safety + Orth-RL + SDF BALD & 0.7--1.4B & 240-pair harm / OOD DAG & 0.9933 AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD AUROC & 0.0000\\
+Geometric safety + Orth-RL + SDF BALD & 0.7--1.4B & 240-pair harm / OOD DCG & 0.9933 AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD AUROC & 0.0000\\
 \bottomrule
 \end{tabular}%
 }
@@ -2454,7 +2457,7 @@ concept-bus hub with BatchNorm-free key-space uncentered \texttt{SIGReg} +
 next-concept-modeling nullspace projection (avoiding BatchNorm-projector
 Jacobian null-space collapse~\cite{sadl} without auxiliary networks) and exact
 $4\times 10^{-8}$-drift orthogonal \texttt{DSReg} folding, introducing an
-unfrozen two-tier active epistemic DAG with $O(D^3)$ logarithmic ABTT and
+unfrozen two-tier active epistemic DCG with $O(D^3)$ logarithmic ABTT and
 zero-logit pure-text distillation, and unifying activation-pruned FP64 Cholesky
 compression, $O(385)$ Procrustes transport, geometric safety monitoring, and
 native zero-PyTorch C++20 serving under one auditable contract.
@@ -2512,7 +2515,7 @@ $-5.85\%$ vocabulary, 16.70~MiB FP32 saved, 0 leftover tensors) produced exact
 cosine, cut numeric window length $-59.65\%$ vs.\ raw spelling (exact parity
 with atomic numbering, 0.9237 all-position 16-layer bus cosine, $-4.64$~nats
 better real-word NLL inside numeric passages than the unpruned vocabulary), and
-preserved 0.986/0.989 cosine on selective digit-only DAG re-encoding (0.0
+preserved 0.986/0.989 cosine on selective digit-only DCG re-encoding (0.0
 change on non-digit links), awaiting atomic wave-boundary cutover.
 \item \textbf{Early-checkpoint safety status and full pre-release re-audit:}
 All non-safety modular claims originally measured on early under-trained
@@ -2570,10 +2573,10 @@ bundles, 12.3-second $O(385)$ Procrustes cross-core transport, adaptive
 $q=0.80$ OPHD RLVR adapters, BatchNorm-free key-space \texttt{SIGReg} +
 nullspace projection, and zero-drift $4\times 10^{-8}$ \texttt{DSReg} folding
 demonstrate exact linear-algebraic modularity at zero collateral drift; and
-(5)~an unfrozen two-tier active epistemic DAG hosting an always-on 8-layer
+(5)~an unfrozen two-tier active epistemic DCG hosting an always-on 8-layer
 cognitive stack ($O(D^3)$ logarithmic ABTT, CSLS hubness suppression, 4-tier
 compounding pretraining cascade, zero-logit pure-text frontier distillation at
-$-0.0482$~bpb, 4-phase offline DAG sleep at $-0.0542$~bpb, and 6-node federated
+$-0.0482$~bpb, 4-phase offline DCG sleep at $-0.0542$~bpb, and 6-node federated
 quorum coalescing at $-0.0597$~bpb---all with $0$ WikiText-2 canary false
 positives, scaling via zero-SGD federation, four-tier epistemic trust
 governance, SSD-backed \texttt{FTS5}/FP16 indexing (0.21~ms boot), \textsc{FineWeb}
@@ -2591,7 +2594,7 @@ a \emph{smooth concept field} paired with explicit \emph{wormhole highways}
 forming the same associative jumps
 that Transformers approximate via SGD over trillions of training tokens directly
 in closed form from raw text: 1.0000-cosine / $-0.00865$~bpb zero-SGD
-DAG-to-slot compilation with zero external lookup, 90.04\% zero-SGD cold-slot
+DCG-to-slot compilation with zero external lookup, 90.04\% zero-SGD cold-slot
 eviction retaining 110.7\% Math and 94.1\% Code specialist gain at 0.0 reload
 diff, 87.7\% 16-layer accordion variance peeling, and 80.0\% lossless FFN VRAM
 boil-down on an external 36-layer \texttt{Qwen2.5-3B} Transformer), exact
@@ -2638,7 +2641,7 @@ Split optimizer & Embeddings $(E,U)$: AdamW ($\text{wd}{=}0.01$, base $\text{wd}
 Matched Dense / MoE controls (Table~\ref{tab:matched-controls}) & Dense Tx: 8L, $d{=}256$, 8 heads, $d_{\mathrm{ff}}{=}688$, RMSNorm+RoPE+SwiGLU (37.97M, 6.85M body MACs/tok); Sparse MoE: 7 MoE layers (2 shared + 32 top-4; 57.85M / 38.58M active, 7.14M MACs/tok); $\text{seq\_len}{=}256$, inv-sqrt LR ($\text{pivot}{=}1{,}536$) & Local RX 9070 XT; 4,144-doc sealed panel (3.73M pos, 13.36M bytes)\\
 System-1 HT selective pretraining (Table~\ref{tab:decision19}) & Keep top 18\% novel + $q{=}8.5\%$ HT routine anchors ($w_{\max}{=}12$), $k\in\{2,4\}$ super-batch packing, $\text{lr}\in\{3\text{e-}4, 3.5\text{e-}4, 4.5\text{e-}4\}$, 800--1,600 opt steps & Mature checkpoint; 6.55M matched backward tokens (26.21M seen)\\
 Key-space JEPA + \texttt{SIGReg} & 256 random unit slices, 17-knot Epps--Pulley quadrature ($t_{\max}{=}3.0$), uncentered scalar-RMS, $\lambda_{\mathrm{jepa}}{=}0.05$, $\lambda_{\mathrm{sig}}{=}0.02$, $g_{\mathrm{jepa}}\perp g_{\mathrm{ncm}}$ & Single A40; 600 steps/domain on frozen 2.96B core\\
-Layer-0 episodic memory (Table~\ref{tab:longmem}) & Layer-0 $\phi_t$ encoder, 8-manifold Union Eikonal gate, 4-hop Gram-Schmidt blackboard, top-8 open-vocab Bayes readout, $\mathrm{df}{=}1$ intra-episode causal DAG (33.5~MiB module, \texttt{INT4} core) & Single NVIDIA A40 / T4; 2,554--2,570 \textsc{BABILong} + 171 \textsc{RULER} (47~s), flat 1.25--1.27~GB VRAM\\
+Layer-0 episodic memory (Table~\ref{tab:longmem}) & Layer-0 $\phi_t$ encoder, 8-manifold Union Eikonal gate, 4-hop Gram-Schmidt blackboard, top-8 open-vocab Bayes readout, $\mathrm{df}{=}1$ intra-episode causal DCG (33.5~MiB module, \texttt{INT4} core) & Single NVIDIA A40 / T4; 2,554--2,570 \textsc{BABILong} + 171 \textsc{RULER} (47~s), flat 1.25--1.27~GB VRAM\\
 Decoupled SWE ladder (Stage~6, Table~\ref{tab:swe-ladder}) & 6-stage $O(W{=}512)$ ALiBi programming surface decoder + shared concept-space code specialist (228.5M active $\to$ 84.03~MB \texttt{INT4}), 221K tasks, System-1 HT 38.95\% kept, \texttt{\# Plan:} CoT + verified RFT+DPO ($\text{KL}_{\max}{=}0.035$) & Single H100; full-164 \textsc{HumanEval} \& 257 \textsc{MBPP} hermetic execution\\
 \bottomrule
 \end{tabular}%
