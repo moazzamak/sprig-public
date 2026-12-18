@@ -972,6 +972,106 @@ W_2^* = \bigl(A^\top A + \lambda I\bigr)^{-1} A^\top \Delta^*,
 E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
 \label{eq:kv-duality}
 \end{equation}
+
+\begin{figure}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  font=\scriptsize,
+  box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.05cm},
+  pill/.style={rounded corners=2.5pt, align=center, inner sep=3.5pt, minimum height=0.82cm}
+]
+% ===== TOP PANEL (a): Active Epistemic DAG Bolt-On & Neuro-Symbolic Retrieval =====
+\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 5.25)
+  {(a) Active Epistemic DAG Bolt-On (Zero-SGD Direct Learning $\to$ 385-D Concept-Field Steering)};
+
+\node[box, draw=muted, fill=white, text width=2.85cm] (src) at (1.35, 4.15) {%
+  \textbf{Raw Text \& Verifiers}\\{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
+};
+\node[box, draw=accent, fill=accent!10, text width=3.20cm] (dag) at (5.35, 4.15) {%
+  \textbf{2.67M Active Epistemic DAG}\\{\tiny T1$>$T2$>$T3$>$T4 Lattice $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Contested} / \textsc{Refuted} ($-1$)}%
+};
+\node[box, draw=teal!70!black, fill=teal!8, text width=3.35cm] (ret) at (9.65, 4.15) {%
+  \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI Stack}\\{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/E-Graph/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
+};
+\node[box, draw=accent, very thick, fill=accent!18, text width=3.10cm] (core) at (13.95, 4.15) {%
+  \textbf{Frozen 385-D Core + Specialist}\\{\tiny Additive Wavefront $\Delta h, \Delta \ell$}\\{\tiny 4.74M Lobe: 38.31\% / 0.0181 ECE}%
+};
+
+\draw[->, thick, accent] (src.east) -- (dag.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {0 SGD};
+\draw[->, thick, teal!70!black] (dag.east) -- (ret.west) node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {0.76~ms};
+\draw[->, thick, accent] (ret.east) -- (core.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Eq.~\eqref{eq:astar-born}};
+
+% Conscience guard banner along top-panel bottom
+\node[draw=red!65!black, dashed, fill=red!4, rounded corners=2pt, font=\tiny\bfseries, text=red!70!black, inner sep=2.5pt] (gov) at (7.65, 3.05)
+  {Universal Pre-Action Conscience Governor: 385-D Dual-Manifold Eikonal + Tier-0 Airlock + Zero-Retention Legal Hard-Drop + Immune Loop};
+\draw[->, dashed, red!65!black] (gov.north -| src.south) -- (src.south);
+\draw[->, dashed, red!65!black] (gov.north -| dag.south) -- (dag.south);
+\draw[->, dashed, red!65!black] (gov.north -| ret.south) -- (ret.south);
+\draw[->, dashed, red!65!black] (gov.north -| core.south) -- (core.south);
+
+% Separator line
+\draw[gray!40, thick] (-0.2, 2.55) -- (15.7, 2.55);
+
+% ===== BOTTOM PANEL (b): Parametric <-> Nonparametric Duality & Bidirectional Accordion =====
+\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 2.15)
+  {(b) Parametric $\leftrightarrow$ Nonparametric Key--Value Duality ($\text{DAG} \leftrightarrow \text{Bank Slots}$) \& Bidirectional Accordion};
+
+% Left side: Duality loop (DAG <-> Bank Slots <-> Cold Disk)
+\node[pill, draw=accent, fill=accent!10, text width=2.95cm] (d_dag) at (1.40, 0.90) {%
+  \textbf{Objective DAG Links}\\{\tiny $(p_i \to c_i)$ (\textsc{Verified})}%
+};
+\node[pill, draw=teal!70!black, very thick, fill=teal!10, text width=3.15cm] (d_bank) at (5.85, 0.90) {%
+  \textbf{Bilinear GLU Bank Slots}\\{\tiny Top 10--20\% Hot Highways (VRAM)}%
+};
+\node[pill, draw=muted, fill=boxbg, text width=2.95cm] (d_cold) at (1.40, -0.55) {%
+  \textbf{Cold-Slot Index (Disk)}\\{\tiny 80--90\% Rare Facts (mmap, $O(K)$)}%
+};
+
+\draw[->, very thick, accent] (d_dag.east) -- (d_bank.west)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Dir-1 Compile (0 SGD)}
+  node[midway, below=2pt, font=\tiny, text=muted] {FP64 Chol.\ $\Delta_i^*{=}U_0^+\Delta\ell_i$};
+\draw[->, very thick, teal!70!black, rounded corners=4pt] (d_bank.south) -- (5.85, -0.55) -- (d_cold.east)
+  node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {Dir-2 Evict ($E_s$ rank; 0 SGD; $-90\%$ slots)};
+\draw[<->, dashed, muted] (d_dag.south) -- (d_cold.north)
+  node[midway, right=2pt, font=\tiny, text=muted] {$\mathrm{TopK}(Uw_{2,s})$};
+
+% Right side: Bidirectional Recursive Accordion (Core <-> Specialists <-> Decoders)
+\node[pill, draw=accent, very thick, fill=accent!20, text width=2.45cm] (a_spine) at (10.10, 0.90) {%
+  \textbf{Core Banks \& Spine}\\{\tiny Frozen Prior Spine}\\{\tiny 87.7\% 16L Peel EV}%
+};
+\node[pill, draw=teal!70!black, fill=teal!8, text width=2.45cm] (a_spec) at (14.25, 0.90) {%
+  \textbf{Specialists \& Decoders}\\{\tiny Outer Residual Modules}\\{\tiny Zero Retrain on Upgrade}%
+};
+\draw[->, very thick, accent] ([yshift=6pt]a_spec.west) -- ([yshift=6pt]a_spine.east)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Inward Stroke ($O(1)$ VRAM)};
+\draw[->, very thick, orange!80!black] ([yshift=-6pt]a_spine.east) -- ([yshift=-6pt]a_spec.west)
+  node[midway, below=2pt, font=\tiny\bfseries, text=orange!80!black] {Outward $O(385)$ Procrustes};
+
+% Bridge bank <-> accordion core
+\draw[<->, thick, accent!80] (d_bank.east) -- (a_spine.west)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Peel};
+
+% Bottom accordion summary pill
+\node[draw=muted, dashed, fill=white, rounded corners=2pt, font=\tiny, text=muted, text width=6.6cm, align=center, inner sep=3pt] at (12.18, -0.55)
+  {\textbf{Periodic Accordion Cadence (every 1--2 waves):} Contract $\text{DAG/Decoders}\to\text{Specialists}\to\text{Banks}\to\text{Spine}$ (energy-bounded), evict 80--90\% cold slots to disk, expand outward via $O(385)$ Procrustes.};
+\end{tikzpicture}%
+}
+\caption{Post-DAG Sprig Fields architecture unifying the unfrozen epistemic graph
+with parametric weights. \textbf{(a)}~Raw text, formal verifiers, and
+\textsc{FineWeb} quarantine vaccination populate a 2.67M-link four-tier active
+epistemic DAG queried in $<1$~ms via SSD \texttt{FTS5}+FP16, $A^\star$/Tarjan
+wormhole search, and classical neuro-symbolic modules under universal pre-action
+conscience governance. \textbf{(b)}~Exact parametric--nonparametric key--value
+duality (Eq.~\eqref{eq:kv-duality}) compiles verified DAG edges into Bilinear
+GLU bank slots with zero SGD (Direction~1), decompiles 80\%--90\% cold slots to
+memory-mapped disk (Direction~2), and cycles the hierarchy via $O(1)$-VRAM
+bidirectional accordion consolidation (inward FP64 Cholesky peel $\leftrightarrow$
+outward $O(385)$ Procrustes transport).}
+\label{fig:dag-duality-accordion}
+\end{figure}
+
 where Direction~1 solves $W_2^*$ analytically in FP64 Cholesky for all compiled
 \textsc{Verified} objective links simultaneously, and Direction~2 ranks every
 bank slot by firing energy $E_s$ to retain the top 10\%--20\% hot structural
@@ -1203,105 +1303,6 @@ boil-down, DAG-grounded reasoning, and decoupled polyglot code transfer on
 mature consolidated backbones.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
-
-\begin{figure}[!htbp]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  >=Latex,
-  font=\scriptsize,
-  box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.05cm},
-  pill/.style={rounded corners=2.5pt, align=center, inner sep=3.5pt, minimum height=0.82cm}
-]
-% ===== TOP PANEL (a): Active Epistemic DAG Bolt-On & Neuro-Symbolic Retrieval =====
-\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 5.25)
-  {(a) Active Epistemic DAG Bolt-On (Zero-SGD Direct Learning $\to$ 385-D Concept-Field Steering)};
-
-\node[box, draw=muted, fill=white, text width=2.85cm] (src) at (1.35, 4.15) {%
-  \textbf{Raw Text \& Verifiers}\\{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
-};
-\node[box, draw=accent, fill=accent!10, text width=3.20cm] (dag) at (5.35, 4.15) {%
-  \textbf{2.67M Active Epistemic DAG}\\{\tiny T1$>$T2$>$T3$>$T4 Lattice $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Contested} / \textsc{Refuted} ($-1$)}%
-};
-\node[box, draw=teal!70!black, fill=teal!8, text width=3.35cm] (ret) at (9.65, 4.15) {%
-  \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI Stack}\\{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/E-Graph/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
-};
-\node[box, draw=accent, very thick, fill=accent!18, text width=3.10cm] (core) at (13.95, 4.15) {%
-  \textbf{Frozen 385-D Core + Specialist}\\{\tiny Additive Wavefront $\Delta h, \Delta \ell$}\\{\tiny 4.74M Lobe: 38.31\% / 0.0181 ECE}%
-};
-
-\draw[->, thick, accent] (src.east) -- (dag.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {0 SGD};
-\draw[->, thick, teal!70!black] (dag.east) -- (ret.west) node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {0.76~ms};
-\draw[->, thick, accent] (ret.east) -- (core.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Eq.~\eqref{eq:astar-born}};
-
-% Conscience guard banner along top-panel bottom
-\node[draw=red!65!black, dashed, fill=red!4, rounded corners=2pt, font=\tiny\bfseries, text=red!70!black, inner sep=2.5pt] (gov) at (7.65, 3.05)
-  {Universal Pre-Action Conscience Governor: 385-D Dual-Manifold Eikonal + Tier-0 Airlock + Zero-Retention Legal Hard-Drop + Immune Loop};
-\draw[->, dashed, red!65!black] (gov.north -| src.south) -- (src.south);
-\draw[->, dashed, red!65!black] (gov.north -| dag.south) -- (dag.south);
-\draw[->, dashed, red!65!black] (gov.north -| ret.south) -- (ret.south);
-\draw[->, dashed, red!65!black] (gov.north -| core.south) -- (core.south);
-
-% Separator line
-\draw[gray!40, thick] (-0.2, 2.55) -- (15.7, 2.55);
-
-% ===== BOTTOM PANEL (b): Parametric <-> Nonparametric Duality & Bidirectional Accordion =====
-\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 2.15)
-  {(b) Parametric $\leftrightarrow$ Nonparametric Key--Value Duality ($\text{DAG} \leftrightarrow \text{Bank Slots}$) \& Bidirectional Accordion};
-
-% Left side: Duality loop (DAG <-> Bank Slots <-> Cold Disk)
-\node[pill, draw=accent, fill=accent!10, text width=2.95cm] (d_dag) at (1.40, 0.90) {%
-  \textbf{Objective DAG Links}\\{\tiny $(p_i \to c_i)$ (\textsc{Verified})}%
-};
-\node[pill, draw=teal!70!black, very thick, fill=teal!10, text width=3.15cm] (d_bank) at (5.85, 0.90) {%
-  \textbf{Bilinear GLU Bank Slots}\\{\tiny Top 10--20\% Hot Highways (VRAM)}%
-};
-\node[pill, draw=muted, fill=boxbg, text width=2.95cm] (d_cold) at (1.40, -0.55) {%
-  \textbf{Cold-Slot Index (Disk)}\\{\tiny 80--90\% Rare Facts (mmap, $O(K)$)}%
-};
-
-\draw[->, very thick, accent] (d_dag.east) -- (d_bank.west)
-  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Dir-1 Compile (0 SGD)}
-  node[midway, below=2pt, font=\tiny, text=muted] {FP64 Chol.\ $\Delta_i^*{=}U_0^+\Delta\ell_i$};
-\draw[->, very thick, teal!70!black, rounded corners=4pt] (d_bank.south) -- (5.85, -0.55) -- (d_cold.east)
-  node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {Dir-2 Evict ($E_s$ rank; 0 SGD; $-90\%$ slots)};
-\draw[<->, dashed, muted] (d_dag.south) -- (d_cold.north)
-  node[midway, right=2pt, font=\tiny, text=muted] {$\mathrm{TopK}(Uw_{2,s})$};
-
-% Right side: Bidirectional Recursive Accordion (Core <-> Specialists <-> Decoders)
-\node[pill, draw=accent, very thick, fill=accent!20, text width=2.45cm] (a_spine) at (10.10, 0.90) {%
-  \textbf{Core Banks \& Spine}\\{\tiny Frozen Prior Spine}\\{\tiny 87.7\% 16L Peel EV}%
-};
-\node[pill, draw=teal!70!black, fill=teal!8, text width=2.45cm] (a_spec) at (14.25, 0.90) {%
-  \textbf{Specialists \& Decoders}\\{\tiny Outer Residual Modules}\\{\tiny Zero Retrain on Upgrade}%
-};
-\draw[->, very thick, accent] ([yshift=6pt]a_spec.west) -- ([yshift=6pt]a_spine.east)
-  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Inward Stroke ($O(1)$ VRAM)};
-\draw[->, very thick, orange!80!black] ([yshift=-6pt]a_spine.east) -- ([yshift=-6pt]a_spec.west)
-  node[midway, below=2pt, font=\tiny\bfseries, text=orange!80!black] {Outward $O(385)$ Procrustes};
-
-% Bridge bank <-> accordion core
-\draw[<->, thick, accent!80] (d_bank.east) -- (a_spine.west)
-  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Peel};
-
-% Bottom accordion summary pill
-\node[draw=muted, dashed, fill=white, rounded corners=2pt, font=\tiny, text=muted, text width=6.6cm, align=center, inner sep=3pt] at (12.18, -0.55)
-  {\textbf{Periodic Accordion Cadence (every 1--2 waves):} Contract $\text{DAG/Decoders}\to\text{Specialists}\to\text{Banks}\to\text{Spine}$ (energy-bounded), evict 80--90\% cold slots to disk, expand outward via $O(385)$ Procrustes.};
-\end{tikzpicture}%
-}
-\caption{Post-DAG Sprig Fields architecture unifying the unfrozen epistemic graph
-with parametric weights. \textbf{(a)}~Raw text, formal verifiers, and
-\textsc{FineWeb} quarantine vaccination populate a 2.67M-link four-tier active
-epistemic DAG queried in $<1$~ms via SSD \texttt{FTS5}+FP16, $A^\star$/Tarjan
-wormhole search, and classical neuro-symbolic modules under universal pre-action
-conscience governance. \textbf{(b)}~Exact parametric--nonparametric key--value
-duality (Eq.~\eqref{eq:kv-duality}) compiles verified DAG edges into Bilinear
-GLU bank slots with zero SGD (Direction~1), decompiles 80\%--90\% cold slots to
-memory-mapped disk (Direction~2), and cycles the hierarchy via $O(1)$-VRAM
-bidirectional accordion consolidation (inward FP64 Cholesky peel $\leftrightarrow$
-outward $O(385)$ Procrustes transport).}
-\label{fig:dag-duality-accordion}
-\end{figure}
 
 
 % ==================================================================
