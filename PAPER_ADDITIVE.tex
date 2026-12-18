@@ -178,9 +178,12 @@ Each section below addresses one concrete failure mode, documents the naive
 designs that failed under controlled testing, and verifies the additive fix.
 
 \paragraph{Evaluation Scope.}
-Due to compute budget constraints we have not yet scaled pretraining to
-frontier token counts; accordingly, we evaluate the architecture across four
-controlled axes without benchmark-specific heuristics:
+Because the zero-SGD DCG and bidirectional accordion lifecycle removes
+trillion-token SGD pretraining as a primary compute bottleneck, our present
+empirical receipts evaluate an initial 2.96B-token bootstrapped core across
+four controlled axes without benchmark-specific heuristics, while
+frontier-scale breadth-to-depth DCG scaling and broader multimodal capability
+proofs over the shared 385-D concept bus are planned next (not yet executed):
 \begin{enumerate}
 \item \textbf{Token- and parameter-matched controls:} Direct apples-to-apples
 comparisons against Dense Modern Transformers~\cite{llama,olmo}, Sparse
@@ -2310,6 +2313,13 @@ benign false-refusal rate of the 385-D dual-manifold conscience
 geometric safety prototypes, and completing frontier-scale red-teaming plus an
 independent end-to-end pre-release audit remain intentionally staged until core
 competence matures.
+\item \textbf{Planned multimodal capability proofs (not yet executed):} Because
+zero-SGD DCG ingestion and bidirectional accordion consolidation remove heavy
+pretraining compute as a bottleneck, demonstrating broader multimodal
+capabilities over the shared 385-D concept bus---beyond our initial
+\texttt{DINOv2} vision-to-concept and zero-shot Vision$\to$Concept$\to$Control
+bridges (Table~\ref{tab:modularity-summary})---is planned next, but has not yet
+been executed.
 \end{enumerate}
 
 % ==================================================================
