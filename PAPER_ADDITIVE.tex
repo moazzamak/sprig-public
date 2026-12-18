@@ -178,33 +178,39 @@ Each section below addresses one concrete failure mode, documents the naive
 designs that failed under controlled testing, and verifies the additive fix.
 
 \paragraph{Evaluation Scope.}
-Because the zero-SGD DCG and bidirectional accordion lifecycle removes
-trillion-token SGD pretraining as a primary compute bottleneck, our present
-empirical receipts evaluate an initial 2.96B-token bootstrapped core across
-four controlled axes without benchmark-specific heuristics, while
-frontier-scale breadth-to-depth DCG scaling and broader multimodal capability
-proofs over the shared 385-D concept bus are planned next (not yet executed):
+Our matched backbone controls were executed under pure SGD token training
+\emph{before} the zero-SGD DCG and bidirectional accordion breakthroughs, and
+therefore represent a conservative lower bound on the current architecture.
+Because zero-SGD raw-text DCG learning removes trillion-token SGD pretraining as
+a primary compute bottleneck, re-running matched controls under the full
+DCG+accordion lifecycle---together with frontier breadth-to-depth scaling and
+broader multimodal capability proofs over the shared 385-D concept bus---is
+planned next (not yet executed). Present empirical receipts span four
+controlled axes without benchmark-specific heuristics:
 \begin{enumerate}
-\item \textbf{Token- and parameter-matched controls:} Direct apples-to-apples
-comparisons against Dense Modern Transformers~\cite{llama,olmo}, Sparse
+\item \textbf{Conservative SGD-only matched controls and slope ablations:}
+Token- and parameter-matched comparisons against Dense Modern
+Transformers~\cite{llama,olmo}, Sparse
 MoEs~\cite{moe,shazeer2017,mixtral,deepseekv3}, and recurrent
-Prelude-Loop-Coda MoEs trained from scratch on identical token streams and
-scored in exact bits per original UTF-8 byte (bpb)~\cite{scalinglaws,chinchilla}.
-\item \textbf{Empirical learning-slope acceleration:} Matched-wall-clock and
-matched-data ablations showing how closed-form Cholesky solves~\cite{cholesky,varpro}, selective
-Horvitz--Thompson pretraining~\cite{horvitz1952,selectivebackprop,rho1}, and
-cross-tokenizer distillation~\cite{hinton2015} steepen the BPB
-descent curve.
+Prelude-Loop-Coda MoEs scored in exact bits per UTF-8 byte
+(bpb)~\cite{scalinglaws,chinchilla}, alongside closed-form Cholesky
+solves~\cite{cholesky,varpro}, selective Horvitz--Thompson
+pretraining~\cite{horvitz1952,selectivebackprop,rho1}, and cross-tokenizer
+distillation~\cite{hinton2015}.
+\item \textbf{Zero-SGD DCG learning, key--value duality, and bidirectional
+accordion:} Direct raw-text ingestion into the active four-tier DCG,
+closed-form $\text{DCG}\leftrightarrow\text{Bank Slots}$ compilation and
+80\%--90\% cold-slot eviction, $O(1)$-VRAM bidirectional accordion
+consolidation, and compact DCG-grounded reasoning (Section~\ref{sec:active-dag}).
 \item \textbf{Flat-VRAM long-context scaling and millisecond continual
-adaptation:} Structural scaling regimes (up to 10M tokens in 1.25--1.27~GB flat VRAM
-and 9.8--56.7~ms zero-forgetting truth maintenance~\cite{doyle1979}) where quadratic KV-cache or
-gradient-finetuned architectures structurally fail~\cite{babilong,ruler}.
-\item \textbf{Exact linear-algebraic modularity and safety invariants:}
-Bit-exact zero-drift module mounting/unmounting ($0.0000$), zero-data orthogonal
-Procrustes cross-seed transport~\cite{schonemann1966}, native zero-PyTorch
-C++20 CPU serving, active two-tier epistemic graphs, and preliminary
-orthogonal-RL safety bounds~\cite{ogd,gpm,repe} (explicitly tagged where
-measured on early under-trained checkpoints pending post-competence
+adaptation:} Structural scaling regimes (up to 10M tokens in flat VRAM and
+millisecond zero-forgetting truth maintenance~\cite{doyle1979}) where quadratic
+KV-caches or gradient finetuning structurally fail~\cite{babilong,ruler}.
+\item \textbf{Exact linear-algebraic modularity, edge serving, and safety
+invariants:} Zero-drift specialist mounting/unmounting, zero-data $O(385)$
+Procrustes cross-core transport~\cite{schonemann1966}, native zero-PyTorch
+C++20 serving, and structural safety controls~\cite{ogd,gpm,repe} (with early
+under-trained safety probes explicitly tagged pending post-competence
 re-verification).
 \end{enumerate}
 
