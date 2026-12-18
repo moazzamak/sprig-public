@@ -8,6 +8,10 @@
 \usepackage{enumitem}
 \setlist{itemsep=2.5pt,topsep=4pt}
 \setlength{\emergencystretch}{2.5em}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.70}
 \DeclareMathOperator{\softmax}{softmax}
 \DeclareMathOperator{\Tr}{tr}
 \DeclareMathOperator{\proj}{proj}
@@ -640,7 +644,7 @@ pack $k \in \{2, 3, 4\}$ screened micro-batches of kept positions into one
 dense full-model backward super-batch.
 \end{enumerate}
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -1272,7 +1276,7 @@ without corrupting the frozen core rests on five cleanly separated mechanisms
   companion systems whitepaper).
 \end{itemize}
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.6pt}
 \resizebox{\textwidth}{!}{%
@@ -1719,7 +1723,7 @@ antibodies inside the local DCG (enforcing zero-retention legal hard-drops and
 immutable spine walls). Baseline consolidated-core runtime controls are
 summarized in Table~\ref{tab:safety-verification}.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.8pt}
 \resizebox{\textwidth}{!}{%
@@ -1755,7 +1759,7 @@ Second, early geometric probes ($<1.7\text{B}$ tokens) remain tagged
 indirect injection, and sleeper-module admission) is staged for the final
 frontier-competent checkpoint.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.6pt}
 \resizebox{\textwidth}{!}{%
@@ -1822,7 +1826,7 @@ shared + 32 routed top-4 experts, 7.14M body MACs/tok); and (3)~a 57.86M
 14.31M body MACs/tok). Table~\ref{tab:matched-controls} summarizes both these
 matched controls (plus federated damped DiLoCo~\cite{diloco} vs.\ FedAvg~\cite{fedavg} and WSD~\cite{wsd} vs.\ post-WSD SWA~\cite{swa}) and our earlier four-way 1M-horizon Qwen3-style control.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -1979,7 +1983,7 @@ Table~\ref{tab:ablations} collects the core single-lever positive wins beside
 our explicitly falsified designs so readers can see exactly which mechanisms
 drive performance and which failed under matched testing.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.5cm} @{}}
@@ -2033,7 +2037,7 @@ filtering; the remaining gap to specialized associative recurrent baselines
 reasoning (\texttt{qa2}--\texttt{qa4} near 58\%--65\%) inside the compact
 2-layer blackboard rather than context-length decay.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -2193,7 +2197,7 @@ verified RFT+DPO~\cite{star,raft,dpo}) on strictly held-out
 flat-SFT control and auditing full-164 execution honestly without benchmark
 overfitting (Table~\ref{tab:swe-ladder}).
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
