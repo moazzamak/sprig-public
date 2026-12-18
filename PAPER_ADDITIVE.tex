@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r57)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r58)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1134,7 +1134,7 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
   by CSLS hubness suppression~\cite{conneau2018}) as an active refinement.
 \end{itemize}
 
-\paragraph{Parametric--nonparametric key--value transition duality ($\text{DAG}\leftrightarrow\text{Bank Slots}$) and recursive accordion boil-down.}
+\paragraph{Parametric--nonparametric key--value transition duality ($\text{DAG}\leftrightarrow\text{Bank Slots}$) and bidirectional accordion boil-down.}
 Mechanistic interpretability shows that standard Transformer feed-forward layers
 already behave as associative key--value memories~\cite{geva2021} operating
 along an additive residual stream~\cite{elhage2021} / discrete residual vector
@@ -1195,19 +1195,27 @@ compilation, foreign-model boil-down, and $O(1)$-VRAM hierarchical consolidation
   suppressing off-target slot noise) and \textbf{94.09\%} of full Code gain
   (\textbf{2.3302} vs.\ 2.3107~bpb; full-sum parity $5.4\times 10^{-5}$ to
   $2.3\times 10^{-4}$~bpb).
-\item \textbf{Recursive accordion boil-down and cross-architecture donor
-  excavation:} At every tier of the consolidation hierarchy
-  ($\text{Decoders}\to\text{Specialists}\to\text{Topic Banks}\to\text{Shared
-  Spine}$), the stack executes a three-step $O(1)$-VRAM layer-streaming cycle:
-  (a)~optionally compile verified DAG transitions into outer slots; (b)~peel
-  maximum shared smooth variance upward via two-pass asymmetric
-  subspace-intersection FP64 Cholesky under a held-out conservation guard and
-  subtract the exact transferred projection ($W_{2,\mathrm{res}} = W_2 -
-  \mathrm{Proj}$); and (c)~evict $80\%$--$90\%$ of cold residual slots out
-  into the cold-slot index, leaving a compact hot neural core backed by
-  unbounded on-demand cold recall. In a 2.93~s 16-layer GPU test, recursive
-  accordion boil-down peeled all 16/16 layers upward at \textbf{87.72\% mean
-  explained variance} and \textbf{0.87\% held-out conservation error} while
+\item \textbf{Bidirectional recursive accordion boil-down and cross-architecture
+  donor excavation:} Consolidation operates as a \emph{bidirectional accordion}
+  across the hierarchy ($\text{Decoders}\leftrightarrow\text{Specialists}\leftrightarrow
+  \text{Topic Banks}\leftrightarrow\text{Shared Spine}$) via an $O(1)$-VRAM
+  layer-streaming cycle. On the \emph{inward stroke}, the stack (a)~optionally
+  compiles verified DAG transitions into outer slots, (b)~peels maximum shared
+  smooth variance upward via two-pass asymmetric subspace-intersection FP64
+  Cholesky under a frozen-prior-spine and held-out conservation guard while
+  subtracting the exact transferred projection ($W_{2,\mathrm{res}} = W_2 -
+  \mathrm{Proj}$, enforcing bounded residual energy contraction), and
+  (c)~evicts $80\%$--$90\%$ of cold residual slots out into the cold-slot
+  index, leaving a compact hot neural core backed by unbounded on-demand cold
+  recall. On the complementary \emph{outward stroke}
+  ($\text{Core}\to\text{Specialists}\to\text{Decoders}$), once the shared spine
+  and topic banks absorb cross-domain structure into an upgraded core version,
+  existing domain specialists, surface decoders, and DAG vectors re-align
+  zero-shot via $O(385)$ Orthogonal Procrustes transport~\cite{schonemann1966}
+  with residual thinning so every outer module immediately inherits the
+  stronger core without retraining from scratch. In a 2.93~s 16-layer GPU test,
+  recursive accordion boil-down peeled all 16/16 layers upward at \textbf{87.72\%
+  mean explained variance} and \textbf{0.87\% held-out conservation error} while
   cutting \textbf{79.98\%} of residual bank parameters into 13,104 cold slots
   with the shared spine untouched. Applying the identical closed-form Cholesky
   peel and cold-slot eviction directly in-place to an external 36-layer SwiGLU
