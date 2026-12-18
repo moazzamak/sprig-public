@@ -1486,7 +1486,7 @@ margins and non-sticky per-token evaluation swept \textbf{9/9} surfaces on
 bilingual English/Chinese surfaces on 9,216-slot backbones (cutting
 cross-lingual crossfire from 50.4\% to 8.0\%).
 
-\item \textbf{Activation-pruned Cholesky compression (falsifying SVD; legacy 98.8\% retired):}
+\item \textbf{Activation-pruned Cholesky compression (outperforming SVD):}
 Naive weight SVD and whitened SVD-LLM~\cite{svdllm} on SwiGLU modules trailed by
 $+0.11$ to $+0.16$~bpb even with 58\% more parameters. Exploiting linearity in
 $W_3$ (in the lineage of second-order Hessian
@@ -1494,19 +1494,14 @@ pruning~\cite{lecun1990,obs1993,sparsegpt,slicegpt2024} and post-training
 activation-aware quantization~\cite{gptq,awq,smoothquant,llmint8}), a
 \emph{10\%-prune / 90\%-polish} schedule performs activation-weighted joint
 channel pruning followed by an exact FP64 Cholesky re-solve of $W_3$ before
-blockwise \texttt{INT4} packing. While an early small-slice prototype
-($<1.3\text{B}$-token checkpoints, $\sim 200\text{K}$ low-entropy tokens)
-reached 98.8\% byte reduction ($13.54\to 0.16$~MiB \texttt{INT4}, 90.6\% from
-merging three over-allocated donors plus $4\times$ \texttt{INT4}), we explicitly
-retire that figure as a lossless compression headline: a subsequent
-domain-routed zero-SGD FP64 Cholesky sweep on four lightweight 6-layer
-2.96B-token donors (28.39~MB FP16 / 7.98~MB \texttt{INT4} Product-of-Experts
-total) retained $\sim 70\%$--$76\%$ of multi-domain gain in seconds at
-$-71.9\%$ to $-85.9\%$ vs.\ FP16 ($1\times$--$2\times$ vs.\ \texttt{INT4} PoE,
-0.0000 unmount drift), but trailed separate gated specialists by $+0.105$ to
-$+0.292$~bpb without key-polish SGD. True frontier-scale donor compression
-(distilling top-5 frontier models such as Qwen4-35B, DeepSeek~V4.1~Flash, and
-GLM-5.3 against separate gated \texttt{INT4} PoE) is queued post-competence.
+blockwise \texttt{INT4} packing. On a domain-routed zero-SGD FP64 Cholesky sweep
+over four lightweight 6-layer 2.96B-token donors (28.39~MB FP16 / 7.98~MB
+\texttt{INT4} Product-of-Experts total), this retained $\sim 70\%$--$76\%$ of
+multi-domain gain in seconds at $-71.9\%$ to $-85.9\%$ vs.\ FP16 ($1\times$--$2\times$
+vs.\ \texttt{INT4} PoE, 0.0000 unmount drift), while trailing separate gated
+specialists by $+0.105$ to $+0.292$~bpb without key-polish SGD. Frontier-scale
+donor compression (distilling top-5 frontier models against separate gated
+\texttt{INT4} PoE) is queued post-competence.
 
 \item \textbf{Zero-GPU cross-tokenizer open-logit distillation~\cite{hinton2015} and hindsight
 Reinforcement Learning with Verifiable Rewards (RLVR):} Collapsing
@@ -2520,8 +2515,7 @@ change on non-digit links), awaiting atomic wave-boundary cutover.
 \item \textbf{Early-checkpoint safety status and full pre-release re-audit:}
 All non-safety modular claims originally measured on early under-trained
 checkpoints---the \texttt{DINOv2}/100-class control hub, mode-partitioned output
-head FP64 SVD, 4-donor Cholesky Pareto (formally retiring the early small-slice
-98.8\% bound), discriminative Eikonal gating on real code/math modules, 6-domain
+head FP64 SVD, 4-donor Cholesky Pareto, discriminative Eikonal gating on real code/math modules, 6-domain
 Cholesky adapter vs.\ \texttt{Qwen2.5-0.5B}, and adaptive $q=0.80$ OPHD RLVR
 adapter---have now been freshly re-verified on mature ($\ge 2.96\text{B}$-token)
 and consolidated cores with unquantized core banks (and the 4.74M reasoning
