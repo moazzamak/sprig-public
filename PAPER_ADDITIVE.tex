@@ -104,7 +104,7 @@ public archival release.
 \vspace{0.6em}
 
 % ==================================================================
-\section{Introduction: Four Coupled Failures and One Invariant}
+\section{Introduction: Decoupling Growth, Modularity, Memory, and Attribution via Normalization-Free Linearity}
 \label{sec:intro}
 % ==================================================================
 Why is it so difficult to grow a trained neural network without forgetting, to
@@ -144,9 +144,9 @@ this paper tests a single architectural discipline---the broad class of
 (\emph{Sprig} capturing seed-to-tree organic growth, branching modular
 composition, and cross-model grafting onto a living core; \emph{Fields}
 capturing linear additive superposition on the concept bus paired with
-1-Lipschitz Eikonal signed-distance field routing)---across continuous 3D
-geometry, multimodal perception, pretrained-model conversion, and from-scratch
-language modeling:
+1-Lipschitz Eikonal signed-distance field routing)---across from-scratch
+language modeling, active epistemic reasoning, long-context episodic memory,
+and zero-interference modular composition:
 \begin{quote}
 \emph{Keep every learned update literally additive into a shared, unnormalized
 residual bus, and keep every module's output projection strictly linear in that
@@ -205,7 +205,7 @@ re-verification).
 \end{enumerate}
 
 % ==================================================================
-\section{Canonical Sprig Fields Architecture: Latest Combined Approach}
+\section{Sprig Fields Architecture}
 \label{sec:backbone}
 % ==================================================================
 This section presents the \textbf{single current best combined Sprig Fields
@@ -485,7 +485,7 @@ Chinese segmentation, and an append-only dynamic concept registry ($V =
 29{,}035 \to 61{,}803$) compacted the 7.41M-document bilingual corpus by
 \textbf{$-33.0\%$} ($9.40\text{B} \to 6.30\text{B}$ units).
 
-\paragraph{Blocker 1b: Vocabulary Expansion and Mode Contention.}
+\paragraph{Vocabulary Expansion and Mode Contention.}
 Expanding $V$ to 61,803 doubled output-head MACs (74.8\% of forward and 80.1\%
 of backward MACs already lived in the flat unembedding $U$) and initially
 \emph{regressed} 6-leg quality (where 1 training leg equals 8.39M compacted
@@ -552,7 +552,7 @@ delta-rule and test-time-memorizing RNNs~\cite{deltanet,ttt_layers,titans},
 and linear-attention / state-space recurrences~\cite{linearattention,peng2021random,gu2023mamba,peng2023rwkv}.
 Does standard weight-tied looping work directly on our LayerNorm-free Cholesky neck?
 
-\paragraph{Blocker and Fix.}
+\paragraph{Operating-Point Coupling and Per-Loop Decoupling.}
 Directly porting Transformer Mixture-of-Loops onto our 4-layer core neck
 \emph{regressed} held-out quality by $+0.0408$~bpb ($+0.0186$ sealed).
 Root-cause analysis isolated two architecture-specific coupling defects:
@@ -1293,8 +1293,8 @@ mature consolidated backbones.}
 \section{Flat-VRAM 10M-Token Episodic Memory and Continual Adaptation}
 \label{sec:memory}
 % ==================================================================
-\subsection{Why Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) Beats Final-Layer States for Episodic Recall}
-\paragraph{The Surprise Failure.}
+\subsection{Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) Versus Final-Layer Representations for Episodic Recall}
+\paragraph{Failure of Final-Layer Recall.}
 Our first long-context episodic memory module encoded streamed text chunks
 using the frozen 16-layer backbone's final hidden state $h_{\mathrm{final}}$. On
 multi-hop needle-in-a-haystack benchmarks (\textsc{BABILong}~\cite{babilong},
@@ -2047,7 +2047,7 @@ before 10M).}
 \label{fig:longmem-plot}
 \end{figure}
 
-\subsection{Decoupled software-engineering slope ladder and honest execution audit}
+\subsection{Decoupled Software-Engineering Scaling and Execution Evaluation}
 To test whether a frozen non-coding core can acquire algorithmic structure
 solely through modular concept-space specialists and a decoupled programming
 surface decoder, we ran a controlled six-stage slope ladder (Stages~1--6,
@@ -2265,7 +2265,7 @@ compression, $O(385)$ Procrustes transport, geometric safety monitoring, and
 native zero-PyTorch C++20 serving under one auditable contract.
 
 % ==================================================================
-\section{Honest Capability Boundaries and Open Problems}
+\section{Limitations and Open Problems}
 \label{sec:limits}
 % ==================================================================
 Scientific credibility requires stating clearly what has \emph{not} been
