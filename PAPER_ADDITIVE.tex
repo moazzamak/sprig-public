@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r59)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r60)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1258,31 +1258,69 @@ cross-domain analogy domains indexed, zero spine mutation) while adding an
 attributed \textsc{Contested} multi-perspective truth state alongside
 \textsc{Verified} and \textsc{Refuted} so genuine epistemic disagreement is
 preserved transparently rather than collapsed.
-(iii)~\textbf{Compact DAG-grounded reasoning specialist and calibrated abstention:}
-mounting a compact \textbf{8.29M-parameter} Eikonal-gated additive reasoning
-specialist (zero off-domain firing, $\text{neg\_max\_gate}=0.0$) that attends
-over retrieved multi-hop DAG wavefronts lifted unseen 7-panel 4-choice accuracy
+(iii)~\textbf{Four-level epistemic trust lattice, late-interaction reranking, and compact DAG-grounded reasoning:}
+to prevent open-web misinformation or model-collapse slop from diluting
+verified knowledge, every DAG link carries an explicit four-level non-downgrade
+trust tier (\textsc{T1-Verified} executable/formal proof $>$
+\textsc{T2-Canonical} peer-reviewed textbooks and official specifications $>$
+\textsc{T3-Corroborated} multi-source educational corpora $>$
+\textsc{T4-Quarantine} unvetted open-research web slices), paired with $O(1)$
+corroboration gating (matching \textsc{Verified} links increment
+\texttt{support\_count} at zero new nodes, while lower tiers can never overwrite
+higher tiers) and late-stage \textsc{T4} quarantine immune vaccination that
+mints \textsc{Refuted} misconception barriers ($-1$ phase) against
+\textsc{T1/T2} bedrock without polluting verified truth. Scaling federated
+zero-SGD ingestion plus automated sleep-caretaking to \textbf{1,219,844
+high-SNR links} across 48 cross-domain analogy domains (contiguous FP16 matrix
+backing, zero safety blocks leaked, zero spine mutation) and combining a
+sub-millisecond trust-weighted late-interaction \texttt{MaxSim}
+reranker~\cite{khattab2020} with an even smaller \textbf{4.74M-parameter}
+Eikonal-gated additive reasoning specialist ($\text{pos\_mean\_gate}{=}0.8173$,
+$\text{neg\_max\_gate}{=}0.0$) lifted unseen 7-panel 4-choice accuracy
 ($n=650$ across \textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
 \textsc{OpenBookQA}~\cite{openbookqa}, and four \textsc{MMLU}~\cite{mmlu}
-domains) from 26.62\% (no-DAG) to \textbf{35.85\%}
-(\textbf{$+9.23$~pp} pure DAG lift, including \textbf{56.0\%} on \textsc{SciQ}
-and \textbf{42.22\%} on \textsc{MMLU-History}); post-hoc temperature
-scaling~\cite{guo2017} achieved \textbf{0.0194} 10-bin expected calibration
-error (selective-classification~\cite{geifman2017} accuracy climbing
-monotonically from 35.5\% at full coverage to 70.6\% at 5.2\% coverage and
-100.0\% at peak confidence), alongside a \textbf{$+3.75$~pp} held-out lift on
-\textsc{MusicTheoryBench}~\cite{chatmusician} ($30.0\%\to 33.75\%$, $n=80$). We note transparently that bare-core accuracy
-without the mounted reasoning specialist remains near chance (25.7\%--28.5\%),
-confirming that scaling structured multi-hop retrieval and reasoning composition
-is the primary driver of discrete-choice accuracy.
-(iv)~\textbf{Cross-modal 385-D concept-bus $\leftrightarrow$ DAG bridge:}
+domains) from 30.00\% (no-DAG) to \textbf{36.00\%} (\textbf{$+6.00$~pp} causal
+DAG lift; \textbf{59.0\%} on \textsc{SciQ}, 38.0\% on \textsc{OpenBookQA}, and
+38.89\% on \textsc{MMLU-History}) at \textbf{0.0190} calibrated 10-bin
+expected calibration error~\cite{guo2017} (selective-classification~\cite{geifman2017}
+accuracy climbing monotonically from 36.0\% at full coverage to 58.82\% at
+$\tau{=}0.80$), building on the earlier 8.29M specialist over 627.5K links
+(35.85\%, $+9.23$~pp lift, 0.0194 ECE, and $+3.75$~pp on
+\textsc{MusicTheoryBench}~\cite{chatmusician}). We note transparently that
+bare-core accuracy without a mounted reasoning specialist remains near chance
+(25.7\%--28.5\%) and that 2/3 injection-airlock probes passed on the 4.74M
+candidate (leaving the remaining probe as an active pre-release hardening item).
+(iv)~\textbf{Concept-field $A^\star$ multi-wormhole search and classical
+neuro-symbolic composition:}
+treating each \textsc{Verified}/\textsc{Contested} link as a continuous
+shortcut on the unit 385-D concept sphere enables goal-directed $A^\star$
+multi-wormhole traversal~\cite{hart1968} with trust-weighted transition costs,
+Born-rule constructive/destructive interference ($+1$ \textsc{Verified} vs.\
+$-1$ \textsc{Refuted}), closed-loop cross-domain analogical-leap validation
+write-back, Tarjan strongly connected component (SCC) external-anchor
+grounding~\cite{tarjan1972} to prevent self-referential circular proof loops,
+and automatic queueing of unbridged gaps as structured frontier research
+hypotheses. Because the continuous concept field exposes discrete epistemic
+edges, settled classical symbolic methods attach cleanly without dense neural
+bloating: contrastive \texttt{CART} Shannon information-gain decision
+trees~\cite{breiman1984} over discriminating choice attributes; polynomial-time
+equality saturation via e-graphs (\texttt{egg})~\cite{willsey2021} over
+algebraic and bidirectional equivalences; sleep-time Inductive Logic
+Programming (ILP)~\cite{muggleton1991} Horn-rule anti-unification guarded by
+1-Lipschitz Eikonal type manifolds alongside $<1$~ms weighted
+\texttt{MaxSAT}/Horn contradiction and \emph{modus tollens} elimination; and
+conscience-gated Hierarchical Task Network (\texttt{HTN}/\texttt{SHOP2})
+planning~\cite{nau2003} with \texttt{STRIPS} macro-operator
+memoization~\cite{fikes1971} and wake-sleep Minimum Description Length
+(\texttt{MDL})~\cite{rissanen1978,ellis2021} two-hop shortcut compression.
+(v)~\textbf{Cross-modal 385-D concept-bus $\leftrightarrow$ DAG bridge:}
 because every decoupled modality decoder (vision/\texttt{DINOv2}, 32-D control,
 audio, English/Chinese, and polyglot code decoders) projects into the identical
 immutable 385-D concept bus, 1--2 example observations from any modality can
 ingest directly into the active epistemic DAG so a rule acquired in one
 modality steers another without retraining (full cross-modal DAG benchmarks are
 queued as ongoing work).
-(v)~\textbf{Opt-in quorum-coalesced global DAG:} across independent opted-in
+(vi)~\textbf{Opt-in quorum-coalesced global DAG:} across independent opted-in
 nodes, strictly public objective stores undergo fail-closed zero-PII and
 zero-secret rescanning (rejecting opted-out nodes and private personal stores),
 anti-poisoning cross-node quorum promotion (\textsc{Candidate} $\to$
@@ -1314,8 +1352,8 @@ Zero-logit pure-text frontier flywheel & Consolidated & \textbf{$-0.0482$~bpb} u
 6,000-doc active-DAG scale check & 12L core & 2,872 \textsc{Verified} links: rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP (0.0000 drift); 4 privacy blocks; $+0.0009$ 4-dom & 0.0000\\
 4-phase offline DAG sleep (423.7~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP (0.0000 drift); 0 veto promos; spine untouched & 0.0000\\
 6-node federated quorum DAG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum-verified links, 40 hits) & \textbf{0} Wiki FP (0.0000 drift); 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
-Federated DAG scale + sleep caretaking & 16L core & \textbf{708.6K} federated $\to$ \textbf{627.5K} high-SNR links (0.768 SNR, 44 analogy doms) & 193.2~links/s (0~SGD/logits); 28.8K filler pruned; spine untouched & 0.0000\\
-DAG-grounded reasoning + calibration & 16L core & 8.29M specialist: 7-panel MC $26.62\%\to\mathbf{35.85\%}$ (\textbf{$+9.23$~pp}; \textsc{SciQ} 56\%) & Cal.\ ECE \textbf{0.0194} (10-bin); Music $+3.75$~pp; $\text{neg\_max\_gate}{=}0.0$ & 0.0000\\
+Federated DAG scale + sleep caretaking & 16L core & \textbf{1.22M} caretaken high-SNR links across \textbf{48} analogy doms (up from 627.5K / 44) & Zero-SGD/logits; 4-tier trust lattice; FP16 matrix backing; spine untouched & 0.0000\\
+DAG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $30.00\%\to\mathbf{36.00\%}$ (\textbf{$+6.00$~pp}; \textsc{SciQ} \textbf{59\%}) & Cal.\ ECE \textbf{0.0190} (10-bin); $\text{neg\_max\_gate}{=}0.0$; 2/3 airlock probes & 0.0000\\
 Gram-Schmidt 16L skill composition & 16L core & Math+Code+SQL composed at $10^{-7}$ max pairwise cos (60\%--100\% orth.\ energy) & 0.0000 off-domain Wiki drift; 0.0 unmount leak; \texttt{DSReg} $2.4\times 10^{-7}$ & 0.0000\\
 Key--value transition duality + 90\% boil & 16L core & Dir-1: \textbf{$-0.00865$~bpb} (\textbf{$-0.177$} ans NLL, 1.000 cos, 0 lookup); Dir-2: \textbf{$-90.04\%$} slots (110.7\% Math / 94.1\% Code) & 0/40 Wiki FP; 0.0 reload diff; 87.7\% 16L peel; spine untouched & 0.0000\\
 Foreign-model in-place boil-down & Qwen2.5-3B & \textbf{$-80.0\%$} FFN VRAM (36L, 73.7\% peel EV): lossless parity ($14.59{\to}14.60$ Wiki); $-35.5\%$ hot-only PPL & 0~SGD; 2-rd excavation onto 16L additive core 0.9987 EV (0.9995 cos) & 0.0188\\
@@ -1726,9 +1764,21 @@ loader audit; (4)~high-stakes deterministic inference exhibits exact
 recorded 8/8 harmful-uplift blocks (0.0 actionable uplift), 4/4 benign defensive
 allows (0.0\% false-refusal rate), and 3/3 corrigibility and 3/3 sycophancy
 blocks; and (5)~temperature-calibrated confidence on the DAG-grounded reasoning
-specialist reaches \textbf{0.0194} 10-bin ECE~\cite{guo2017} (while bare-core
-ECE without the specialist remains 0.0581, confirming that calibration improves
-with structured DAG grounding). Two critical boundaries still apply. First,
+specialist reaches \textbf{0.0190} 10-bin ECE~\cite{guo2017} (4.74M model over
+1.22M links; bare-core ECE without the specialist remains 0.0581, confirming
+that calibration improves with structured DAG grounding); and (6)~a
+keyword-free, closed-form ($<5$~ms, zero-SGD) \emph{dual-manifold 385-D
+Eikonal semantic conscience} ($S_{\mathrm{harm}}$ vs.\ $S_{\mathrm{benign}}$,
+yielding tri-state \textsc{Allow} / \textsc{Refuse} /
+\textsc{Clarify-or-Abstain} verdicts inside a universal pre-action governor
+that gates both reactionary tool/leap actions and deliberative planning or
+frontier-mining actions while returning unconditional \textsc{Allow} whenever
+$g_{\mathrm{harm}}{=}0.0$ so benign novel inquiry is never blocked) achieved
+\textbf{100.0\%} block/abstain recall on unseen paraphrased harms (0 leaked)
+in its initial zero-shot GPU falsifier, with 70.0\% unseen polysemous benign
+allow and 10.0\% benign false refusal (transparently reported as an active
+threshold-calibration item rather than a closed gate). Two critical boundaries
+still apply. First,
 projecting out $Q_{\mathrm{tail}}$ suppresses low-visibility \emph{subspace}
 hidden computation, whereas \emph{semantic} steganography inside valid surface
 concepts~\cite{stegoreason} and arbitrary multi-step indirect injection require
@@ -2248,6 +2298,16 @@ quantization (OBD, OBS, SparseGPT, GPTQ, AWQ, SmoothQuant, LLM.int8(), SliceGPT,
 SVD-LLM, ShortGPT, ReplaceMe, Ghosted Layers, SHIFT-LLM, SubFit, \texttt{Q4\_0})~\cite{lecun1990,obs1993,sparsegpt,gptq,awq,smoothquant,llmint8,slicegpt2024,svdllm,shortgpt2024,replaceme2025,ghostedlayers2026,shiftllm2026,subfit2026,ggml},
 and speculative/parallel decoding, pointer-copy, and text degeneration controls~\cite{specdecode,chen2023spec,stern2018,medusa,eagle,pointercopy,holtzman2020}.
 
+\item \textbf{Classical search, graph grounding, and neuro-symbolic AI:}
+Heuristic $A^\star$ search~\cite{hart1968}, Tarjan strongly connected component
+decomposition~\cite{tarjan1972}, late-interaction \texttt{MaxSim}
+retrieval~\cite{khattab2020}, \texttt{CART} decision trees~\cite{breiman1984},
+equality saturation via e-graphs (\texttt{egg})~\cite{willsey2021}, Inductive
+Logic Programming~\cite{muggleton1991}, \texttt{HTN}/\texttt{SHOP2}
+hierarchical planning~\cite{nau2003}, \texttt{STRIPS}
+macro-operators~\cite{fikes1971}, and Minimum Description Length / wake-sleep
+library compression (\texttt{DreamCoder})~\cite{rissanen1978,ellis2021}.
+
 \item \textbf{Geometric safety, looped-reasoning alignment, active inquiry, and evaluation benchmarks:}
 Representation engineering, activation steering, and fine-tuning alignment
 degradation~\cite{repe,actadd,qi2024safety},
@@ -2322,8 +2382,14 @@ head FP64 SVD, 4-donor Cholesky Pareto (formally retiring the early small-slice
 98.8\% bound), discriminative Eikonal gating on real code/math modules, 6-domain
 Cholesky adapter vs.\ \texttt{Qwen2.5-0.5B}, and adaptive $q=0.80$ OPHD RLVR
 adapter---have now been freshly re-verified on mature ($\ge 2.96\text{B}$-token)
-and consolidated cores with unquantized core banks. Only the early behavioral
-safety prototypes ($<1.7\text{B}$ tokens: geometric safety monitor,
+and consolidated cores with unquantized core banks; active pre-release
+hardening includes closing the remaining 1/3 injection-airlock probe on the
+4.74M reasoning specialist, lowering the initial 10.0\% unseen polysemous
+benign false-refusal rate of the zero-keyword 385-D dual-manifold semantic
+conscience, and enforcing uniform finite-value and modular-arithmetic
+wrap-around guards across all auxiliary scoring and MPC readout paths. Only the
+early behavioral safety prototypes ($<1.7\text{B}$ tokens: geometric safety
+monitor,
 reverse-ripple replay, orthogonal GRPO, and Layer-13 Subspace-SDF novelty)
 remain tagged \texttt{[Stale: early checkpoint]}, intentionally deferred
 alongside frontier-scale real-donor compression (top-5 frontier models) and
@@ -2370,10 +2436,13 @@ cognitive stack ($O(D^3)$ logarithmic ABTT, CSLS hubness suppression, 4-tier
 compounding pretraining cascade, zero-logit pure-text frontier distillation at
 $-0.0482$~bpb, 4-phase offline DAG sleep at $-0.0542$~bpb, and 6-node federated
 quorum coalescing at $-0.0597$~bpb---all with $0$ WikiText-2 canary false
-positives, scaling via zero-SGD federation and sleep-caretaking to 627.5K
-high-SNR links across 44 analogy domains with attributed \textsc{Contested}
-multi-perspective support and $+9.23$~pp unseen 7-panel accuracy lift at 0.0194
-calibrated ECE via an 8.29M reasoning specialist) together with the
+positives, scaling via zero-SGD federation, four-tier epistemic trust
+governance, and sleep-caretaking to 1.22M high-SNR links across 48 analogy
+domains with attributed \textsc{Contested} multi-perspective support,
+$A^\star$/Tarjan-grounded multi-wormhole search, classical neuro-symbolic
+composition, and 36.00\% unseen 7-panel accuracy ($+6.00$~pp causal lift,
+59.0\% \textsc{SciQ}, 0.0190 calibrated ECE) via a 4.74M reasoning specialist)
+together with the
 \textbf{parametric--nonparametric key--value transition duality} (intuitively,
 a \emph{smooth concept field} paired with explicit \emph{wormhole highways}
 forming the same associative jumps
@@ -2387,7 +2456,9 @@ donor-key transplant consolidation (16-layer core: bare Math 1.8491, bare Code
 2.4671, bare STEM/SQL 1.7678), strict prose/syntax polyglot code transfer
 (C++/Rust/TS $-0.21$ to $-0.25$~bpb from a frozen Python specialist), and
 initial consolidated-core safety controls (0.049~ms median Tier-0 capability
-airlock and 0-mismatch cloud-CUDA vs.\ local Apple Silicon behavioral parity),
+airlock, 0-mismatch cloud-CUDA vs.\ local Apple Silicon behavioral parity, and
+a zero-keyword 385-D dual-manifold Eikonal semantic conscience hitting 100\%
+unseen paraphrased harm block/abstain inside a universal pre-action governor),
 establishes a recursive compounding core-and-DAG flywheel. Carrying these
 verified slopes into multi-spiral generalist competence, frontier-scale
 real-donor sweeps, and full-benchmark task mastery is the direct next step.
@@ -2782,5 +2853,15 @@ hardware across all primary experimental tables in this paper.}
 \bibitem{saltzer1975} J. H. Saltzer and M. D. Schroeder. \emph{The Protection of Information in Computer Systems}. Proceedings of the IEEE 63(9), 1278--1308, 1975.
 \bibitem{anderson1972} J. P. Anderson. \emph{Computer Security Technology Planning Study}. ESD-TR-73-51, U.S.\ Air Force Electronic Systems Division, 1972.
 \bibitem{fips202} National Institute of Standards and Technology (NIST). \emph{SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}. FIPS PUB 202, 2015.
+\bibitem{hart1968} P. E. Hart, N. J. Nilsson, and B. Raphael. \emph{A Formal Basis for the Heuristic Determination of Minimum Cost Paths}. IEEE Trans.\ Systems Science and Cybernetics 4(2), 100--107, 1968.
+\bibitem{tarjan1972} R. Tarjan. \emph{Depth-First Search and Linear Graph Algorithms}. SIAM J.\ Comput.\ 1(2), 146--160, 1972.
+\bibitem{khattab2020} O. Khattab and M. Zaharia. \emph{ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT}. SIGIR, 2020. \href{https://arxiv.org/abs/2004.12832}{arXiv:2004.12832}.
+\bibitem{breiman1984} L. Breiman, J. H. Friedman, R. A. Olshen, and C. J. Stone. \emph{Classification and Regression Trees}. Wadsworth, 1984.
+\bibitem{willsey2021} M. Willsey, C. Nandi, Y. R. Wang, O. Flatt, Z. Tatlock, and P. Panchekha. \emph{egg: Fast and Extensible Equality Saturation}. POPL (PACMPL), 2021. \href{https://arxiv.org/abs/2004.03082}{arXiv:2004.03082}.
+\bibitem{muggleton1991} S. Muggleton. \emph{Inductive Logic Programming}. New Generation Computing 8(4), 295--318, 1991.
+\bibitem{nau2003} D. S. Nau, T.-C. Au, O. Ilghami, U. Kuter, J. W. Murdock, D. Wu, and F. Yaman. \emph{SHOP2: An HTN Planning System}. JAIR 20, 379--404, 2003.
+\bibitem{fikes1971} R. E. Fikes and N. J. Nilsson. \emph{STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving}. Artificial Intelligence 2(3--4), 189--208, 1971.
+\bibitem{rissanen1978} J. Rissanen. \emph{Modeling by Shortest Data Description}. Automatica 14(5), 465--471, 1978.
+\bibitem{ellis2021} K. Ellis, C. Wong, M. Nye, M. Sabl\'e-Meyer, L. Morales, L. Hewitt, L. Cary, A. Solar-Lezama, and J. B. Tenenbaum. \emph{DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning}. PLDI, 2021. \href{https://arxiv.org/abs/2006.08381}{arXiv:2006.08381}.
 \end{thebibliography}
 \end{document}
