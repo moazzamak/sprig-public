@@ -56,7 +56,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r79)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r80)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1762,7 +1762,7 @@ compacted units). Because our sealed concept-stream denominator excludes the
 UTF-8~bpb when calibrated against external BPE rulers.
 We report token- and parameter-matched controls, controlled single-lever
 ablations (positive and falsified), official extreme-length episodic recall,
-and our full software-engineering slope ladder.
+and our dynamic mode-head scaling evaluation.
 
 \subsection{Token- and Parameter-Matched Language Backbone Controls}
 \noindent\sgdbase{}
@@ -2103,24 +2103,40 @@ comparable 16-layer Transformer.}
 \label{fig:longmem-plot}
 \end{figure}
 
-\subsection{Decoupled Software-Engineering Scaling and Execution Evaluation}
-To test whether a frozen non-coding core can acquire algorithmic structure
-solely through modular concept-space specialists and a decoupled programming
-surface decoder, we ran a controlled six-stage slope ladder (Stages~1--6,
-incorporating \texttt{\# Plan} chain-of-thought scratchpads~\cite{cot} and
-verified RFT+DPO~\cite{star,raft,dpo}) on strictly held-out
-\textsc{HumanEval}~\cite{humaneval} (164 tasks) and \textsc{MBPP}~\cite{mbpp}
-(257 tasks), alongside hermetic repository patch hygiene toward
-\textsc{SWE-bench}~\cite{swebench}, pairing every early stage with a matched
-flat-SFT control and auditing full-164 execution honestly without benchmark
-overfitting (Table~\ref{tab:swe-ladder}).
+\subsection{Dynamic Mode Head Scaling and Execution Evaluation}
+\label{sec:dynamic-mode-head}
+The dynamic mode-partitioned output head (\texttt{ExclusiveModeHead},
+Equation~\eqref{eq:emh}) generalizes surface decoding across arbitrary mutually
+exclusive symbol modalities---byte spelling, unbound scripts, tool invocations,
+structured symbolic notation, programming syntax, or motor and audio tokens.
+Each dynamically appended mode $m$ registers a zero-initialized projection matrix
+$U_m \in \mathbb{R}^{|V_m|\times 385}$ and one mode-enter row in $U_0$, paired
+with an optional domain specialist and deterministic legality mask. Because mode
+transitions follow a self-synchronizing $O(1)$ causal finite-state lookup
+$m_{t+1}=\mathrm{next\_mode}(x_t)$, inactive modes carry structural probability
+$P=0.0$, consume zero readout MACs, and leave all previously registered modes
+bitwise untouched ($0.0000$ cross-mode drift).
+
+To stress-test this dynamic mode-head contract end-to-end, we evaluated our
+first full external instantiation---a detachable \textbf{programming surface
+mode} (7-language syntax/operator vocabulary, scope-partitioned variable
+registry, $O(1)$ legality masking, and a concept-space specialist)---mounted
+onto the frozen, code-blind 2.96B-token core. Across a controlled six-stage
+scaling ladder (Stages~1--6, incorporating \texttt{\# Plan} chain-of-thought
+scratchpads~\cite{cot} and verified RFT+DPO~\cite{star,raft,dpo}), we evaluated
+held-out \textsc{HumanEval}~\cite{humaneval} (164 tasks),
+\textsc{MBPP}~\cite{mbpp} (257 tasks), zero-drift surface swaps to unseen
+languages (C++, Rust, TypeScript; Table~\ref{tab:modularity-summary}), and
+hermetic repository patch hygiene toward \textsc{SWE-bench}~\cite{swebench},
+pairing every early stage with a matched flat-SFT control
+(Table~\ref{tab:swe-ladder}).
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\textwidth}{@{} Y r r r r c L{3.0cm} @{}}
 \toprule
-SWE Stage (frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE / MBPP p@1 (p@8) & Control / Audit\\
+Dynamic Mode Stage (Code Mode, frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE / MBPP p@1 (p@8) & Control / Audit\\
 \midrule
 Stage 1 (bare concept-bus) & -- & 1.5857 & 1.7385 & 5.0\% & 0.0\% / 0.0\% & Zero-code core\\
 Stage 2 (scoped vars + grammar) & -- & 1.0397 & 1.2514 & 100.0\% & -- & \textbf{-0.0775} vs.\ flat\\
@@ -2134,31 +2150,38 @@ Stage 5 (140K tasks, 6-stage) & 180M & 0.6626 & -- & 98.2\% & 3.1\% (4.3) / 4.3\
 \begin{minipage}{\textwidth}\tiny\color{muted}
 $^{\ast}$\texttt{Qwen4-35B-A3B-FP8} top-16 teacher logits. $^{\dagger}$228.5M active packs to 84.03~MB \texttt{INT4} ($3.76\times$); Val bpb 0.2506; HT kept 38.95\% of 154.7M tokens. $^{\ddagger}$MBPP bpb rose under \texttt{\# Plan:} formatting and RLVR sharpening even as executed \texttt{pass@1} climbed $4.27\%\to 7.32\%$.
 \end{minipage}
-\caption{\sgdbase{} Decoupled SWE scaling ladder on the frozen 2.96B-token
-code-blind core. Every controlled stage beats matched flat-SFT on held-out
-\textsc{HumanEval} BPB at exact 0.0000 web drift and 7/7 repo patch hygiene.}
+\caption{\sgdbase{} First end-to-end dynamic mode-head scaling stress test
+(programming surface mode attached to the frozen 2.96B-token code-blind core).
+Every controlled stage beats matched flat-SFT on held-out \textsc{HumanEval}
+BPB at exact 0.0000 cross-mode web drift, 0.000000 cross-language transfer
+drift, and 7/7 repo patch hygiene.}
 \label{tab:swe-ladder}
 \end{table}
 
-Look closely at what Table~\ref{tab:swe-ladder} proves and what it candidly
-refutes:
-\begin{itemize}
-\item \textbf{Steep, monotonic \textsc{HumanEval} BPB slope (and explicit MBPP shift):}
-Held-out \textsc{HumanEval} solution BPB fell monotonically across all six
-stages while beating matched flat-SFT controls at every step with near-perfect
-syntax and zero off-domain drift. By contrast, raw \texttt{MBPP} BPB rose at
-Stage~6 under \texttt{\# Plan:} formatting and RLVR probability sharpening even
-as executed \textsc{MBPP} \texttt{pass@1} and \texttt{repair@8} climbed
-(Table~\ref{tab:swe-ladder}).
-\item \textbf{Honest execution gap and root-cause diagnosis:} Despite low BPB
-and near-perfect syntax, full-164 zero-shot execution remains far below frontier
-coding models. Failure histograms show that most errors are edge-case logic
-failures (\texttt{AssertionError}) rather than syntax or formatting bugs.
-Because the base 2.96B-token core was pretrained exclusively on encyclopedic
-text and literature with \emph{zero} source code or algorithmic specifications,
-its concept bus compresses English docstrings imperfectly for multi-step
-algorithmic logic---directly motivating pre-freeze multi-domain consolidation
-rather than over-training an isolated decoder on a code-blind trunk.
+Table~\ref{tab:swe-ladder} establishes both the strength and the architectural
+boundary of dynamic mode heads:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Zero-drift mode isolation and steep surface-scaling slope:}
+Appending a dedicated dynamic mode head with $O(1)$ legality masking and scoped
+symbol binding cuts held-out \textsc{HumanEval} BPB monotonically across all
+six stages while beating matched flat-SFT controls at every step, reaching
+near-perfect syntactic validity and exact $0.0000$ drift on prior modes (as
+well as zero cross-language interference when swapping surface heads across
+C++, Rust, and TypeScript). As noted in Table~\ref{tab:swe-ladder}, raw
+\textsc{MBPP} BPB shifted upward at Stage~6 under \texttt{\# Plan:} formatting
+and RLVR probability sharpening even as executed \texttt{pass@1} and
+\texttt{repair@8} climbed.
+\item \textbf{Clear separation between surface mode mastery and core concept
+depth:} Despite low surface BPB and near-perfect syntax, full-164 zero-shot
+execution remains far below frontier coding models, with failure histograms
+dominated by multi-step logic errors (\texttt{AssertionError}) rather than
+grammar or formatting bugs. This cleanly locates the boundary of the dynamic
+mode-head abstraction: a decoupled mode head masters surface syntax, symbol
+binding, and strict cross-mode isolation zero-drift, but multi-step algorithmic
+reasoning still requires rich domain concepts inside the shared 385-D bus
+itself---directly motivating pre-freeze multi-domain DCG+accordion
+consolidation rather than over-training an isolated mode head on a domain-blind
+trunk.
 \end{itemize}
 
 % ==================================================================
