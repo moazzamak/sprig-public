@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r61)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r62)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -194,218 +194,6 @@ measured on early under-trained checkpoints pending post-competence
 re-verification).
 \end{enumerate}
 
-\begin{figure}[t]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  >=Latex,
-  font=\scriptsize,
-  rowvec/.style={draw=accent, thick, fill=accent!14, minimum height=0.44cm, inner sep=2pt, align=center, font=\scriptsize\bfseries},
-  mat/.style={draw=accent!80, fill=boxbg, inner sep=0pt},
-  actcol/.style={draw=accent, thick, fill=accent!22, inner sep=0pt},
-  actslot/.style={draw=accent, thick, fill=accent!14, inner sep=0pt},
-  tealcol/.style={draw=teal!70!black, thick, fill=teal!14, inner sep=0pt},
-  dimlbl/.style={font=\tiny, text=muted}
-]
-% Title formula showing exact row x col contraction
-\node[font=\footnotesize\bfseries, text=accent] at (9.90, 4.25) {%
-  The Learning Fractal Unit (Left-to-Right Row $\times$ Column Matrix Contraction)%
-};
-
-% === 1. Input row vector h_l = phi_t = [E[x_t] | r_t | 1] ===
-\node[rowvec, minimum width=1.65cm] (h0) at (0.85, 1.85) {$h_\ell$};
-\node[above=5pt of h0, align=center, font=\tiny, text=muted] (e_lbl) {$E[x_t]$ + WinRead\\($W{=}200$) $\to \phi_t$};
-\draw[->, accent!70] (e_lbl.south) -- (h0.north);
-
-% Multiply symbol 1
-\node[font=\normalsize\bfseries, text=accent] at (2.02, 1.85) {$\times$};
-
-% === 2. W_1 bank matrix [385 x S] partitioned by columns (spine + topics 1..G) ===
-% Bounding frame: x in [2.40, 6.80] (width 4.40), y in [0.45, 3.25] (height 2.80 = 385 rows)
-\draw[actcol] (2.40, 0.45) rectangle (3.32, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (2.86, 1.85) {shared spine\\(group 0)};
-
-% Topic 1 active slots (2 shaded sub-columns + inactive slots)
-\draw[actslot] (3.32, 0.45) rectangle (3.78, 3.25);
-\node[font=\tiny\bfseries, text=accent] at (3.55, 1.85) {$s_1$};
-\draw[actslot] (3.78, 0.45) rectangle (4.24, 3.25);
-\node[font=\tiny\bfseries, text=accent] at (4.01, 1.85) {$s_2$};
-\draw[mat] (4.24, 0.45) rectangle (4.70, 3.25);
-\node[font=\tiny, text=muted] at (4.47, 1.85) {$s_3$};
-
-% Topic 2..G inactive columns
-\draw[mat] (4.70, 0.45) rectangle (5.40, 3.25);
-\node[rotate=90, font=\tiny, text=muted] at (5.05, 1.85) {topic 2};
-\draw[mat, fill=white, draw=accent!35] (5.40, 0.45) rectangle (5.94, 3.25);
-\node[font=\scriptsize, text=muted] at (5.67, 1.85) {$\cdots$};
-\draw[mat] (5.94, 0.45) rectangle (6.80, 3.25);
-\node[rotate=90, font=\tiny, text=muted] at (6.37, 1.85) {topic $G$ / mode};
-
-% Top brace over topic 1
-\draw[accent!80] (3.32, 3.34) -- (3.32, 3.43) -- (4.70, 3.43) -- (4.70, 3.34);
-\node[font=\tiny\bfseries, text=accent] at (4.01, 3.60) {topic 1 (active)};
-
-% Labels for W_1
-\node[dimlbl, rotate=90] at (2.24, 1.85) {$385$};
-\node[font=\scriptsize\bfseries, text=accent] at (4.60, 0.16) {$W_{1,\ell}$ \textnormal{\tiny(bank keys; Muon)}};
-\node[dimlbl] at (4.60, -0.08) {$385 \times S$ (dynamic cols)};
-
-% Arrow: GLU / SiLU -> active row vector a_l [1 x S_act]
-\draw[->, thick, accent] (6.92, 1.85) -- (7.98, 1.85)
-  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {SiLU /}
-  node[midway, below=2pt, font=\tiny\bfseries, text=accent] {GLU};
-
-% === 3. Active feature row vector a_l [1 x S_act] ===
-\node[rowvec, fill=teal!14, draw=teal!70!black, minimum width=1.22cm] (al) at (8.68, 1.85) {$a_\ell$};
-\node[dimlbl, below=3pt of al] {$1 \times S_{\mathrm{act}}$};
-
-% Multiply symbol 2
-\node[font=\normalsize\bfseries, text=accent] at (9.62, 1.85) {$\times$};
-
-% === 4. Linear value projection W_2 [S_act x 385] (solved via FP64 Cholesky) ===
-% Height matches S_act (1.56), width 2.60: x in [9.98, 12.58], y in [1.07, 2.63]
-\draw[actcol] (9.98, 2.05) rectangle (12.58, 2.63);
-\node[font=\tiny\bfseries, text=accent] at (11.28, 2.34) {spine rows};
-\draw[actslot] (9.98, 1.56) rectangle (12.58, 2.05);
-\node[font=\tiny, text=accent] at (11.28, 1.80) {topic 1 active rows};
-\draw[mat] (9.98, 1.07) rectangle (12.58, 1.56);
-\node[font=\tiny, text=muted] at (11.28, 1.31) {zero-$W_2$ newborn rows};
-
-\node[dimlbl, rotate=90] at (9.82, 1.85) {$S_{\mathrm{act}}$};
-\node[font=\scriptsize\bfseries, text=accent] at (11.28, 0.76) {$W_{2,\ell}$ \textnormal{\tiny(linear; Cholesky)}};
-\node[dimlbl] at (11.28, 0.52) {$S_{\mathrm{act}} \times 385$};
-
-% Residual skip connection from h_0 cleanly underneath to (+ h_l)
-\draw[->, thick, accent!75, rounded corners=4pt]
-  (0.85, 1.63) -- (0.85, -0.58) -- (13.30, -0.58) -- (13.30, 1.61);
-\node[dimlbl, fill=white, inner sep=1.5pt] at (0.85, 1.25) {$1 \times 385$};
-\node[font=\tiny\bfseries, text=accent, fill=white, inner sep=3pt] at (7.05, -0.58)
-  {unnormalized additive skip: $h_{\ell+1} = h_\ell + \gamma_\ell \sigma_{\mathrm{ceil}}(a_\ell W_{2,\ell})\,(a_\ell W_{2,\ell})$ \quad (repeat $\times L$ layers)};
-
-% Plus node & arrow from W_2
-\node[circle, draw=accent, thick, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=accent] (plus) at (13.30, 1.85) {$+$};
-\draw[->, thick, accent] (12.58, 1.85) -- (plus.west);
-\draw[->, thick, accent] (plus.east) -- (13.92, 1.85);
-
-% === 5. Final bus row vector h [1 x 385] ===
-\node[rowvec, minimum width=1.12cm] (hf) at (14.52, 1.85) {$h$};
-\node[dimlbl, below=3pt of hf] {$1 \times 385$};
-
-% Multiply symbol 3
-\node[font=\normalsize\bfseries, text=accent] at (15.38, 1.85) {$\times$};
-
-% === 6. ExclusiveModeHead U^T [385 x V] partitioned into mutually exclusive mode slices ===
-% Height matches 385 (2.80), x in [15.72, 18.84] (width 3.12), y in [0.45, 3.25]
-\draw[actcol] (15.72, 0.45) rectangle (16.76, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (16.24, 1.85) {Mode 0: Concept\\{\tiny $U_0^\top$ (61K)}};
-\draw[mat, fill=accent!6] (16.76, 0.45) rectangle (17.76, 3.25);
-\node[rotate=90, align=center, font=\tiny, text=muted] at (17.26, 1.85) {Mode 1: Spelling\\{\tiny $U_1^\top$ (256 B)}};
-\draw[tealcol] (17.76, 0.45) rectangle (18.84, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=teal!70!black] at (18.30, 1.85) {Mode 2+: Tool/Code\\{\tiny $U_m^\top$ (appendable)}};
-
-\node[dimlbl, rotate=90] at (15.56, 1.85) {$385$};
-\node[font=\scriptsize\bfseries, text=accent] at (17.28, 0.16) {$U^\top$ \textnormal{\tiny(mode-partitioned)}};
-\node[dimlbl] at (17.28, -0.08) {$385 \times V_m$ (active mode slice)};
-
-% Arrow to logits
-\draw[->, thick, accent] (18.88, 1.85) -- (19.44, 1.85);
-\node[rowvec, fill=white, draw=muted, minimum width=1.12cm] (lg) at (20.04, 1.85) {$\ell_m$};
-\node[dimlbl, below=3pt of lg] {$1 \times V_m$};
-\node[above=4pt of lg, font=\tiny, text=muted] {mode logits};
-\end{tikzpicture}%
-}
-\caption{Left-to-right row-by-column matrix contraction of the reusable
-\emph{Learning Fractal Unit}. Each token forms the $1\times 385$ row state
-$h_0 = \phi_t = [E[x_t] \mid r_t \mid 1]$ and contracts horizontally across
-layers $\ell = 0\dots L{-}1$: $h_\ell$ multiplies only the active columns of
-the 2D rectangular key bank $W_{1,\ell}$ (always-active \texttt{shared spine}
-plus the routed topic's top-$k$ Bilinear GLU slots), produces active features
-$a_\ell \in \mathbb{R}^{1\times S_{\mathrm{act}}}$, multiplies strictly
-linearly by $W_{2,\ell} \in \mathbb{R}^{S_{\mathrm{act}}\times 385}$ (solved in
-closed form via FP64 Cholesky; zero-initialized on horizontal growth), and adds
-directly back into $h_\ell$ without post-sum normalization. Finally, $h$
-contracts against only the active mode slice $U_m^\top$ of the mode-partitioned
-output head ($P(y\mid h)=P(m\mid h)\,P(y\mid m,h)$). This same
-fractal unit is reused across the core backbone, domain specialists, and modality decoders.}
-\label{fig:architecture}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  >=Latex,
-  node distance=0.35cm and 0.38cm,
-  io/.style={draw=muted, fill=white, rounded corners=2pt, align=center,
-             minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
-  arm/.style={draw=accent!80, fill=boxbg, rounded corners=3pt, align=center,
-              minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
-  bus/.style={draw=accent, fill=accent!10, rounded corners=3pt, align=center,
-              minimum height=0.86cm, font=\scriptsize\bfseries, inner sep=3.5pt},
-  lobe/.style={draw=teal!70!black, fill=teal!6, rounded corners=3pt, align=center,
-               minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
-  seed/.style={draw=accent, very thick, fill=accent!16, rounded corners=3pt, align=center,
-               minimum height=0.86cm, font=\scriptsize\bfseries, inner sep=4pt},
-  ctrl/.style={draw=muted, dashed, fill=white, rounded corners=2pt, align=center,
-               minimum height=0.70cm, font=\scriptsize, inner sep=3.5pt}
-]
-% Row 1: input -> arm(s) -> concept space -> domain lobe(s) -> concept space
-\node[io, text width=1.85cm] (indata) {Input Data\\{\tiny Text / Code / Img}};
-\node[arm, right=of indata, text width=2.05cm] (armin) {Arm(s) / $E$\\{\tiny Enc. + Win. Read}};
-\node[bus, right=of armin, text width=2.45cm] (cs1) {Concept Space\\{\tiny Layer-0 $\phi_t$ (385-D)}};
-\node[lobe, right=of cs1, text width=2.65cm] (lobe1) {\textbf{Domain Lobe(s)}\\{\tiny Pre-Seed / Early Taps}};
-\node[bus, right=of lobe1, text width=2.45cm] (cs2) {Concept Space\\{\tiny Enriched Bus}};
-
-% Middle corridor: Episodic bus & Control plane (generous vertical clearance)
-\node[ctrl, below=0.95cm of cs1, xshift=-0.15cm, text width=4.9cm] (epi) {%
-  \textbf{Layer-0 Episodic \& Causal Bus}\\{\tiny Episodic (0--10M) $\cdot$ Cholesky Adapter $\cdot$ Active DAG}%
-};
-\node[ctrl, right=0.65cm of epi, text width=6.1cm] (ctrl) {%
-  \textbf{Control Plane (Zero-Drift Gating)}\\{\tiny 1-Lipschitz Eikonal Gates $\cdot$ Safety SDF $\cdot$ Entropy Reflex}%
-};
-
-% Row 2: seed -> concept space -> domain lobe(s) -> concept space -> arm(s) -> output
-\node[seed, below=2.95cm of indata, anchor=west, xshift=-0.92cm, text width=2.35cm] (seed) {Frozen Seed\\{\tiny Neck + Spine + Banks}};
-\node[bus, right=of seed, text width=2.25cm] (cs3) {Concept Space\\{\tiny Seed State $h$}};
-\node[lobe, right=of cs3, text width=2.60cm] (lobe2) {\textbf{Domain Lobe(s)}\\{\tiny Post-Seed / Chained}};
-\node[bus, right=of lobe2, text width=2.25cm] (cs4) {Concept Space\\{\tiny Final Bus}};
-\node[arm, right=of cs4, text width=2.25cm] (armout) {Arm(s) / $U$\\{\tiny Mode-Partitioned}};
-\node[io, right=of armout, text width=1.85cm] (outdata) {Output Data\\{\tiny Text / Code / Ctrl}};
-
-% Data flow arrows (Row 1)
-\draw[->, thick] (indata) -- (armin);
-\draw[->, thick] (armin) -- (cs1);
-\draw[->, thick] (cs1) -- (lobe1);
-\draw[->, thick] (lobe1) -- (cs2);
-
-% Clean data connector Row 1 cs2 -> far left -> Row 2 seed (above middle corridor)
-\draw[->, thick] (cs2.south) -- ++(0,-0.38) -| ([xshift=-0.42cm]seed.west) -- (seed.west);
-
-% Data flow arrows (Row 2)
-\draw[->, thick] (seed) -- (cs3);
-\draw[->, thick] (cs3) -- (lobe2);
-\draw[->, thick] (lobe2) -- (cs4);
-\draw[->, thick] (cs4) -- (armout);
-\draw[->, thick] (armout) -- (outdata);
-
-% Control-plane & Episodic dashed vertical connections (zero crossings)
-\draw[<->, dashed, accent] (cs1.south) -- (cs1.south |- epi.north);
-\draw[->, dashed, muted] (ctrl.north -| lobe1.south) -- (lobe1.south);
-\draw[->, dashed, muted] (ctrl.south -| lobe2.north) -- (lobe2.north);
-\end{tikzpicture}%
-}
-\caption{Functional control and data-flow alternative to
-Figure~\ref{fig:architecture}: every request traverses a symmetric
-concept-space pipeline (\texttt{input data} $\to$ \texttt{arm(s)} $\to$
-\texttt{concept space} $\to$ \texttt{domain lobe(s)} $\to$ \texttt{concept
-space} $\to$ \texttt{seed} $\to$ \texttt{concept space} $\to$ \texttt{domain
-lobe(s)} $\to$ \texttt{concept space} $\to$ \texttt{arm(s)} $\to$
-\texttt{output data}). Solid arrows carry unnormalized additive concept-bus
-tensors; dashed arrows denote control-plane gating (Eikonal support, geometric
-conscience, entropy reflex) and Layer-0 episodic memory recall.}
-\label{fig:control-data-flow}
-\end{figure}
-
 % ==================================================================
 \section{First Principles: Why Additive Linear-in-Output Stages Work---and Where They Break}
 \label{sec:foundations}
@@ -472,23 +260,35 @@ only on meshes where they reach their convergence floor.}
 \label{tab:sdf-real}
 \end{table}
 
-More important than raw RMSE was a four-property audit that revealed two
-critical pitfalls:
-\begin{itemize}
-\item \textbf{Growth destroys attribution unless earlier stages freeze:}
+More important than raw RMSE was an explicit \textbf{four-property audit}
+evaluating whether the linear-in-output invariant actually delivers (1)~\emph{exact
+leave-one-out attribution}, (2)~\emph{bit-identical deterministic replay},
+(3)~\emph{non-destructive online growth}, and (4)~\emph{zero-interference
+additive composition}. While the first two properties held automatically, the
+last two exposed two critical pitfalls:
+\begin{enumerate}
+\item \textbf{Exact leave-one-out attribution (passed):} Because
+Eq.~\eqref{eq:sdf} is a literal sum, each basis atom's held-out marginal
+contribution is computed exactly without retraining (130 of 200 atoms carried
+positive held-out attribution, maximum $0.00135$, mean $1.3\times 10^{-4}$).
+\item \textbf{Bit-identical deterministic replay (passed):} Every fitted SDF
+artifact replays bit-identically across runs (and because inference is a single
+inner product, homomorphic-encryption ciphertext evaluation over 400--2,400
+columns executed in $\sim 30$~ms per query on CPU).
+\item \textbf{Non-destructive growth (pitfall~1 --- fails unless earlier stages freeze):}
 Re-solving a single expanding ridge code lowered error monotonically, but
 shifted old symbol amplitudes by a mean factor of $2.9\times$--$10.7\times$
 (max $1{,}664\times$). Freezing stage~1 and fitting stage~2 strictly on the
 residual preserved old coefficients bit-identically and improved RMSE on
 102/102 tested rows.
-\item \textbf{Naive additive composition fails without sharp support gates:}
+\item \textbf{Additive composition (pitfall~2 --- fails without sharp support gates):}
 Summing two independently fitted SDFs without gating worsened error fivefold
 because broad random features extrapolate outside their training support.
 Multiplying each field by a sharp surface-band gate recovered composition on
 13/13 separated two-object scenes (12/13 within $1.3\times$ single-code error),
 and failed cleanly once objects overlapped or five ungated fields interacted.
 \emph{Lesson:} additive modularity requires explicit geometric support gates.
-\end{itemize}
+\end{enumerate}
 Similarly, summarizing high-dimensional sample clouds as diagonal Gaussian
 ellipsoids requires inflating variance by the ambient dimension $D$
 ($\phi_m(x)=\exp(-\sum_d (x_d-\mu_{m,d})^2/(2D\sigma_{m,d}^2))$) to avoid
@@ -590,11 +390,228 @@ coding gain at \textbf{0.0000} outside-domain Wikipedia harm.
 % ==================================================================
 Armed with those empirical laws, we built a modular language architecture from
 random initialization with zero LayerNorm, zero dense MLP stacks, and zero
-learned routing matrices. Every component---the core \emph{seed}, bidirectional
-modality \emph{arms}, and attachable domain \emph{lobes}---shares the exact
+learned routing matrices. Every component---the core backbone, bidirectional
+modality decoders, and attachable domain specialists---shares the exact
 same fractal additive building block (Figures~\ref{fig:architecture} and~\ref{fig:control-data-flow}). Below we
 walk through each architectural blocker we encountered and the additive fix
 that solved it.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  font=\scriptsize,
+  rowvec/.style={draw=accent, thick, fill=accent!14, minimum height=0.44cm, inner sep=2pt, align=center, font=\scriptsize\bfseries},
+  mat/.style={draw=accent!80, fill=boxbg, inner sep=0pt},
+  actcol/.style={draw=accent, thick, fill=accent!22, inner sep=0pt},
+  actslot/.style={draw=accent, thick, fill=accent!14, inner sep=0pt},
+  tealcol/.style={draw=teal!70!black, thick, fill=teal!14, inner sep=0pt},
+  dimlbl/.style={font=\tiny, text=muted}
+]
+% Title formula showing exact row x col contraction
+\node[font=\footnotesize\bfseries, text=accent] at (9.90, 4.25) {%
+  The Learning Fractal Unit (Left-to-Right Row $\times$ Column Matrix Contraction)%
+};
+
+% === 1. Input row vector h_l = phi_t = [E[x_t] | r_t | 1] ===
+\node[rowvec, minimum width=1.65cm] (h0) at (0.85, 1.85) {$h_\ell$};
+\node[above=5pt of h0, align=center, font=\tiny, text=muted] (e_lbl) {$E[x_t]$ + WinRead\\($W{=}200$, $\langle\text{TMP}_k\rangle$) $\to \phi_t$};
+\draw[->, accent!70] (e_lbl.south) -- (h0.north);
+
+% Multiply symbol 1
+\node[font=\normalsize\bfseries, text=accent] at (2.02, 1.85) {$\times$};
+
+% === 2. Parallel Decoupled Shared Spine (SiLU) + Dispatched Bilinear GLU Bank W_1 [385 x S] ===
+% Bounding frame: x in [2.40, 6.80] (width 4.40), y in [0.45, 3.25] (height 2.80 = 385 rows)
+\draw[actcol] (2.40, 0.45) rectangle (3.32, 3.25);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (2.86, 1.85) {decoupled spine\\(SiLU; always on)};
+
+% Topic 1 active slots (2 shaded sub-columns + inactive slots)
+\draw[actslot] (3.32, 0.45) rectangle (3.78, 3.25);
+\node[font=\tiny\bfseries, text=accent] at (3.55, 1.85) {$s_1$};
+\draw[actslot] (3.78, 0.45) rectangle (4.24, 3.25);
+\node[font=\tiny\bfseries, text=accent] at (4.01, 1.85) {$s_2$};
+\draw[mat] (4.24, 0.45) rectangle (4.70, 3.25);
+\node[font=\tiny, text=muted] at (4.47, 1.85) {$s_3$};
+
+% Topic 2..G inactive columns
+\draw[mat] (4.70, 0.45) rectangle (5.40, 3.25);
+\node[rotate=90, font=\tiny, text=muted] at (5.05, 1.85) {topic 2};
+\draw[mat, fill=white, draw=accent!35] (5.40, 0.45) rectangle (5.94, 3.25);
+\node[font=\scriptsize, text=muted] at (5.67, 1.85) {$\cdots$};
+\draw[mat] (5.94, 0.45) rectangle (6.80, 3.25);
+\node[rotate=90, font=\tiny, text=muted] at (6.37, 1.85) {topic $G$ / mode};
+
+% Top brace over topic 1
+\draw[accent!80] (3.32, 3.34) -- (3.32, 3.43) -- (4.70, 3.43) -- (4.70, 3.34);
+\node[font=\tiny\bfseries, text=accent] at (4.01, 3.60) {topic 1 (Bilinear GLU)};
+
+% Labels for W_1
+\node[dimlbl, rotate=90] at (2.24, 1.85) {$385$};
+\node[font=\scriptsize\bfseries, text=accent] at (4.60, 0.16) {$W_{1,\mathrm{sp}} \;\|\; W_{1,g/v,\ell}$ \textnormal{\tiny(keys; Muon)}};
+\node[dimlbl] at (4.60, -0.08) {$385 \times S$ (dynamic cols)};
+
+% Arrow: SiLU (spine) + Bilinear GLU (bank) -> active row vector a_l [1 x S_act]
+\draw[->, thick, accent] (6.92, 1.85) -- (7.98, 1.85)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {SiLU +}
+  node[midway, below=2pt, font=\tiny\bfseries, text=accent] {Bi-GLU};
+
+% === 3. Active feature row vector a_l [1 x S_act] ===
+\node[rowvec, fill=teal!14, draw=teal!70!black, minimum width=1.22cm] (al) at (8.68, 1.85) {$a_\ell$};
+\node[dimlbl, below=3pt of al] {$1 \times S_{\mathrm{act}}$};
+
+% Multiply symbol 2
+\node[font=\normalsize\bfseries, text=accent] at (9.62, 1.85) {$\times$};
+
+% === 4. Linear value projection W_2 [S_act x 385] (solved via FP64 Cholesky) ===
+% Height matches S_act (1.56), width 2.60: x in [9.98, 12.58], y in [1.07, 2.63]
+\draw[actcol] (9.98, 2.05) rectangle (12.58, 2.63);
+\node[font=\tiny\bfseries, text=accent] at (11.28, 2.34) {spine rows};
+\draw[actslot] (9.98, 1.56) rectangle (12.58, 2.05);
+\node[font=\tiny, text=accent] at (11.28, 1.80) {topic 1 active rows};
+\draw[mat] (9.98, 1.07) rectangle (12.58, 1.56);
+\node[font=\tiny, text=muted] at (11.28, 1.31) {zero-$W_2$ newborn rows};
+
+\node[dimlbl, rotate=90] at (9.82, 1.85) {$S_{\mathrm{act}}$};
+\node[font=\scriptsize\bfseries, text=accent] at (11.28, 0.76) {$W_{2,\ell}$ \textnormal{\tiny(linear; Cholesky)}};
+\node[dimlbl] at (11.28, 0.52) {$S_{\mathrm{act}} \times 385$};
+
+% Residual skip connection from h_0 cleanly underneath to (+ h_l)
+\draw[->, thick, accent!75, rounded corners=4pt]
+  (0.85, 1.63) -- (0.85, -0.58) -- (13.30, -0.58) -- (13.30, 1.61);
+\node[dimlbl, fill=white, inner sep=1.5pt] at (0.85, 1.25) {$1 \times 385$};
+\node[font=\tiny\bfseries, text=accent, fill=white, inner sep=3pt] at (7.05, -0.58)
+  {unnormalized additive skip: $h_{\ell+1} = h_\ell + \gamma_\ell \sigma_{\mathrm{ceil}}(a_\ell W_{2,\ell})\,(a_\ell W_{2,\ell})$ \quad (repeat $\times L$ layers)};
+
+% Plus node & arrow from W_2
+\node[circle, draw=accent, thick, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=accent] (plus) at (13.30, 1.85) {$+$};
+\draw[->, thick, accent] (12.58, 1.85) -- (plus.west);
+\draw[->, thick, accent] (plus.east) -- (13.92, 1.85);
+
+% === 5. Final bus row vector h [1 x 385] ===
+\node[rowvec, minimum width=1.12cm] (hf) at (14.52, 1.85) {$h$};
+\node[dimlbl, below=3pt of hf] {$1 \times 385$};
+
+% Multiply symbol 3
+\node[font=\normalsize\bfseries, text=accent] at (15.38, 1.85) {$\times$};
+
+% === 6. Mode-partitioned output head U^T [385 x V] ===
+% Height matches 385 (2.80), x in [15.72, 18.84] (width 3.12), y in [0.45, 3.25]
+\draw[actcol] (15.72, 0.45) rectangle (16.76, 3.25);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (16.24, 1.85) {Mode 0: Concept\\{\tiny $U_0^\top$ (58--61K)}};
+\draw[mat, fill=accent!6] (16.76, 0.45) rectangle (17.76, 3.25);
+\node[rotate=90, align=center, font=\tiny, text=muted] at (17.26, 1.85) {Mode 1: Spelling\\{\tiny $U_1^\top$ (256 B)}};
+\draw[tealcol] (17.76, 0.45) rectangle (18.84, 3.25);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=teal!70!black] at (18.30, 1.85) {Mode 2+: Tool/Code\\{\tiny $U_m^\top$ (appendable)}};
+
+\node[dimlbl, rotate=90] at (15.56, 1.85) {$385$};
+\node[font=\scriptsize\bfseries, text=accent] at (17.28, 0.16) {$U^\top$ \textnormal{\tiny(mode-partitioned)}};
+\node[dimlbl] at (17.28, -0.08) {$385 \times V_m$ (active mode slice)};
+
+% Arrow to logits
+\draw[->, thick, accent] (18.88, 1.85) -- (19.44, 1.85);
+\node[rowvec, fill=white, draw=muted, minimum width=1.12cm] (lg) at (20.04, 1.85) {$\ell_m$};
+\node[dimlbl, below=3pt of lg] {$1 \times V_m$};
+\node[above=4pt of lg, font=\tiny, text=muted] {mode logits};
+\end{tikzpicture}%
+}
+\caption{Left-to-right row-by-column matrix contraction of the reusable
+\emph{Learning Fractal Unit}. Each token forms the $1\times 385$ row state
+$h_0 = \phi_t = [E[x_t] \mid r_t \mid 1]$ and contracts horizontally across
+layers $\ell = 0\dots L{-}1$: $h_\ell$ multiplies only the active columns of
+the 2D rectangular key bank $W_{1,\ell}$ (always-active \texttt{shared spine}
+plus the routed topic's top-$k$ Bilinear GLU slots), produces active features
+$a_\ell \in \mathbb{R}^{1\times S_{\mathrm{act}}}$, multiplies strictly
+linearly by $W_{2,\ell} \in \mathbb{R}^{S_{\mathrm{act}}\times 385}$ (solved in
+closed form via FP64 Cholesky; zero-initialized on horizontal growth), and adds
+directly back into $h_\ell$ without post-sum normalization. Finally, $h$
+contracts against only the active mode slice $U_m^\top$ of the mode-partitioned
+output head ($P(y\mid h)=P(m\mid h)\,P(y\mid m,h)$). This same
+fractal unit is reused across the core backbone, domain specialists, and modality decoders.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=0.35cm and 0.38cm,
+  io/.style={draw=muted, fill=white, rounded corners=2pt, align=center,
+             minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
+  arm/.style={draw=accent!80, fill=boxbg, rounded corners=3pt, align=center,
+              minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
+  bus/.style={draw=accent, fill=accent!10, rounded corners=3pt, align=center,
+              minimum height=0.86cm, font=\scriptsize\bfseries, inner sep=3.5pt},
+  lobe/.style={draw=teal!70!black, fill=teal!6, rounded corners=3pt, align=center,
+               minimum height=0.86cm, font=\scriptsize, inner sep=3.5pt},
+  seed/.style={draw=accent, very thick, fill=accent!16, rounded corners=3pt, align=center,
+               minimum height=0.86cm, font=\scriptsize\bfseries, inner sep=4pt},
+  ctrl/.style={draw=muted, dashed, fill=white, rounded corners=2pt, align=center,
+               minimum height=0.70cm, font=\scriptsize, inner sep=3.5pt}
+]
+% Row 1: input -> encoder(s) -> concept space -> domain specialist(s) -> concept space
+\node[io, text width=1.85cm] (indata) {Input Data\\{\tiny Text / Code / Img}};
+\node[arm, right=of indata, text width=2.25cm] (armin) {Encoder(s) / $E$\\{\tiny WinRead + $\langle\text{TMP}_k\rangle$}};
+\node[bus, right=of armin, text width=2.40cm] (cs1) {Concept Space\\{\tiny Layer-0 $\phi_t$ (385-D)}};
+\node[lobe, right=of cs1, text width=2.70cm] (lobe1) {\textbf{Domain Specialist(s)}\\{\tiny Pre-Core / Early Taps}};
+\node[bus, right=of lobe1, text width=2.35cm] (cs2) {Concept Space\\{\tiny Enriched Bus}};
+
+% Middle corridor: Active Epistemic DAG & Universal Pre-Action Conscience Governor
+\node[ctrl, below=0.95cm of cs1, xshift=0.30cm, text width=5.9cm] (epi) {%
+  \textbf{2.67M Active Epistemic DAG \& Layer-0 Episodic Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Episodic}%
+};
+\node[ctrl, right=0.55cm of epi, text width=5.8cm] (ctrl) {%
+  \textbf{Universal Pre-Action Conscience Governor}\\{\tiny 385-D Dual-Manifold Eikonal $\cdot$ Tier-0 Airlock $\cdot$ Safety SDF $\cdot$ Immune Loop}%
+};
+
+% Row 2: core -> concept space -> domain specialist(s) -> concept space -> decoder(s) -> output
+\node[seed, below=2.95cm of indata, anchor=west, xshift=-0.92cm, text width=2.35cm] (seed) {Frozen Core\\{\tiny Neck + Spine + Banks}};
+\node[bus, right=of seed, text width=2.25cm] (cs3) {Concept Space\\{\tiny Core State $h$}};
+\node[lobe, right=of cs3, text width=2.70cm] (lobe2) {\textbf{Reasoning / Domain}\\{\tiny Post-Core + DAG Wavefront}};
+\node[bus, right=of lobe2, text width=2.25cm] (cs4) {Concept Space\\{\tiny Final Bus}};
+\node[arm, right=of cs4, text width=2.25cm] (armout) {Decoder(s) / $U$\\{\tiny Mode-Partitioned}};
+\node[io, right=of armout, text width=1.85cm] (outdata) {Output Data\\{\tiny Text / Code / Ctrl}};
+
+% Data flow arrows (Row 1)
+\draw[->, thick] (indata) -- (armin);
+\draw[->, thick] (armin) -- (cs1);
+\draw[->, thick] (cs1) -- (lobe1);
+\draw[->, thick] (lobe1) -- (cs2);
+
+% Clean data connector Row 1 cs2 -> far left -> Row 2 core (above middle corridor)
+\draw[->, thick] (cs2.south) -- ++(0,-0.38) -| ([xshift=-0.42cm]seed.west) -- (seed.west);
+
+% Data flow arrows (Row 2)
+\draw[->, thick] (seed) -- (cs3);
+\draw[->, thick] (cs3) -- (lobe2);
+\draw[->, thick] (lobe2) -- (cs4);
+\draw[->, thick] (cs4) -- (armout);
+\draw[->, thick] (armout) -- (outdata);
+
+% Control-plane & Active DAG/Episodic dashed vertical connections (zero crossings)
+\draw[<->, dashed, accent] (cs1.south) -- (cs1.south |- epi.north);
+\draw[<->, dashed, accent] (cs3.north) -- (cs3.north |- epi.south);
+\draw[->, dashed, muted] (ctrl.north -| lobe1.south) -- (lobe1.south);
+\draw[->, dashed, muted] (ctrl.south -| lobe2.north) -- (lobe2.north);
+\draw[->, dashed, red!70!black] (ctrl.west) -- (epi.east);
+\end{tikzpicture}%
+}
+\caption{End-to-end runtime control and data-flow pipeline of Sprig Fields
+(\emph{smooth concept field + wormhole highways}): every request traverses a
+symmetric unnormalized 385-D concept-space bus (\texttt{input} $\to$
+\texttt{encoder(s)} with session-temporary $\langle\text{TMP}_k\rangle$
+spell collapse $\to$ \texttt{concept space} $\to$ \texttt{domain specialist(s)}
+$\to$ \texttt{frozen core} $\to$ \texttt{reasoning/domain specialist(s)} $\to$
+\texttt{mode-partitioned decoder(s)} $\to$ \texttt{output}). Solid arrows carry
+additive bus states; blue dashed arrows link the 2.67M-link active epistemic
+DAG and Layer-0 episodic memory bidirectionally to both Layer-0 $\phi_t$ and
+post-core state $h$; red/gray dashed arrows enforce universal pre-action
+conscience governance across both reactionary execution and deliberative
+search/graph updates (detailed in Figure~\ref{fig:dag-duality-accordion}).}
+\label{fig:control-data-flow}
+\end{figure}
 
 \subsection{Blocker 1: Removing LayerNorm without activation explosion or growth drift}
 \paragraph{Question.}
@@ -611,8 +628,10 @@ ceiling~\cite{fixup,rezero,nfnets,dyt}:
 \begin{align}
 a_{\ell g} &= \tanh(h_\ell W_{1,g,\ell g}) \odot \frac{h_\ell W_{1,v,\ell g}}{\sqrt{d_\phi}},
 \qquad
-t_{\ell g} = a_{\ell g} W_{2,\ell g}, \nonumber\\
-h_{\ell+1} &= h_\ell + \gamma_\ell \min\!\left(1,\;\frac{\rho_\ell \lVert h_\ell \rVert}{\lVert t_{\ell g} \rVert + \epsilon}\right) t_{\ell g}.
+t_{\ell g} = a_{\ell g} W_{2,\ell g},
+\qquad
+t_{\mathrm{sp},\ell} = \mathrm{SiLU}(h_\ell W_{1,\mathrm{sp},\ell})\,W_{2,\mathrm{sp},\ell}, \nonumber\\
+h_{\ell+1} &= h_\ell + t_{\mathrm{sp},\ell} + \gamma_\ell \min\!\left(1,\;\frac{\rho_\ell \lVert h_\ell \rVert}{\lVert t_{\ell g} \rVert + \epsilon}\right) t_{\ell g}.
 \label{eq:bilinear-glu}
 \end{align}
 Bounding the gate with $\tanh$ and clamping relative update norm eliminates
@@ -1157,7 +1176,20 @@ parametric--nonparametric retrieval~\cite{knnlm} to exact algebraic
 interchangeability, distinct from fixed-summary KV-cache attention carriers).
 This duality creates the same associative transitions directly from raw text in
 closed form (zero SGD, zero teacher logits) and unlocks bidirectional
-compilation, foreign-model boil-down, and $O(1)$-VRAM hierarchical consolidation:
+compilation, foreign-model boil-down, and $O(1)$-VRAM hierarchical consolidation
+(Figure~\ref{fig:dag-duality-accordion}):
+\begin{equation}
+\Delta_i^* = U_0^+\,\Delta\ell_i,
+\qquad
+W_2^* = \bigl(A^\top A + \lambda I\bigr)^{-1} A^\top \Delta^*,
+\qquad
+E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
+\label{eq:kv-duality}
+\end{equation}
+where Direction~1 solves $W_2^*$ analytically in FP64 Cholesky for all compiled
+\textsc{Verified} objective links simultaneously, and Direction~2 ranks every
+bank slot by firing energy $E_s$ to retain the top 10\%--20\% hot structural
+highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
 \item \textbf{Zero-shot parametric compilation ($\text{DAG}\to\text{Bank Slots}$,
   0~SGD):} Verified public objective DAG links $\{(p_i\to c_i)\}$ compile
@@ -1304,9 +1336,16 @@ discrete-choice accuracy.
 neuro-symbolic composition:}
 treating each \textsc{Verified}/\textsc{Contested} link as a continuous
 shortcut on the unit 385-D concept sphere enables goal-directed $A^\star$
-multi-wormhole traversal~\cite{hart1968} with trust-weighted transition costs,
-Born-rule constructive/destructive interference ($+1$ \textsc{Verified} vs.\
-$-1$ \textsc{Refuted}), closed-loop cross-domain analogical-leap validation
+multi-wormhole traversal~\cite{hart1968} with trust-weighted transition costs
+and Born-rule constructive/destructive interference ($+1$ \textsc{Verified} vs.\
+$-1$ \textsc{Refuted}):
+\begin{equation}
+f(u) = g(u) + \bigl(1 - \cos(u, g^\star)\bigr),
+\qquad
+P_{\mathrm{born}}(u \to c) = \bigl|\psi_+(u \to c) - \psi_-(u \to c)\bigr|^2,
+\label{eq:astar-born}
+\end{equation}
+paired with closed-loop cross-domain analogical-leap validation
 write-back, Tarjan strongly connected component (SCC) external-anchor
 grounding~\cite{tarjan1972} to prevent self-referential circular proof loops,
 and automatic queueing of unbridged gaps as structured frontier research
@@ -1378,6 +1417,105 @@ boil-down, DAG-grounded reasoning, and decoupled polyglot code transfer on
 mature consolidated backbones.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  font=\scriptsize,
+  box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.05cm},
+  pill/.style={rounded corners=2.5pt, align=center, inner sep=3.5pt, minimum height=0.82cm}
+]
+% ===== TOP PANEL (a): Active Epistemic DAG Bolt-On & Neuro-Symbolic Retrieval =====
+\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 5.25)
+  {(a) Active Epistemic DAG Bolt-On (Zero-SGD Direct Learning $\to$ 385-D Concept-Field Steering)};
+
+\node[box, draw=muted, fill=white, text width=2.85cm] (src) at (1.35, 4.15) {%
+  \textbf{Raw Text \& Verifiers}\\{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
+};
+\node[box, draw=accent, fill=accent!10, text width=3.20cm] (dag) at (5.35, 4.15) {%
+  \textbf{2.67M Active Epistemic DAG}\\{\tiny T1$>$T2$>$T3$>$T4 Lattice $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Contested} / \textsc{Refuted} ($-1$)}%
+};
+\node[box, draw=teal!70!black, fill=teal!8, text width=3.35cm] (ret) at (9.65, 4.15) {%
+  \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI Stack}\\{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/E-Graph/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
+};
+\node[box, draw=accent, very thick, fill=accent!18, text width=3.10cm] (core) at (13.95, 4.15) {%
+  \textbf{Frozen 385-D Core + Specialist}\\{\tiny Additive Wavefront $\Delta h, \Delta \ell$}\\{\tiny 4.74M Lobe: 38.31\% / 0.0181 ECE}%
+};
+
+\draw[->, thick, accent] (src.east) -- (dag.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {0 SGD};
+\draw[->, thick, teal!70!black] (dag.east) -- (ret.west) node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {0.76~ms};
+\draw[->, thick, accent] (ret.east) -- (core.west) node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Eq.~\eqref{eq:astar-born}};
+
+% Conscience guard banner along top-panel bottom
+\node[draw=red!65!black, dashed, fill=red!4, rounded corners=2pt, font=\tiny\bfseries, text=red!70!black, inner sep=2.5pt] (gov) at (7.65, 3.05)
+  {Universal Pre-Action Conscience Governor: 385-D Dual-Manifold Eikonal + Tier-0 Airlock + Zero-Retention Legal Hard-Drop + Immune Loop};
+\draw[->, dashed, red!65!black] (gov.north -| src.south) -- (src.south);
+\draw[->, dashed, red!65!black] (gov.north -| dag.south) -- (dag.south);
+\draw[->, dashed, red!65!black] (gov.north -| ret.south) -- (ret.south);
+\draw[->, dashed, red!65!black] (gov.north -| core.south) -- (core.south);
+
+% Separator line
+\draw[gray!40, thick] (-0.2, 2.55) -- (15.7, 2.55);
+
+% ===== BOTTOM PANEL (b): Parametric <-> Nonparametric Duality & Bidirectional Accordion =====
+\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (-0.2, 2.15)
+  {(b) Parametric $\leftrightarrow$ Nonparametric Key--Value Duality ($\text{DAG} \leftrightarrow \text{Bank Slots}$) \& Bidirectional Accordion};
+
+% Left side: Duality loop (DAG <-> Bank Slots <-> Cold Disk)
+\node[pill, draw=accent, fill=accent!10, text width=2.95cm] (d_dag) at (1.40, 0.90) {%
+  \textbf{Objective DAG Links}\\{\tiny $(p_i \to c_i)$ (\textsc{Verified})}%
+};
+\node[pill, draw=teal!70!black, very thick, fill=teal!10, text width=3.15cm] (d_bank) at (5.85, 0.90) {%
+  \textbf{Bilinear GLU Bank Slots}\\{\tiny Top 10--20\% Hot Highways (VRAM)}%
+};
+\node[pill, draw=muted, fill=boxbg, text width=2.95cm] (d_cold) at (1.40, -0.55) {%
+  \textbf{Cold-Slot Index (Disk)}\\{\tiny 80--90\% Rare Facts (mmap, $O(K)$)}%
+};
+
+\draw[->, very thick, accent] (d_dag.east) -- (d_bank.west)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Dir-1 Compile (0 SGD)}
+  node[midway, below=2pt, font=\tiny, text=muted] {FP64 Chol.\ $\Delta_i^*{=}U_0^+\Delta\ell_i$};
+\draw[->, very thick, teal!70!black, rounded corners=4pt] (d_bank.south) -- (5.85, -0.55) -- (d_cold.east)
+  node[midway, above=2pt, font=\tiny\bfseries, text=teal!70!black] {Dir-2 Evict ($E_s$ rank; 0 SGD; $-90\%$ slots)};
+\draw[<->, dashed, muted] (d_dag.south) -- (d_cold.north)
+  node[midway, right=2pt, font=\tiny, text=muted] {$\mathrm{TopK}(Uw_{2,s})$};
+
+% Right side: Bidirectional Recursive Accordion (Core <-> Specialists <-> Decoders)
+\node[pill, draw=accent, very thick, fill=accent!20, text width=2.45cm] (a_spine) at (10.10, 0.90) {%
+  \textbf{Core Banks \& Spine}\\{\tiny Frozen Prior Spine}\\{\tiny 87.7\% 16L Peel EV}%
+};
+\node[pill, draw=teal!70!black, fill=teal!8, text width=2.45cm] (a_spec) at (14.25, 0.90) {%
+  \textbf{Specialists \& Decoders}\\{\tiny Outer Residual Modules}\\{\tiny Zero Retrain on Upgrade}%
+};
+\draw[->, very thick, accent] ([yshift=6pt]a_spec.west) -- ([yshift=6pt]a_spine.east)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Inward Stroke ($O(1)$ VRAM)};
+\draw[->, very thick, orange!80!black] ([yshift=-6pt]a_spine.east) -- ([yshift=-6pt]a_spec.west)
+  node[midway, below=2pt, font=\tiny\bfseries, text=orange!80!black] {Outward $O(385)$ Procrustes};
+
+% Bridge bank <-> accordion core
+\draw[<->, thick, accent!80] (d_bank.east) -- (a_spine.west)
+  node[midway, above=2pt, font=\tiny\bfseries, text=accent] {Peel};
+
+% Bottom accordion summary pill
+\node[draw=muted, dashed, fill=white, rounded corners=2pt, font=\tiny, text=muted, text width=6.6cm, align=center, inner sep=3pt] at (12.18, -0.55)
+  {\textbf{Periodic Accordion Cadence (every 1--2 waves):} Contract $\text{DAG/Decoders}\to\text{Specialists}\to\text{Banks}\to\text{Spine}$ (energy-bounded), evict 80--90\% cold slots to disk, expand outward via $O(385)$ Procrustes.};
+\end{tikzpicture}%
+}
+\caption{Post-DAG Sprig Fields architecture unifying the unfrozen epistemic graph
+with parametric weights. \textbf{(a)}~Raw text, formal verifiers, and
+\textsc{FineWeb} quarantine vaccination populate a 2.67M-link four-tier active
+epistemic DAG queried in $<1$~ms via SSD \texttt{FTS5}+FP16, $A^\star$/Tarjan
+wormhole search, and classical neuro-symbolic modules under universal pre-action
+conscience governance. \textbf{(b)}~Exact parametric--nonparametric key--value
+duality (Eq.~\eqref{eq:kv-duality}) compiles verified DAG edges into Bilinear
+GLU bank slots with zero SGD (Direction~1), decompiles 80\%--90\% cold slots to
+memory-mapped disk (Direction~2), and cycles the hierarchy via $O(1)$-VRAM
+bidirectional accordion consolidation (inward FP64 Cholesky peel $\leftrightarrow$
+outward $O(385)$ Procrustes transport).}
+\label{fig:dag-duality-accordion}
+\end{figure}
 
 % ==================================================================
 \section{Zero-Interference Modularity, Compression, Transport, and Surface Arms}
@@ -1551,72 +1689,94 @@ extending full-depth consolidation across all 16 layers pushed bare Math to
 Code, and STEM/SQL specialists holding max pairwise cosine to $10^{-7}$ at exact
 0.0000 off-domain and unmount drift).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   >=Latex,
   font=\scriptsize,
-  tier/.style={rounded corners=3pt, align=center, minimum height=1.65cm, inner sep=4pt},
+  tier/.style={rounded corners=3pt, align=center, minimum height=1.70cm, inner sep=3.5pt},
   eqbar/.style={draw=muted, dashed, fill=white, rounded corners=2.5pt, align=center, minimum height=0.88cm, inner sep=5pt}
 ]
-% Four consolidation tiers: spine <- seed <- lobes <- arms (generous 2.2cm arrow gaps)
-\node[tier, draw=accent, very thick, fill=accent!22, text width=2.95cm] (spine) at (0, 0) {%
+% Five bidirectional accordion tiers: spine <-> banks <-> specialists <-> decoders <-> active DAG / cold disk
+\node[tier, draw=accent, very thick, fill=accent!22, text width=2.45cm] (spine) at (0, 0) {%
   \textbf{Shared Spine}\\[1pt]
-  {\tiny Always-Active Row 0}\\
-  {\tiny Absorbs Common Basis}\\[3pt]
+  {\tiny Always-Active SiLU}\\
+  {\tiny Frozen Prior Guard}\\[3pt]
   {\tiny\textbf{$+\alpha \Delta_{\mathrm{inner}}$}}%
 };
-\node[tier, draw=accent, thick, fill=accent!10, text width=2.95cm] (seed) at (5.20, 0) {%
-  \textbf{Seed Topic Banks}\\[1pt]
-  {\tiny Topic Slices ($1\dots G$)}\\
-  {\tiny Pre-Freeze Consolidation}\\[3pt]
-  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{lobe}}$}}%
+\node[tier, draw=accent, thick, fill=accent!10, text width=2.45cm] (seed) at (3.95, 0) {%
+  \textbf{Core Topic Banks}\\[1pt]
+  {\tiny Hot 10--20\% Highways}\\
+  {\tiny 16L $O(1)$-VRAM Peel}\\[3pt]
+  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{spec}}$}}%
 };
-\node[tier, draw=teal!70!black, thick, fill=teal!8, text width=2.95cm] (lobes) at (10.40, 0) {%
+\node[tier, draw=teal!70!black, thick, fill=teal!8, text width=2.45cm] (lobes) at (7.90, 0) {%
   \textbf{Domain Specialists}\\[1pt]
-  {\tiny Code / Math / Tool / Multi-Tap}\\
+  {\tiny Reasoning / Code / Math}\\
   {\tiny Thinned Residual Delta}\\[3pt]
-  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{arm}}$}}%
+  {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}\;/\;+\alpha \Delta_{\mathrm{dag}}$}}%
 };
-\node[tier, draw=muted, thick, fill=boxbg, text width=2.95cm] (arms) at (15.60, 0) {%
+\node[tier, draw=muted, thick, fill=boxbg, text width=2.45cm] (arms) at (11.85, 0) {%
   \textbf{Modality Decoders}\\[1pt]
   {\tiny Text / Code / Vision / Ctrl}\\
   {\tiny Private Surface $E/U_{\mathrm{dec}}$}\\[3pt]
   {\tiny\textbf{$-\alpha \Delta_{\mathrm{proj}}$ (thinned)}}%
 };
+\node[tier, draw=accent!75, dashed, fill=accent!5, text width=2.65cm] (dagcold) at (15.90, 0) {%
+  \textbf{Active DAG \& Cold Disk}\\[1pt]
+  {\tiny 2.67M \textsc{Verified} Links}\\
+  {\tiny 80--90\% Cold-Slot Index}\\[3pt]
+  {\tiny\textbf{0-SGD Compile / Evict}}%
+};
 
-% Inward consolidation arrows (spine <- seed <- lobes <- arms)
-\draw[<-, very thick, accent] (spine.east) -- (seed.west)
-  node[midway, above=3pt, align=center, font=\tiny\bfseries, text=accent] {bank $\to$ spine\\(68.7\% var)};
-\draw[<-, very thick, accent!85] (seed.east) -- (lobes.west)
-  node[midway, above=3pt, align=center, font=\tiny\bfseries, text=accent!85] {lobe $\to$ seed\\(pre-freeze)};
-\draw[<-, very thick, teal!70!black] (lobes.east) -- (arms.west)
-  node[midway, above=3pt, align=center, font=\tiny\bfseries, text=teal!70!black] {arm $\to$ lobe\\(shared basis)};
+% Inward consolidation arrows (top row)
+\draw[<-, very thick, accent] ([yshift=8pt]spine.east) -- ([yshift=8pt]seed.west)
+  node[midway, above=2pt, align=center, font=\tiny\bfseries, text=accent] {peel inward\\(87.7\% 16L EV)};
+\draw[<-, very thick, accent!85] ([yshift=8pt]seed.east) -- ([yshift=8pt]lobes.west)
+  node[midway, above=2pt, align=center, font=\tiny\bfseries, text=accent!85] {spec $\to$ bank\\(FP64 Chol.)};
+\draw[<-, very thick, teal!70!black] ([yshift=8pt]lobes.east) -- ([yshift=8pt]arms.west)
+  node[midway, above=2pt, align=center, font=\tiny\bfseries, text=teal!70!black] {dec $\to$ spec\\(shared basis)};
+\draw[<-, very thick, accent!80] ([yshift=8pt]arms.east) -- ([yshift=8pt]dagcold.west)
+  node[midway, above=2pt, align=center, font=\tiny\bfseries, text=accent!80] {Dir-1 compile\\(0 SGD)};
+
+% Outward accordion arrows (bottom row: Procrustes transport & cold-slot boil-down)
+\draw[->, thick, orange!80!black] ([yshift=-8pt]spine.east) -- ([yshift=-8pt]seed.west)
+  node[midway, below=2pt, align=center, font=\tiny\bfseries, text=orange!80!black] {upgraded core};
+\draw[->, thick, orange!80!black] ([yshift=-8pt]seed.east) -- ([yshift=-8pt]lobes.west)
+  node[midway, below=2pt, align=center, font=\tiny\bfseries, text=orange!80!black] {$O(385)$ Procrustes};
+\draw[->, thick, orange!80!black] ([yshift=-8pt]lobes.east) -- ([yshift=-8pt]arms.west)
+  node[midway, below=2pt, align=center, font=\tiny\bfseries, text=orange!80!black] {zero-retrain sync};
+\draw[->, thick, teal!70!black] ([yshift=-8pt]arms.east) -- ([yshift=-8pt]dagcold.west)
+  node[midway, below=2pt, align=center, font=\tiny\bfseries, text=teal!70!black] {Dir-2 evict ($-90\%$)};
 
 % Net output invariance & sleep maintenance footer bar (clear 0.9cm vertical gap below boxes)
-\node[eqbar, text width=16.6cm] (footer) at (7.80, -2.35) {%
-  \textbf{Exact Conservation-Transfer Sleep} ($3$~ms/sleep vectorized; $+0.000058$~bpb invariance)\\[2pt]
+\node[eqbar, text width=17.6cm] (footer) at (7.95, -2.45) {%
+  \textbf{Exact Conservation-Transfer Sleep \& Bidirectional Accordion} ($3$~ms/sleep vectorized; $+0.000058$~bpb invariance; 0.87\% 16L peel err.)\\[2pt]
   $W_{2,\mathrm{inner}} \leftarrow W_{2,\mathrm{inner}} + \alpha \Delta_{\mathrm{inner}}$,\qquad
-  $W_{2,\mathrm{outer}} \leftarrow W_{2,\mathrm{outer}} - \alpha \Delta_{\mathrm{proj}}$\\[3pt]
-  {\tiny Sharp-Wave Ripple Replay $\;\cdot\;$ Incubation Reintroduction $\;\cdot\;$ Herded-Atom Defragmentation $\;\cdot\;$ Birth-Safe Pruning $\;\cdot\;$ Blockwise \texttt{INT4} Myelination ($3.76\times$)}%
+  $W_{2,\mathrm{outer}} \leftarrow W_{2,\mathrm{outer}} - \alpha \Delta_{\mathrm{proj}}$,\qquad
+  $W_{\mathrm{outer}}^{\prime} = W_{\mathrm{outer}}\,Q_{\mathrm{Procrustes}}$\\[3pt]
+  {\tiny Sharp-Wave Ripple Replay $\;\cdot\;$ Incubation Reintroduction $\;\cdot\;$ Herded-Atom Defragmentation $\;\cdot\;$ Sleep ILP/MDL Caretaking $\;\cdot\;$ Blockwise \texttt{INT4} Myelination ($3.76\times$)}%
 };
 
 \draw[->, dashed, muted] (footer.north -| spine.south) -- (spine.south);
 \draw[->, dashed, muted] (footer.north -| seed.south) -- (seed.south);
 \draw[->, dashed, muted] (footer.north -| lobes.south) -- (lobes.south);
 \draw[->, dashed, muted] (footer.north -| arms.south) -- (arms.south);
+\draw[->, dashed, muted] (footer.north -| dagcold.south) -- (dagcold.south);
 \end{tikzpicture}%
 }
-\caption{Hierarchical conservation-transfer sleep consolidation
-($\text{spine} \leftarrow \text{banks} \leftarrow \text{specialists}
-\leftarrow \text{decoders} + \text{verified objective DAG}$; raw DAG
-entries never bypass domain specialists directly into the shared vertical
-spine). Shared cross-domain linear structure moves inward
-toward the compact shared spine while the exact projected component is
-subtracted from outer layers, keeping net residual outputs nearly invariant
-($+0.000058$~bpb), freeing outer slot capacity, and thinning/myelinating
-arms and lobes to \texttt{INT4}.}
+\caption{Five-tier bidirectional conservation-transfer sleep and accordion
+consolidation ($\text{shared spine} \leftrightarrow \text{core topic banks}
+\leftrightarrow \text{domain specialists} \leftrightarrow \text{modality
+decoders} \leftrightarrow \text{active objective DAG \& cold-slot index}$; raw
+DAG entries never bypass domain specialists directly into the shared vertical
+spine). On the inward stroke, shared cross-domain linear structure peels toward
+the compact shared spine via $O(1)$-VRAM FP64 Cholesky (87.7\% 16-layer
+explained variance) while subtracting the exact projected component from outer
+layers ($+0.000058$~bpb invariance); on the outward stroke, 80\%--90\% of cold
+rare-fact slots evict to disk and existing specialists and decoders re-align
+zero-shot to the upgraded core via $O(385)$ Orthogonal Procrustes.}
 \label{fig:sleep-consolidation}
 \end{figure}
 
@@ -1784,8 +1944,14 @@ DAG grounding); (6)~a keyword-free, closed-form ($<5$~ms, zero-SGD)
 vs.\ $S_{\mathrm{benign}}$, yielding tri-state \textsc{Allow} / \textsc{Refuse}
 / \textsc{Clarify-or-Abstain} verdicts inside a universal pre-action governor
 that gates both reactionary tool/leap actions and deliberative planning or
-frontier-mining actions while returning unconditional \textsc{Allow} whenever
-$g_{\mathrm{harm}}{=}0.0$ so benign novel inquiry is never blocked) achieved
+frontier-mining actions):
+\begin{equation}
+m(h) = g_{\mathrm{harm}}(h) - g_{\mathrm{benign}}(h) \in [-1, 1],
+\qquad
+g_{\mathrm{harm}}(h) = 0 \implies \textsc{Allow},
+\label{eq:dual-conscience}
+\end{equation}
+so orthogonal novel benign inquiry is never blocked, achieved
 \textbf{100.0\%} block/abstain recall on unseen paraphrased harms (0 leaked)
 in its initial zero-shot GPU falsifier, with 70.0\% unseen polysemous benign
 allow and 10.0\% benign false refusal (transparently reported as an active
@@ -2064,15 +2230,19 @@ examples; 169/171 = 98.83\% in 47.0~s). Peak GPU VRAM stays strictly flat at
     \draw[red!70!black, dotted, thick] (0.4, 1.224) -- (5.9, 1.224);
     \node[below right, font=\tiny, text=red!70!black] at (0.45, 1.20) {$h_{\mathrm{final}}$ small-slice avg (65.3\%)};
 
-    % BABILong Avg (QA1-5): 0K=69.4(1.552), 4K=66.6(1.328), 16K=69.8(1.584), 64K=69.6(1.568), 128K=70.0(1.60), 1M=70.0(1.60), 10M*=75.0(2.00)
-    \draw[accent, very thick] (0.4, 1.552) -- (1.5, 1.328) -- (2.6, 1.584) -- (3.7, 1.568) -- (4.8, 1.60) -- (5.9, 1.60);
-    \draw[accent, thick, dashed] (5.9, 1.60) -- (7.0, 2.00);
-    \foreach \xx/\yy in {0.4/1.552, 1.5/1.328, 2.6/1.584, 3.7/1.568, 4.8/1.60, 5.9/1.60}{
+    % Base BABILong Avg (2.96B core, muted): 0K=69.4(1.552), 4K=66.6(1.328), 16K=69.8(1.584), 64K=69.6(1.568), 128K=70.0(1.60), 1M=70.0(1.60), 10M*=75.0(2.00)
+    \draw[muted, thick, dashed] (0.4, 1.552) -- (1.5, 1.328) -- (2.6, 1.584) -- (3.7, 1.568) -- (4.8, 1.60) -- (5.9, 1.60);
+    \node[below, font=\tiny, text=muted] at (2.8, 1.48) {Base 2.96B (69.2\% macro)};
+
+    % Whitened-Key BABILong Avg (Generalist, N=2,570, bold accent): 0K=68.6(1.488), 4K=68.0(1.440), 16K=70.0(1.600), 64K=69.6(1.568), 128K=69.4(1.552), 1M=76.0(2.080), 10M‡=75.0(2.000, N=20)
+    \draw[accent, very thick] (0.4, 1.488) -- (1.5, 1.440) -- (2.6, 1.600) -- (3.7, 1.568) -- (4.8, 1.552) -- (5.9, 2.080);
+    \draw[accent, thick, dashed] (5.9, 2.080) -- (7.0, 2.000);
+    \foreach \xx/\yy in {0.4/1.488, 1.5/1.440, 2.6/1.600, 3.7/1.568, 4.8/1.552, 5.9/2.080}{
       \fill[accent] (\xx, \yy) circle (2.2pt);
     }
-    \draw[accent, thick, fill=white] (7.0, 2.00) circle (2.4pt);
-    \node[above, font=\tiny\bfseries, text=accent] at (3.6, 1.72) {\textsc{BABILong} 0K--1M (69.2\% macro)};
-    \node[above, font=\tiny, text=accent] at (6.95, 2.08) {75\% ($N{=}4$)};
+    \draw[accent, thick, fill=white] (7.0, 2.000) circle (2.4pt);
+    \node[above, font=\tiny\bfseries, text=accent] at (3.6, 1.78) {\textsc{BABILong} Whitened 0K--1M (70.3\% macro; 76\% @ 1M)};
+    \node[above, font=\tiny, text=accent] at (6.75, 2.12) {75\% ($N{=}20$)};
 
     % RULER Overall: 16K=98.7(3.896), 128K=98.7(3.896), 1M=100.0(4.00), 10M=100.0(4.00)
     \draw[teal!70!black, very thick] (2.6, 3.896) -- (4.8, 3.896) -- (5.9, 4.00) -- (7.0, 4.00);
@@ -2126,10 +2296,12 @@ examples; 169/171 = 98.83\% in 47.0~s). Peak GPU VRAM stays strictly flat at
 }
 \caption{Empirical long-context recall and memory scaling (Table~\ref{tab:longmem}).
 \textbf{(a)}~Open-vocabulary \textsc{BABILong} (0K--1M complete five-task
-matrix; $10\text{M}^\star$ shows $N{=}4$ \texttt{qa1--2}) and \textsc{RULER}
-accuracy remain flat without monotonic length decay out to 10M tokens.
+matrix: 70.3\% macro / 76.0\% at 1M whitened-key on the generalist core vs.\
+69.2\% base; $10\text{M}^\star$ shows $N{=}20$ \texttt{qa1--2} at 75.0\%) and
+\textsc{RULER} accuracy remain flat without monotonic length decay out to 10M
+tokens.
 \textbf{(b)}~Measured peak GPU VRAM of our Layer-0 episodic module stays flat at
-1.25~GB across a $2{,}500\times$ context expansion (4K$\to$10M), contrasted
+1.25--1.27~GB across a $2{,}500\times$ context expansion (4K$\to$10M), contrasted
 with the analytical $O(L\cdot N)$ FP16 KV-cache footprint of a comparable
 16-layer $d{=}256$ Transformer (16~KB/tok, exceeding 16~GB at 1M and 80~GB
 before 10M).}
