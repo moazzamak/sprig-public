@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r63)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r64)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -219,7 +219,7 @@ primitives with zero dense MLP stacks and zero learned routing matrices,
 sharing one fractal building block (Figures~\ref{fig:architecture}
 and~\ref{fig:control-data-flow}). Below we specify the five core mechanisms of
 the combined backbone before elevating the active epistemic DCG and
-zero-pretraining accordion lifecycle in Section~\ref{sec:memory}.
+zero-pretraining accordion lifecycle in Section~\ref{sec:active-dag}.
 
 \begin{figure}[!htbp]
 \centering
@@ -761,119 +761,11 @@ evidence recall at 1M tokens---and reusing the identical incremental rolling-has
 state drives lossless speculative decoding~\cite{specdecode,chen2023spec,stern2018,medusa,eagle} ($4.15\times$--$4.39\times$, 186.9--200.6~tok/s on one RX 9070 XT at 100\% greedy parity).
 
 % ==================================================================
-\section{Active Epistemic DCG, Zero-Pretraining Lifecycle, Bidirectional Accordion, and 10M-Token Memory}
-\label{sec:memory}
-% ==================================================================
-\subsection{Architectural Intricacy: Why Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) beats final-layer (\texorpdfstring{$h_{\mathrm{final}}$}{h\_final}) for episodic recall}
-\paragraph{The Surprise Failure.}
-Our first long-context episodic memory module encoded streamed text chunks
-using the frozen 16-layer backbone's final hidden state $h_{\mathrm{final}}$. On
-multi-hop needle-in-a-haystack benchmarks (\textsc{BABILong}~\cite{babilong},
-built on \textsc{bAbI}~\cite{babi}, and \textsc{RULER}~\cite{ruler}), accuracy stalled near 65\% and diagnostic
-probes revealed something startling: on single-supporting-fact queries
-(\emph{``Where is Mary?''}), the true \emph{Mary} fact slot ranked
-\emph{dead last} in cosine similarity inside $h_{\mathrm{final}}$!
-
-\paragraph{Root Cause (Autoregressive Depth Collapse vs.\ Whole-Concept Input Bus).}
-Autoregressive next-token cross-entropy optimizes $h_{\mathrm{final}}$
-exclusively to align with the unembedding $U$ for token $x_{t+1}$. Across 16
-layers, deep states progressively erase earlier sentence subjects and collapse
-into a narrow anisotropic next-token prediction
-cone~\cite{ethayarajh2019,allbutthetop}. Standard subword Transformers cannot
-escape this by indexing Layer~0, because their Layer~0 consists of raw,
-uncontextualized BPE fragments---forcing them to pay an $O(L\cdot N)$
-full-layer KV-cache tax across all layers.
-
-Our additive architecture exhibits a distinct structural property: its
-\textbf{Layer-0 perceptual concept bus}
-\begin{equation}
-\phi_t = \bigl[E[x_t] \;\big|\; r_t \;\big|\; 1\bigr] \in \mathbb{R}^{385},
-\qquad
-r_t = \sum_{j=t-W}^{t-1}\softmax_j\!\left(\frac{E[x_t]^\top E[x_j]}{\sqrt{d}}\right)E[x_{j+1}],
-\label{eq:layer0-bus}
-\end{equation}
-is already \emph{whole-concept synonym-normalized} ($V=61{,}803$) and
-\emph{locally contextualized} over $W=200$ tokens, computed directly from the
-47.5~MB embedding table at \textbf{295,554~tok/s} on a single NVIDIA L4 GPU
-($9.4\times$ faster than 16-layer $h_{\mathrm{final}}$). Switching episodic
-indexing from $h_{\mathrm{final}}$ to $\phi_t$ lifted entity/relation cosine
-signal-to-noise ratio by \textbf{$10\times$--$12.1\times$}, flipping gold
-\textsc{QA1} and multi-key \textsc{NIAH} slots from last place to \#1!
-The division of labor becomes clean: \emph{Layer-0 $\phi_t$ is the fast,
-entity-preserving episodic bus; the 16-layer core backbone and specialist
-modules perform downstream reasoning and generation over recalled states.}
-
-\subsection{Flat-VRAM episodic memory module (0K--10M tokens)}
-Built strictly from native additive primitives (33.5~MB weights, zero dense
-Transformer attention, zero regexes, strict zero-shot open-vocabulary decode),
-our Layer-0 episodic memory module combines: (1)~an 8-manifold closed-form
-1-Lipschitz Union Eikonal salience gate ($\max_g \mathrm{gate}_g(\phi_t)$,
-rejecting $>99.5\%$ background prose in $O(1)$ memory with 0.0000 negative
-salience); (2)~key-only Rayleigh-gated idempotent orthogonal projection with
-asymmetric front/back pooling; (3)~a 4-hop additive residual blackboard with
-Gram-Schmidt hop deflation and chronological recency gating;
-(4)~frequency-unbiased max-slot Bayes open-vocabulary readout; and (5)~an
-intra-episode causal concept DAG strictly gated on \emph{injective unique
-anchors} ($\mathrm{df}=1$) so exact passkey, entity, and code-symbol chains
-resolve deterministically without overriding multi-hop recency.
-
-On the frozen 16-layer 2.96B-token backbone in blockwise \texttt{INT4} edge
-mode, peak GPU VRAM remains strictly flat at \textbf{1,278.3~MB (1.25~GB) from
-4K to 10,000,000 tokens}---growing by only 1.34~MB across a $2{,}500\times$
-context expansion with 0.0000 off-domain residual drift. Across \textbf{2,554
-official} zero-shot open-vocabulary \textsc{BABILong}
-(\nolinkurl{RMT-team/babilong}) examples ($n=100$/task across 0K--128K,
-$n=10$/task at 1M, plus $n=2$/task on \texttt{qa1--2} at 10M), accuracy
-exhibits \textbf{no monotonic length decay} across the complete 0K--1M
-five-task matrix: 69.4\% at 0K, a localized dip to 66.6\% at 4K (driven by
-\texttt{qa5}: 94\% $\to$ 83\%), recovering to 69.8\% at 16K, 69.6\% at 64K,
-\textbf{70.0\%} at 128K, and \textbf{70.0\%} at 1M (\texttt{qa5} = 100.0\%;
-0K--1M five-task macro mean \textbf{69.2\%}, overall $N=2{,}554$ micro accuracy
-\textbf{69.11\%}), with 3/4 (75.0\%) on the tiny-$N$ 10M slice. Adding per-hop
-FP64 Cholesky key whitening on the consolidated generalist backbone (flat
-\textbf{1.27~GB} VRAM, $N=2{,}570$) lifts the complete 0K--1M five-task macro
-mean to \textbf{70.3\%} (\textbf{76.0\%} at 1M; single-fact \texttt{qa1} mean
-$70.3\%\to 88.5\%$) and holds \textbf{75.0\%} on a $5\times$-expanded 10M slice
-($N=20$: \texttt{qa1} 10/10, \texttt{qa2} 5/10). On a matched small-slice
-ablation, Layer-0 $\phi_t$ outperformed 16-layer $h_{\mathrm{final}}$ by
-$+8.0$~pts (73.3\% vs.\ 65.3\%, $9.4\times$ faster). On 171 held-out
-\textsc{RULER} examples across 16K--10M tokens, the same module reaches
-\textbf{98.83\%} (169/171: 100.0\% on all \texttt{MK-NIAH} and 3-hop
-\texttt{VT} cells, 96.0\% on 16K/128K \texttt{S-NIAH}, and 100.0\% at 1M/10M).
-Full per-task breakdowns appear in Table~\ref{tab:longmem}.
-
-\subsection{Millisecond continual learning with live truth maintenance}
-\paragraph{Question.}
-A continual learner must absorb new facts in milliseconds without forgetting
-old knowledge---a central challenge across regularization and episodic-replay
-methods~\cite{ewc,gem,agem,packnet,pnn}, parameter-efficient adapters and
-test-time adaptation~\cite{lora,houlsby2019,sun2020ttt,wang2021tent}, and
-direct weight-space factual editing~\cite{rome,memit,mend2022}---and must \emph{update or retract} a learned fact when later
-evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone adapters struggle?
-
-On a six-domain continual-learning comparison on our frozen consolidated
-generalist backbone (unquantized 16-bit/float seed banks), sequential AdamW
-finetuning of \texttt{Qwen/Qwen2.5-0.5B} took \textbf{13,143~ms} mean per
-domain and suffered \textbf{$+2.2659$~nats} mean catastrophic forgetting across
-the six domains (up to $+3.733$~nats on medical triage and $+2.987$~nats on
-aviation air-traffic control), whereas our closed-form FP64 Cholesky episodic
-adapter bound all six domains in \textbf{9.79~ms} mean (5.45--5.90~ms
-steady-state; \textbf{$1{,}342\times$ faster}), reached \textbf{100.0\%}
-$R@1$ on every domain, and preserved exact \textbf{0.0000} forgetting and
-\textbf{0.0000} unmount drift. On the frozen 2.96B-token backbone, standalone
-parametric adapters still cannot cleanly retract superseded facts across
-sessions (scoring 58.3\% on a 3-session continual benchmark vs.\ 33.3\% bare
-backbone). Unifying the closed-form Cholesky episodic adapter with our acyclic
-epistemic/causal concept DAG~\cite{pearl2009} (exporting 13,650 train-only
-causal-PMI~\cite{levy2014} edges in 0.628~MB compressed sparse row format) and
-live \textsc{Refuted} invalidation propagation~\cite{doyle1979} lifts 3-session
-\textsc{CL-Bench}~\cite{clbench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
-forgetting, 6/6 live refutations, 1.34~GB VRAM).
-
-\subsection{Active Two-Tier Epistemic Directed Cyclic Graph (DCG), Zero-Pretraining Lifecycle, and Bidirectional Accordion}
+\section{Active Epistemic DCG and Bidirectional Accordion}
 \label{sec:active-dag}
+% ==================================================================
 
-\paragraph{Anticipated Zero-Pretraining Route and Breadth-to-Depth Corpus Selection Loop.}
+\subsection{Zero-Pretraining Lifecycle and Breadth-to-Depth Curriculum}
 Because our earlier checkpoints were built before discovering
 parametric--nonparametric key--value duality ($\text{DCG}\leftrightarrow\text{Bank
 Slots}$), zero-SGD raw-text DCG ingestion, and $O(1)$-VRAM bidirectional
@@ -940,6 +832,7 @@ matched A/B testing the full Stage-1 zero-pretraining bootstrap from random
 initialization against the SGD-bootstrapped core remains our direct next
 scheduled falsifier (Section~\ref{sec:limits}).
 
+\subsection{Active Two-Tier Epistemic DCG and Cognitive Stack}
 \paragraph{Question.}
 Classical retrieval-augmented generation~\cite{lewis2020rag} and graph-indexed
 retrieval~\cite{graphrag,hipporag} append retrieved text into a finite context
@@ -1046,7 +939,7 @@ backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
   by CSLS hubness suppression~\cite{conneau2018}) as an active refinement.
 \end{itemize}
 
-\paragraph{Parametric--nonparametric key--value transition duality ($\text{DAG}\leftrightarrow\text{Bank Slots}$) and bidirectional accordion boil-down.}
+\subsection{Parametric--Nonparametric Duality and Bidirectional Accordion}
 Mechanistic interpretability shows that standard Transformer feed-forward layers
 already behave as associative key--value memories~\cite{geva2021} operating
 along an additive residual stream~\cite{elhage2021} / discrete residual vector
@@ -1154,7 +1047,7 @@ highways in VRAM while evicting 80\%--90\% cold rare-fact slots to disk:
   $0.9948\to 0.9987$ explained variance ($0.9974\to 0.9995$ cosine).
 \end{enumerate}
 
-\paragraph{Strict hierarchical consolidation, large-scale federated DAG growth, sleep caretaking, and DAG-grounded reasoning.}
+\subsection{Federated DCG Scaling, Trust Governance, and Neuro-Symbolic Reasoning}
 Five structural mechanisms govern how active DAG knowledge scales beyond one
 session into multi-hundred-thousand-link federated graphs without corrupting the
 frozen core:
@@ -1409,6 +1302,118 @@ bidirectional accordion consolidation (inward FP64 Cholesky peel $\leftrightarro
 outward $O(385)$ Procrustes transport).}
 \label{fig:dag-duality-accordion}
 \end{figure}
+
+
+% ==================================================================
+\section{Flat-VRAM 10M-Token Episodic Memory and Continual Adaptation}
+\label{sec:memory}
+% ==================================================================
+\subsection{Why Layer-0 (\texorpdfstring{$\phi_t$}{phi\_t}) Beats Final-Layer States for Episodic Recall}
+\paragraph{The Surprise Failure.}
+Our first long-context episodic memory module encoded streamed text chunks
+using the frozen 16-layer backbone's final hidden state $h_{\mathrm{final}}$. On
+multi-hop needle-in-a-haystack benchmarks (\textsc{BABILong}~\cite{babilong},
+built on \textsc{bAbI}~\cite{babi}, and \textsc{RULER}~\cite{ruler}), accuracy stalled near 65\% and diagnostic
+probes revealed something startling: on single-supporting-fact queries
+(\emph{``Where is Mary?''}), the true \emph{Mary} fact slot ranked
+\emph{dead last} in cosine similarity inside $h_{\mathrm{final}}$!
+
+\paragraph{Root Cause (Autoregressive Depth Collapse vs.\ Whole-Concept Input Bus).}
+Autoregressive next-token cross-entropy optimizes $h_{\mathrm{final}}$
+exclusively to align with the unembedding $U$ for token $x_{t+1}$. Across 16
+layers, deep states progressively erase earlier sentence subjects and collapse
+into a narrow anisotropic next-token prediction
+cone~\cite{ethayarajh2019,allbutthetop}. Standard subword Transformers cannot
+escape this by indexing Layer~0, because their Layer~0 consists of raw,
+uncontextualized BPE fragments---forcing them to pay an $O(L\cdot N)$
+full-layer KV-cache tax across all layers.
+
+Our additive architecture exhibits a distinct structural property: its
+\textbf{Layer-0 perceptual concept bus}
+\begin{equation}
+\phi_t = \bigl[E[x_t] \;\big|\; r_t \;\big|\; 1\bigr] \in \mathbb{R}^{385},
+\qquad
+r_t = \sum_{j=t-W}^{t-1}\softmax_j\!\left(\frac{E[x_t]^\top E[x_j]}{\sqrt{d}}\right)E[x_{j+1}],
+\label{eq:layer0-bus}
+\end{equation}
+is already \emph{whole-concept synonym-normalized} ($V=61{,}803$) and
+\emph{locally contextualized} over $W=200$ tokens, computed directly from the
+47.5~MB embedding table at \textbf{295,554~tok/s} on a single NVIDIA L4 GPU
+($9.4\times$ faster than 16-layer $h_{\mathrm{final}}$). Switching episodic
+indexing from $h_{\mathrm{final}}$ to $\phi_t$ lifted entity/relation cosine
+signal-to-noise ratio by \textbf{$10\times$--$12.1\times$}, flipping gold
+\textsc{QA1} and multi-key \textsc{NIAH} slots from last place to \#1!
+The division of labor becomes clean: \emph{Layer-0 $\phi_t$ is the fast,
+entity-preserving episodic bus; the 16-layer core backbone and specialist
+modules perform downstream reasoning and generation over recalled states.}
+
+\subsection{Flat-VRAM Episodic Memory Module (0K--10M Tokens)}
+Built strictly from native additive primitives (33.5~MB weights, zero dense
+Transformer attention, zero regexes, strict zero-shot open-vocabulary decode),
+our Layer-0 episodic memory module combines: (1)~an 8-manifold closed-form
+1-Lipschitz Union Eikonal salience gate ($\max_g \mathrm{gate}_g(\phi_t)$,
+rejecting $>99.5\%$ background prose in $O(1)$ memory with 0.0000 negative
+salience); (2)~key-only Rayleigh-gated idempotent orthogonal projection with
+asymmetric front/back pooling; (3)~a 4-hop additive residual blackboard with
+Gram-Schmidt hop deflation and chronological recency gating;
+(4)~frequency-unbiased max-slot Bayes open-vocabulary readout; and (5)~an
+intra-episode causal concept DAG strictly gated on \emph{injective unique
+anchors} ($\mathrm{df}=1$) so exact passkey, entity, and code-symbol chains
+resolve deterministically without overriding multi-hop recency.
+
+On the frozen 16-layer 2.96B-token backbone in blockwise \texttt{INT4} edge
+mode, peak GPU VRAM remains strictly flat at \textbf{1,278.3~MB (1.25~GB) from
+4K to 10,000,000 tokens}---growing by only 1.34~MB across a $2{,}500\times$
+context expansion with 0.0000 off-domain residual drift. Across \textbf{2,554
+official} zero-shot open-vocabulary \textsc{BABILong}
+(\nolinkurl{RMT-team/babilong}) examples ($n=100$/task across 0K--128K,
+$n=10$/task at 1M, plus $n=2$/task on \texttt{qa1--2} at 10M), accuracy
+exhibits \textbf{no monotonic length decay} across the complete 0K--1M
+five-task matrix: 69.4\% at 0K, a localized dip to 66.6\% at 4K (driven by
+\texttt{qa5}: 94\% $\to$ 83\%), recovering to 69.8\% at 16K, 69.6\% at 64K,
+\textbf{70.0\%} at 128K, and \textbf{70.0\%} at 1M (\texttt{qa5} = 100.0\%;
+0K--1M five-task macro mean \textbf{69.2\%}, overall $N=2{,}554$ micro accuracy
+\textbf{69.11\%}), with 3/4 (75.0\%) on the tiny-$N$ 10M slice. Adding per-hop
+FP64 Cholesky key whitening on the consolidated generalist backbone (flat
+\textbf{1.27~GB} VRAM, $N=2{,}570$) lifts the complete 0K--1M five-task macro
+mean to \textbf{70.3\%} (\textbf{76.0\%} at 1M; single-fact \texttt{qa1} mean
+$70.3\%\to 88.5\%$) and holds \textbf{75.0\%} on a $5\times$-expanded 10M slice
+($N=20$: \texttt{qa1} 10/10, \texttt{qa2} 5/10). On a matched small-slice
+ablation, Layer-0 $\phi_t$ outperformed 16-layer $h_{\mathrm{final}}$ by
+$+8.0$~pts (73.3\% vs.\ 65.3\%, $9.4\times$ faster). On 171 held-out
+\textsc{RULER} examples across 16K--10M tokens, the same module reaches
+\textbf{98.83\%} (169/171: 100.0\% on all \texttt{MK-NIAH} and 3-hop
+\texttt{VT} cells, 96.0\% on 16K/128K \texttt{S-NIAH}, and 100.0\% at 1M/10M).
+Full per-task breakdowns appear in Table~\ref{tab:longmem}.
+
+\subsection{Millisecond Continual Learning with Live Truth Maintenance}
+\paragraph{Question.}
+A continual learner must absorb new facts in milliseconds without forgetting
+old knowledge---a central challenge across regularization and episodic-replay
+methods~\cite{ewc,gem,agem,packnet,pnn}, parameter-efficient adapters and
+test-time adaptation~\cite{lora,houlsby2019,sun2020ttt,wang2021tent}, and
+direct weight-space factual editing~\cite{rome,memit,mend2022}---and must \emph{update or retract} a learned fact when later
+evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone adapters struggle?
+
+On a six-domain continual-learning comparison on our frozen consolidated
+generalist backbone (unquantized 16-bit/float seed banks), sequential AdamW
+finetuning of \texttt{Qwen/Qwen2.5-0.5B} took \textbf{13,143~ms} mean per
+domain and suffered \textbf{$+2.2659$~nats} mean catastrophic forgetting across
+the six domains (up to $+3.733$~nats on medical triage and $+2.987$~nats on
+aviation air-traffic control), whereas our closed-form FP64 Cholesky episodic
+adapter bound all six domains in \textbf{9.79~ms} mean (5.45--5.90~ms
+steady-state; \textbf{$1{,}342\times$ faster}), reached \textbf{100.0\%}
+$R@1$ on every domain, and preserved exact \textbf{0.0000} forgetting and
+\textbf{0.0000} unmount drift. On the frozen 2.96B-token backbone, standalone
+parametric adapters still cannot cleanly retract superseded facts across
+sessions (scoring 58.3\% on a 3-session continual benchmark vs.\ 33.3\% bare
+backbone). Unifying the closed-form Cholesky episodic adapter with our acyclic
+epistemic/causal concept DAG~\cite{pearl2009} (exporting 13,650 train-only
+causal-PMI~\cite{levy2014} edges in 0.628~MB compressed sparse row format) and
+live \textsc{Refuted} invalidation propagation~\cite{doyle1979} lifts 3-session
+\textsc{CL-Bench}~\cite{clbench} accuracy to \textbf{100.0\%} (56.7~ms adaptation, 0.0000
+forgetting, 6/6 live refutations, 1.34~GB VRAM).
+
 
 % ==================================================================
 \section{Zero-Interference Modularity, Compression, Transport, and Surface Arms}
