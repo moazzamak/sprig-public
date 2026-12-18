@@ -28,7 +28,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r56)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r57)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -38,26 +38,33 @@ and Composing Foundation Models}
 Modern foundation models rely on nonlinear residual-stream normalization to
 stabilize deep training, yet this normalization couples every layer's
 representation through scale-dependent rescaling---blocking closed-form weight
-updates, zero-drift capacity growth, exact module isolation, and flat-memory
-long context.
+updates, zero-drift capacity growth, exact module isolation, flat-memory long
+context, and direct interchange between neural parameters and explicit knowledge.
 
 We introduce \textbf{Sprig Fields}, a LayerNorm-free \textbf{Additive Network}
-architecture in which every stage---core backbone, episodic memory, active
-epistemic graph, and detachable specialist modules---writes additively into a
-shared concept bus through projections that remain strictly linear in their
-output weights on their operating interior. Preserving this additive invariant
-unlocks closed-form linear-algebraic updates and exact superposition across
-four historically coupled challenges: organic seed-to-tree capacity growth and
-solvable pretraining, flat-VRAM long-context recall with zero KV-cache growth,
-millisecond continual learning with live fact retraction, and zero-interference
-modular composition and cross-model grafting across domains and modalities.
+architecture in which every stage---core backbone, episodic memory, an unfrozen
+\textbf{active epistemic DAG}, and detachable specialist modules---writes
+additively into a shared concept bus through projections that remain strictly
+linear in their output weights on their operating interior. Preserving this
+additive invariant makes gated bank slots and explicit DAG edges algebraic duals
+of the same non-local key--value transition, unlocking: (i)~organic
+seed-to-tree capacity growth and closed-form pretraining; (ii)~\textbf{zero-SGD,
+logit-free direct learning} from raw text, books, and verified outputs straight
+into a federated, truth-maintained concept DAG---yielding rapid, forgetting-free
+knowledge acquisition comparable to or exceeding teacher-logit distillation
+without teacher GPUs, soft logits, or gradient steps---paired with zero-SGD
+bi-directional compilation and $80\%$--$90\%$ cold-slot boil-down into a compact
+hot core; (iii)~flat-VRAM long-context episodic recall with zero KV-cache
+growth; and (iv)~zero-interference modular composition and cross-model grafting
+across domains and modalities.
 
 In initial matched active-compute controls, our additive backbone outperforms
 Dense Transformer and Sparse MoE baselines while demonstrating flat-VRAM
-episodic recall out to 10M tokens and exact zero-drift module removal;
-full-horizon matched-control re-evaluations, frontier-scale pretraining,
-frontier real-donor grafting, and post-competence safety benchmarking remain
-explicitly scoped open work.
+episodic recall out to 10M tokens, large-scale zero-SGD federated DAG
+compounding with live fact retraction, lossless cold-slot boil-down, and exact
+zero-drift module removal; full-horizon matched-control re-evaluations,
+frontier-scale pretraining, frontier real-donor grafting, and full frontier
+safety benchmarking remain explicitly scoped open work.
 \end{abstract}
 
 \vspace{0.5em}
