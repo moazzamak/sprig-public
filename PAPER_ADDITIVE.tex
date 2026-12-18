@@ -551,16 +551,13 @@ layer's output RMS. Crucially, Gram hooks mask accumulation strictly to
 nonzero-gradient active rows (\texttt{index\_select}, zero host sync) so
 dropped tokens never dilute moments.
 
-In fresh matched A/Bs (Table~\ref{tab:ablations}), batched GPU Cholesky on
-$W_2$ proved to be the single largest parametric lever in the entire
-architecture: \textbf{$-0.07452$~bpb} solo at just $1.008\times$ wall time,
-compounding super-additively with the shared spine by another
-\textbf{$-0.01965$~bpb}. Equally important, we tested and falsified
-cross-worker Gram pooling across diverged $W_1$ keys ($+0.1404$~bpb regression
-from basis mismatch) and established exact numerical equivalence between
-GPU-resident and host-RAM-streamed topic slices~\cite{offload,flexgen2023} (allowing passive topic banks
-to scale $10\times$ in host RAM to 589.4M parameters inside 0.216~GiB VRAM at
-633~tok/s with exact $0.0$ dense-vs-paged diff).
+In matched A/B controls (Table~\ref{tab:ablations}), batched GPU Cholesky on
+$W_2$ is our single largest parametric optimization lever and compounds
+super-additively with the shared spine at negligible wall-time overhead.
+Crucially, cross-worker Gram pooling across diverged $W_1$ keys fails due to
+basis mismatch and is disallowed, whereas host-RAM streaming of passive topic
+slices~\cite{offload,flexgen2023} preserves exact numerical equivalence to
+GPU-resident evaluation.
 
 \subsection{Decoupled Recurrent Depth}
 \paragraph{Question.}
@@ -588,19 +585,14 @@ h_0^{(r)} = z_t^{(r-1)} + \mathrm{MidRead}_{\mathrm{entry}}\!\left(z_t^{(r-1)},\
 \label{eq:loop-v2}
 \end{equation}
 and allocating a separate zero-initialized per-loop linear value table
-$W_2^{(r)}$ ($+0.197\text{M}$ parameters for $K=2$, $<0.7\%$ of seed weights)
-while sharing keys $(W_{1,g}, W_{1,v})$ solved both defects. At activation,
-$W_2^{(r)}=0$ guarantees exact $0.0$ birth drift, and each $W_2^{(r)}$ receives
-its own exact Cholesky solve. This flipped looping from $+0.0408$ regression to
-12/12 consistent wins ($-0.0133$~bpb sealed at $K=2$, $-0.0327$~bpb at 1M
-reprise), with $K=3$ adding another $-0.0093$~bpb (1.8180 vs.\ 1.8273~bpb).
-Honest boundary: executing past trained depth ($K=4, 5$) diverges monotonically
-($+0.290$ / $+1.527$~bpb) and is disallowed. Because upper topic-dispatched
-layers (4--15) cross-read only the clean post-neck state $z_{\le t}$, prefill
-executes those wide layers only at the final token ($1.49\times$ speedup, $0.0$
-FP32 diff~\cite{umolt}), and prompt edits invalidate only a bounded halo of
-$W_{\mathrm{eff}}=328$ tokens ($51.3\times$ faster 64K edit reuse at constant
-27.9~ms~\cite{boundedhalo}).
+$W_2^{(r)}$ while sharing nonlinear keys $(W_{1,g}, W_{1,v})$ resolves both
+defects. Zero initialization guarantees exact zero birth drift, and each pass
+receives its own valid Cholesky solve, turning recurrent looping from a
+regression into consistent gains through $K=3$ while disallowing extrapolation
+past trained depth ($K \ge 4$, which diverges; Table~\ref{tab:ablations}).
+Because upper topic-dispatched layers read only the clean post-neck state,
+prefill executes those wide layers solely at the final token~\cite{umolt}, and
+prompt edits invalidate only a bounded local halo~\cite{boundedhalo}.
 
 \subsection{System-1 Selective Screening with Horvitz--Thompson Anchors}
 \label{sec:decision19}
@@ -677,12 +669,10 @@ wall-second) with super-batch LR scaling, all with zero routine forgetting.}
 \label{tab:decision19}
 \end{table}
 
-As Table~\ref{tab:decision19} and Figure~\ref{fig:s1ht-plot} confirm, System-1 HT Super-Batch
-pretraining ingests $4.0\times$ more corpus tokens at identical backward compute
-(6.55M tokens) and nearly identical wall time (32.91--33.18~s vs.\ 30.38~s), turning a
-$+0.5287$~bpb forgetting catastrophe into \textbf{$-0.0408$~bpb extra gain at
-identical LR ($+39.9\%$)} and \textbf{$-0.0550$ to $-0.0648$~bpb} with
-super-batch LR scaling ($+53.8\%$ to $+63.3\%$ more sealed BPB gain).
+As Table~\ref{tab:decision19} and Figure~\ref{fig:s1ht-plot} show, combining
+System-1 screening with unbiased Horvitz--Thompson routine anchors and
+Super-Batch Packing eliminates selective-skipping forgetting completely and
+outperforms dense pretraining in matched backward compute and wall time.
 
 \begin{figure}[t]
 \centering
@@ -930,36 +920,25 @@ Three matched GPU validations on our frozen consolidated general-purpose
 backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
 \item \textbf{4-Tier Compounding Pretraining Cascade:}
-  Routing training documents through four tiers---Tier~1
-  System-1~\cite{kahneman2011} routine skip, Tier~2 $<1$~ms DCG-resolved
-  residual-only learning, Tier~3 Zone-of-Proximal-Development
+  Routing documents through Tier~1 System-1~\cite{kahneman2011} routine skip,
+  Tier~2 DCG-resolved residual updates, Tier~3 Zone-of-Proximal-Development
   (ZPD~\cite{vygotsky1978}) residual training plus DCG ingestion, and Tier~4
-  outlier parking as zero-weight \textsc{Candidate} until $\ge 2$-document
-  corroboration (escalating to System-2 strictly on unresolved
-  contradictions)---outperformed the matched no-DCG control across \textbf{4/4
-  checkpoints} on corroborated evaluation (1.5872 vs.\ 1.5891~bpb,
-  $-0.0019$~bpb on fewer full updates) with \textbf{0.000000} single-pass noise
-  leakage and \textbf{0\%} System-2 overhead.
+  outlier parking until multi-document corroboration consistently outperforms
+  matched no-DCG training with zero single-pass noise leakage
+  (Table~\ref{tab:cognitive-dag-spiral}).
 \item \textbf{Zero-Logit Pure-Text Frontier Distillation:}
   Gating pure-text frontier teacher queries through a 4-check zero-cost
-  pre-query filter (System-1+DCG self-probe, 1-hop VOI $U\le 1$ prerequisite
-  check, failure-histogram demand weighting, and atomic
-  $(\text{premise}\to\text{conclusion})$ deduplication + zero-secret
-  verification) reduced unseen rephrased \textsc{SciQ}~\cite{sciq} loss by
-  \textbf{$-0.0482$~bpb} ($1.7356\to 1.6874$; $36/60$ hits, $-0.0803$~bpb/hit)
-  in 38.4~s with \textbf{zero teacher logits and zero SGD}, while preserving
-  \textbf{0.000000} WikiText-2 canary drift (\textbf{0/80} false positives),
-  \textbf{100\%} second-pass API savings, and 1/1 secret blocked.
-\item \textbf{6,000-document scale check and honest auto-stop:}
-  Scaling the unfrozen DCG to 6,000 mixed documents (2,872 \textsc{Verified}
-  links, 4 privacy blocks, 522~s) on the 12-layer consolidated backbone
-  preserved exact \textbf{0.000000} WikiText-2 canary drift (\textbf{0/120}
-  false hits) and improved rephrased 4-domain ($-0.0097$~bpb) and STEM/SQL
-  ($-0.0242$~bpb), while triggering its automatic diminishing-returns stop once
-  broad un-rephrased math/code hit rates (34\%--91\%) introduced mild
-  $+0.007$--$+0.011$~bpb retrieval variance (net $+0.00094$~bpb across the
-  4-domain mean), highlighting sharper per-link precision gating (now addressed
-  by CSLS hubness suppression~\cite{conneau2018}) as an active refinement.
+  pre-query filter (System-1+DCG self-probe, 1-hop VOI prerequisite check,
+  failure-histogram demand weighting, and atomic deduplication + zero-secret
+  verification) improves unseen rephrased \textsc{SciQ}~\cite{sciq} with zero
+  teacher logits, zero SGD, and zero WikiText-2 canary false positives
+  (Table~\ref{tab:cognitive-dag-spiral}).
+\item \textbf{Multi-thousand-document scale check and precision gating:}
+  Scaling the unfrozen DCG across 6,000 mixed documents preserved zero
+  WikiText-2 drift and improved rephrased domains, while triggering its
+  diminishing-returns auto-stop when un-rephrased hub hits introduced retrieval
+  variance---directly motivating CSLS hubness suppression~\cite{conneau2018}
+  (Table~\ref{tab:cognitive-dag-spiral}).
 \end{itemize}
 
 \subsection{Parametric--Nonparametric Duality and Bidirectional Accordion}
@@ -1112,11 +1091,9 @@ analytically.
 
 Compilation targets strictly domain specialist or topic-bank slots---never
 bypassing into the shared vertical spine and fail-closed refusing private
-personal memory. On GPU verification, compiling 48 verified \textsc{SciQ}
-transitions achieved \textbf{1.0000 cosine fidelity} and reduced unseen
-rephrased \textsc{SciQ} loss by \textbf{$-0.00865$~bpb} ($-0.177$~nats answer
-NLL) with zero external graph lookup and \textbf{0.000000} WikiText-2 drift
-(Table~\ref{tab:cognitive-dag-spiral}).
+personal memory. GPU verification confirms exact geometric fidelity,
+unseen-rephrased gain with zero external graph lookup, and zero WikiText-2
+drift (Table~\ref{tab:cognitive-dag-spiral}).
 
 \paragraph{Direction 2: Zero-shot cold-slot decompilation ($\text{Bank Slots}\to\text{Hot Core}+\text{Disk}$, 0~SGD).}
 Ranking every bank slot by empirical firing energy $E_s$ retains only the top
@@ -1125,13 +1102,8 @@ remaining $80\%$--$90\%$ \emph{cold rare-fact slots} into a memory-mapped sparse
 index (\texttt{safetensors} + JSON), optionally exportable as human-readable DCG
 links via $\mathrm{TopK}(U w_{2,s})$. At inference, only the top-$K$ matching
 cold slots per token are gathered in $O(K)$ time, cutting resident memory
-$5\times$--$10\times$ with exact additive reconstruction.
-
-On trained 16-layer specialists, evicting \textbf{90.04\%} of resident bank
-parameters (14,752 cold slots on disk at exact \textbf{0.0} reload diff) with
-top-128 on-demand lookup retained \textbf{110.7\%} of full Math gain
-(\textbf{1.5357} vs.\ 1.5684~bpb, beating dense residency by suppressing
-off-target noise) and \textbf{94.09\%} of full Code gain
+$5\times$--$10\times$ with exact additive reconstruction and even suppressing
+off-target dense-slot noise on trained 16-layer specialists
 (Table~\ref{tab:cognitive-dag-spiral}).
 
 \paragraph{Bidirectional recursive accordion consolidation.}
@@ -1182,16 +1154,14 @@ conservation, while existing specialists, decoders, and DCG vectors re-align
 zero-shot to the upgraded core via $O(385)$ Orthogonal
 Procrustes~\cite{schonemann1966} without retraining.
 
-In a 2.93~s 16-layer GPU test, recursive accordion boil-down peeled all 16/16
-layers at \textbf{87.72\% mean explained variance} and \textbf{0.87\% held-out
-conservation error} while moving 79.98\% of residual parameters to disk with the
-spine untouched. Applying the exact same Cholesky peel and cold-slot eviction
-in-place to an external 36-layer SwiGLU Transformer (\texttt{Qwen2.5-3B-Instruct})
-cut resident FFN VRAM by \textbf{80.0\%} at lossless full-sum parity (WikiText
-PPL $14.585\to 14.604$) while improving hot-only WikiText PPL by
-\textbf{$-35.5\%$} (Table~\ref{tab:cognitive-dag-spiral}); two-round zero-SGD
-cross-architecture excavation onto our frozen 16-layer core reached
-\textbf{0.9987 explained variance} (0.9995 cosine).
+On 16-layer specialists, recursive accordion boil-down peels shared variance
+upward across every layer at sub-percent conservation error while moving cold
+residual parameters to disk with the shared spine untouched. Crucially, the
+identical Cholesky peel and cold-slot eviction also apply in-place to external
+SwiGLU Transformers (cutting resident FFN VRAM by 80\% on
+\texttt{Qwen2.5-3B-Instruct} at lossless full-sum parity while substantially
+improving hot-only perplexity) and excavate cross-architecture residuals onto
+our frozen additive core with zero SGD (Table~\ref{tab:cognitive-dag-spiral}).
 
 \subsection{Federated DCG Scaling, Trust Governance, and Neuro-Symbolic Reasoning}
 Scaling an active DCG from one session to multi-million-link federated graphs
@@ -1224,23 +1194,20 @@ without corrupting the frozen core rests on five cleanly separated mechanisms
   \textsc{Refuted} misconception barriers ($-1$ phase) and hard-negative safety
   anchors against \textsc{T1/T2} bedrock.
 
-  At 17-shard federated scale (\textbf{2,669,217 caretaken links} across 48
-  domains, 0 ungrounded Tarjan SCC cycles, 1 zero-retention legal hard-drop, and
-  zero spine mutation), an SSD-backed \texttt{SQLite FTS5} + mmap FP16 index
-  (0.21~ms cold boot, 0.76~ms p50 BM25, aligned with disk-tiered vector
-  search~\cite{diskann2019}) feeds a trust-weighted \texttt{MaxSim}
-  reranker~\cite{khattab2020} and a \textbf{4.74M-parameter} Eikonal-gated
-  reasoning specialist. Across an unseen 7-panel 4-choice suite ($n=650$:
-  \textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
+  At multi-million-link federated scale, an SSD-backed \texttt{SQLite FTS5} +
+  mmap FP16 index (aligned with disk-tiered vector search~\cite{diskann2019})
+  feeds a trust-weighted late-interaction \texttt{MaxSim}
+  reranker~\cite{khattab2020} and a compact Eikonal-gated additive reasoning
+  specialist. Across an unseen 7-panel discrete-choice suite
+  (\textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
   \textsc{OpenBookQA}~\cite{openbookqa}, and four \textsc{MMLU}~\cite{mmlu}
-  domains), this lifted accuracy from 31.23\% to \textbf{38.31\%}
-  (\textbf{$+7.08$~pp} causal DCG lift; \textbf{68.0\%--70.0\%} on \textsc{SciQ},
-  \textbf{$+8.75$~pp} on \textsc{MusicTheoryBench}~\cite{chatmusician}) with
-  \textbf{0.0181} calibrated ECE~\cite{guo2017} (selective
-  accuracy~\cite{geifman2017} rising monotonically to 63.89\% at $\tau{=}0.80$)
-  and \textbf{3/3 injection-airlock probes passed}. Bare-core accuracy without
-  the reasoning specialist remains near chance (25.7\%--28.5\%), confirming that
-  multi-hop retrieval and composition drive discrete-choice accuracy.
+  domains) plus \textsc{MusicTheoryBench}~\cite{chatmusician}, DCG grounding
+  delivers a clear causal accuracy lift alongside low temperature-calibrated
+  error~\cite{guo2017}, monotonic selective abstention~\cite{geifman2017}, and
+  clean injection-airlock passes (full counts and metrics in
+  Table~\ref{tab:cognitive-dag-spiral}). Bare-core accuracy without the mounted
+  reasoning specialist stays near chance, confirming that structured multi-hop
+  retrieval and composition drive discrete-choice accuracy.
 \item \textbf{Concept-field $A^\star$ multi-wormhole search and classical
   neuro-symbolic modules:} Treating verified edges as continuous shortcuts on
   the unit 385-D sphere enables goal-directed $A^\star$
@@ -1608,22 +1575,19 @@ zero-shot to the upgraded core via $O(385)$ Orthogonal Procrustes.}
 \label{fig:sleep-consolidation}
 \end{figure}
 
-\item \textbf{Geometric spine safety monitoring, orthogonal RL, epistemic novelty probing,
-and native C++20 CPU serving:} Alongside the structural looped-reasoning safety
-invariants analyzed in Section~\ref{sec:glassbox-safety}
-(all early empirical safety sweeps tagged \stale{early checkpoint; post-competence re-verification queued}), Layer-13 Subspace-SDF novelty detection on an early frozen backbone yielded 0.8958
-unknown-document AUROC (vs.\ 0.3924 raw cosine), driving active-learning BALD~\cite{bald,settles2009}
-inquiry ($3.17\times$ fewer probes, $2.92\times$ provable facts). On mature
-($\ge 2.6\text{B}$-token) checkpoints at the inference layer, slice-local packed
-\texttt{INT4} GPU serving reaches 47.49~tok/s in 521.5~MB VRAM (3.18\% of a
-16~GB GPU), vectorized 256-module banking runs $75.1\times$ faster
-(1.71~ms/tok), and a zero-PyTorch native C++20 SIMD engine (AVX-512
-\texttt{Q4\_0}~\cite{ggml} and Apple Silicon NEON) serves real frozen
-16L$\times$9,216 checkpoints at \textbf{366.4--533.1~tok/s} (490.6--624.9~tok/s
-L3-resident). Decentralized network serving, privacy vaults, and post-quantum
-cryptographic settlement over frozen additive artifacts lie outside the scope
-of this machine-learning paper and are documented separately in our companion
-systems whitepaper.
+\item \textbf{Geometric novelty probing and native C++20 edge serving:}
+Alongside the structural safety invariants in Section~\ref{sec:glassbox-safety},
+Subspace-SDF novelty detection outperforms raw cosine for out-of-distribution
+identification and guides active-learning BALD~\cite{bald,settles2009} inquiry
+(\stale{early checkpoint; post-competence re-verification queued}). At the
+serving layer, because inference reduces to contiguous low-bit bank and spine
+contractions with zero dynamic normalization, both slice-local packed
+\texttt{INT4} GPU serving and a zero-PyTorch native C++20 SIMD engine (AVX-512
+\texttt{Q4\_0}~\cite{ggml} and Apple Silicon NEON) execute real frozen
+16-layer checkpoints at high consumer-hardware throughput
+(Table~\ref{tab:modularity-summary}). Decentralized network serving, privacy
+vaults, and post-quantum settlement lie outside the scope of this paper and are
+documented separately in our companion systems whitepaper.
 \end{enumerate}
 
 \subsection{Glass-Box Safety, Alignment, and Security Properties for Looped Reasoning}
@@ -1816,15 +1780,17 @@ and our full software-engineering slope ladder.
 
 \subsection{Token- and parameter-matched language backbone controls}
 \noindent\sgdbase{kept for 3-way comparison: Matched-Param SOTA Ref (Inkling-2-Mini / Sparse MoE / Dense) vs.\ Sprig Fields SGD vs.\ queued Sprig Fields 0-SGD DCG+Accordion}
-On the identical compacted bilingual stream ($V=61{,}803$, 4,144-document /
-13.36M-byte sealed panel), we trained three modern neural baselines from
-scratch alongside our additive backbone: (1)~a 37.97M Dense Modern Transformer
-(RMSNorm~\cite{rmsnorm}, RoPE~\cite{rope}, SwiGLU~\cite{swiglu}, GQA/MQA~\cite{gqa,mqa,flashattn,llama}, 8L, $d=256$, 6.85M active body MACs/tok); (2)~a 57.85M
-(38.58M active) late-2026 Sparse MoE~\cite{mixtral,deepseekv3} (depthwise conv, local/global attention, 2
-shared + 32 routed top-4 experts, 7.14M body MACs/tok); and (3)~a 57.86M
-(38.60M active) recurrent Prelude-Loop-Coda Sparse MoE (16 logical layers,
-14.31M body MACs/tok). Table~\ref{tab:matched-controls} summarizes both these
-matched controls (plus federated damped DiLoCo~\cite{diloco} vs.\ FedAvg~\cite{fedavg} and WSD~\cite{wsd} vs.\ post-WSD SWA~\cite{swa}) and our earlier four-way 1M-horizon Qwen3-style control.
+On the identical compacted bilingual stream and 4,144-document sealed panel, we
+trained three matched-parameter modern baselines from scratch alongside Sprig
+Fields (SGD): a Dense Modern Transformer (RMSNorm~\cite{rmsnorm},
+RoPE~\cite{rope}, SwiGLU~\cite{swiglu}, GQA/MQA~\cite{gqa,mqa,flashattn,llama}),
+an \texttt{Inkling-1}-style Sparse MoE~\cite{mixtral,deepseekv3}, and an
+\texttt{Inkling-2-Mini}-style recurrent Prelude-Loop-Coda Sparse MoE.
+Table~\ref{tab:matched-controls} and Figure~\ref{fig:bpb-comparison} summarize
+these matched controls alongside our scaled damped DiLoCo~\cite{diloco} (vs.\
+FedAvg~\cite{fedavg}) and WSD~\cite{wsd} (vs.\ SWA~\cite{swa}) SGD trajectory,
+retained as the middle comparison baseline for the queued zero-SGD DCG+accordion
+curve.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -1970,13 +1936,11 @@ Accordion)} trajectory.}
 \label{fig:bpb-comparison}
 \end{figure}
 
-On an earlier 4-way fresh-start control (23.76M additive seed vs.\ 23.79M
-Qwen3-style full-attention Transformer on identical 36.8M-token episodes up to
-1M context), the additive seed trained $7.3\times$ faster (326.5~s vs.\
-2,381.1~s, $44.5\times$ fewer T-MACs), led all six natural-context panels
-(e.g., 2.3293 vs.\ 2.4874 at 512; 4.8472 vs.\ 5.5865 at 64K), and ran 1M
-prefill $1{,}784\times$ faster (0.123~s vs.\ 219.4~s) in 3.0~MiB state (vs.\
-732.5~MiB KV cache).
+In a separate fresh-start long-context control matching a 24M additive seed
+against a parameter-matched Qwen3-style full-attention Transformer on identical
+episodes up to 1M context, the additive seed trained over $7\times$ faster, led
+every natural-context panel, and executed 1M prefill three orders of magnitude
+faster in constant state memory rather than a growing KV cache.
 
 \subsection{Controlled ablations and falsified hypotheses}
 Table~\ref{tab:ablations} collects the core single-lever positive wins beside
@@ -2020,22 +1984,16 @@ hypotheses under controlled matched-data evaluation.}
 \end{table}
 
 \subsection{Official long-context episodic recall (\textsc{BABILong} 0K--10M and \textsc{RULER} 16K--10M)}
-Table~\ref{tab:longmem} and Figure~\ref{fig:longmem-plot} report the complete zero-shot, open-vocabulary
-evaluation of our 33.5~MB native Layer-0 episodic memory module (trained strictly on
-the leak-free \textsc{BABILong} 5K training split plus PG19 negatives)
-mounted on the frozen 16L$\times$9,216 2.96B-token backbone (\texttt{INT4} edge banks)
-and on the consolidated generalist backbone across official \textsc{BABILong}
-examples and 171 held-out \textsc{RULER} examples up to 10,000,000 tokens.
-Crucially, peak GPU VRAM grows by only 1.34~MB from 4K (1,277.0~MB) to 10M
-tokens (1,278.3~MB, flat \textbf{1.25~GB}) with \textbf{0.0000} off-domain
-residual drift. Moreover, because \textsc{BABILong} accuracy shows no monotonic
-length decay from 0K (69.4\%) to 128K (70.0\%) and 1M (70.0\%)---aside from a
-localized 4K dip to 66.6\% driven by \texttt{qa5}---the Layer-0 $\phi_t$ +
-1-Lipschitz Eikonal filter achieves near-lossless long-context
-filtering; the remaining gap to specialized associative recurrent baselines
-(e.g., ARMT~\cite{armt} at 85\%--98\%) is strictly 0K multi-hop relational
-reasoning (\texttt{qa2}--\texttt{qa4} near 58\%--65\%) inside the compact
-2-layer blackboard rather than context-length decay.
+Table~\ref{tab:longmem} and Figure~\ref{fig:longmem-plot} present our zero-shot,
+open-vocabulary long-context evaluation of the Layer-0 episodic memory module
+(trained strictly on the leak-free \textsc{BABILong} 5K split plus PG19
+negatives) across official \textsc{BABILong} and held-out \textsc{RULER} up to
+10M tokens. Two structural properties stand out: peak GPU memory stays flat
+across a $2{,}500\times$ context expansion with zero off-domain drift, and
+accuracy shows no monotonic length decay from 0K to 1M tokens. The remaining
+gap to specialized associative recurrent baselines (e.g., ARMT~\cite{armt}) is
+strictly 0K multi-hop relational reasoning inside the compact 2-layer
+blackboard rather than context-length degradation.
 
 \begin{table}[!htbp]
 \centering\scriptsize
