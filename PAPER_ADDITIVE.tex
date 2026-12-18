@@ -90,13 +90,14 @@ hypotheses---anchored by SHA-256 archival manifests (decentralized network
 serving, privacy vaults, and post-quantum settlement are documented separately
 in a companion systems whitepaper). Focused
 single-topic monographs derived from the contributions established and anchored
-here are in preparation. Early behavioral safety prototypes measured on
-under-trained checkpoints ($<1.7\text{B}$ tokens) remain explicitly tagged
-\stale{early checkpoint} pending post-competence re-execution, while all
-non-safety modular claims have been re-verified on mature ($\ge 2.96\text{B}$-token)
-and consolidated checkpoints; \emph{every} claim and evaluation harness in this
-report will still undergo an independent end-to-end re-audit prior to formal
-public archival release.
+here are in preparation. Because the zero-SGD DCG and bidirectional accordion
+lifecycle supersedes heavy SGD token pretraining, \textbf{all SGD-based
+pretraining, SGD-matched control, and SGD-bootstrapped-core results} are
+explicitly tagged \stale{SGD-based; re-run queued under DCG+accordion} and will
+be re-executed under the new lifecycle; early behavioral safety prototypes
+($<1.7\text{B}$ tokens) likewise remain tagged \stale{early checkpoint}.
+\emph{Every} claim and evaluation harness in this report will undergo an
+independent end-to-end re-audit prior to formal public archival release.
 \end{minipage}}
 
 \vspace{0.4em}
@@ -188,7 +189,8 @@ broader multimodal capability proofs over the shared 385-D concept bus---is
 planned next (not yet executed). Present empirical receipts span four
 controlled axes without benchmark-specific heuristics:
 \begin{enumerate}
-\item \textbf{Conservative SGD-only matched controls and slope ablations:}
+\item \textbf{Conservative SGD-only matched controls and slope ablations}
+\stale{SGD-based; re-run queued under DCG+accordion}:
 Token- and parameter-matched comparisons against Dense Modern
 Transformers~\cite{llama,olmo}, Sparse
 MoEs~\cite{moe,shazeer2017,mixtral,deepseekv3}, and recurrent
@@ -655,7 +657,8 @@ System-1 HT Super-Batch ($k=4$, 4,800 batches) & 39.32M & 9.82M & 49.66 & $-0.19
 \bottomrule
 \end{tabular}%
 }
-\caption{Controlled falsification and resolution of selective-skipping
+\caption{\stale{SGD-based; re-run queued under DCG+accordion}
+Controlled falsification and resolution of selective-skipping
 forgetting. Lower $\Delta$ is better (negative = improvement; positive =
 forgetting). System-1 shared-spine + $O(D)$ target-dot screening with
 Horvitz--Thompson (HT) routine anchors and Super-Batch Packing ingests $4.0\times$
@@ -723,7 +726,8 @@ super-batch LR scaling ($+53.8\%$ to $+63.3\%$ more sealed BPB gain).
   \node[right, font=\tiny\bfseries, text=red!70!black] at ({0.5495*\xscale + 0.08}, 0.38) {$+0.5495$};
 \end{tikzpicture}%
 }
-\caption{Empirical selective-pretraining comparison (Table~\ref{tab:decision19})
+\caption{\stale{SGD-based; re-run queued under DCG+accordion}
+Empirical selective-pretraining comparison (Table~\ref{tab:decision19})
 at matched 6.55M backward tokens (except falsified 1.31M-bwd 0\%-routine arms).
 Naive 80\% skipping and pure weight-space Gram hedging suffer severe
 catastrophic forgetting ($+0.468$ to $+0.550$~bpb), whereas System-1
@@ -1293,8 +1297,11 @@ Prose/syntax split + polyglot decoders & Consolidated & HumanEval \textbf{0.5974
 }
 \caption{Controlled evaluations of active two-tier epistemic DCG steering,
 parametric--nonparametric key--value transition duality, foreign-model
-boil-down, DCG-grounded reasoning, and decoupled polyglot code transfer on
-mature consolidated backbones.}
+boil-down, DCG-grounded reasoning, and decoupled polyglot code transfer.
+While DCG ingestion, compilation, cold-slot eviction, and accordion peeling
+require zero SGD, measurements taken atop the SGD-bootstrapped 2.96B/consolidated
+core or SGD-trained specialists/decoders are
+\stale{SGD-bootstrapped core/specialists; re-run queued under DCG+accordion}.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
 
@@ -1728,7 +1735,8 @@ Early prototypes ($<1.7\text{B}$, Table~\ref{tab:modularity-summary}) & Spine mo
 \end{tabular}%
 }
 \caption{Baseline consolidated-core runtime safety, alignment, and security
-verification receipts prior to frontier-scale adversarial red-teaming.}
+verification receipts prior to frontier-scale adversarial red-teaming
+\stale{evaluated on SGD-bootstrapped core; re-run queued under DCG+accordion}.}
 \label{tab:safety-verification}
 \end{table}
 
@@ -1775,7 +1783,8 @@ Geometric safety + Orth-RL + SDF BALD & 0.7--1.4B & 240-pair harm / OOD DCG & 0.
 \bottomrule
 \end{tabular}%
 }
-\caption{Audit summary of modular capabilities in Section~\ref{sec:modularity},
+\caption{Audit summary of modular capabilities in Section~\ref{sec:modularity}
+\stale{SGD-based specialists \& SGD-bootstrapped core; re-run queued under DCG+accordion},
 strictly separating mature ($\ge 1.7\text{B}$-token and consolidated)
 measurements from early under-trained safety prototypes queued for
 post-competence re-verification prior to public archival release.}
@@ -1799,6 +1808,7 @@ ablations (positive and falsified), official extreme-length episodic recall,
 and our full software-engineering slope ladder.
 
 \subsection{Token- and parameter-matched language backbone controls}
+\noindent\stale{SGD-based; re-run queued under DCG+accordion}
 On the identical compacted bilingual stream ($V=61{,}803$, 4,144-document /
 13.36M-byte sealed panel), we trained three modern neural baselines from
 scratch alongside our additive backbone: (1)~a 37.97M Dense Modern Transformer
@@ -1831,7 +1841,8 @@ Qwen3-4B (raw UTF-8, $W=180$ / full context) & -- & \multicolumn{2}{c}{0.7458 / 
 \bottomrule
 \end{tabular}%
 }
-\caption{Token- and parameter-matched language-modeling controls on the
+\caption{\stale{SGD-based; re-run queued under DCG+accordion}
+Token- and parameter-matched language-modeling controls on the
 4,144-document sealed bilingual panel. At the matched 6-leg horizon (50.33M
 tokens), the additive backbone leads all three matched Transformer/MoE
 baselines ($-0.1087$ to $-0.2445$~bpb) and beats the $4\times$-data 24-leg
@@ -1888,7 +1899,8 @@ Naive additive sleep (no bank subtraction) & Frozen core & Regressed \textbf{+0.
 Order-key concept re-sorter / $h_{\mathrm{final}}$ gist & EN/ZH / 200+ & 0.8\% exact restore / $-0.0012$~bpb & Replaced by pointer-copy / Layer-0 $\phi_t$\\
 \bottomrule
 \end{tabular}
-\caption{Summary of verified architectural levers and explicitly falsified
+\caption{\stale{SGD-based entries; re-run queued under DCG+accordion}
+Summary of verified architectural levers and explicitly falsified
 hypotheses under controlled matched-data evaluation.}
 \label{tab:ablations}
 \end{table}
@@ -1936,7 +1948,8 @@ Held-out \textsc{RULER} \texttt{S-NIAH} ($N=57$) & -- & -- & 96.0\% & -- & 96.0\
 \bottomrule
 \end{tabular}%
 }
-\caption{Full-split long-context episodic recall on the frozen 2.96B-token core
+\caption{\stale{evaluated on SGD-bootstrapped core; re-run queued under DCG+accordion}
+Full-split long-context episodic recall on the frozen 2.96B-token core
 (\texttt{INT4}, NVIDIA A40) and consolidated generalist core with zero KV cache
 and zero task-specific regexes. Official \textsc{BABILong} evaluates
 $n=100$/task ($n=500$/length) across 0K--128K and $n=10$/task ($n=50$) at 1M
@@ -2043,7 +2056,8 @@ examples; 169/171 = 98.83\% in 47.0~s). Peak GPU VRAM stays strictly flat at
   \end{scope}
 \end{tikzpicture}%
 }
-\caption{Empirical long-context recall and memory scaling (Table~\ref{tab:longmem}).
+\caption{\stale{evaluated on SGD-bootstrapped core; re-run queued under DCG+accordion}
+Empirical long-context recall and memory scaling (Table~\ref{tab:longmem}).
 \textbf{(a)}~Open-vocabulary \textsc{BABILong} (0K--1M complete five-task
 matrix: 70.3\% macro / 76.0\% at 1M whitened-key on the generalist core vs.\
 69.2\% base; $10\text{M}^\star$ shows $N{=}20$ \texttt{qa1--2} at 75.0\%) and
@@ -2086,7 +2100,8 @@ Stage 5 (140K tasks, 6-stage ALiBi) & 180M & 0.6626 & -- & 0.2520 & 98.2\% & 3.0
 \bottomrule
 \end{tabular}%
 }
-\caption{Decoupled SWE competence-slope ladder on the frozen 2.96B-token core
+\caption{\stale{SGD-based; re-run queued under DCG+accordion}
+Decoupled SWE competence-slope ladder on the frozen 2.96B-token core
 (which saw zero source code during pretraining). Every controlled stage beats
 matched flat-SFT on held-out \textsc{HumanEval} solution BPB while maintaining
 exact 0.0000 off-domain web drift and 7/7 hermetic repo patch hygiene.
