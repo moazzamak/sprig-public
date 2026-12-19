@@ -56,7 +56,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r81)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r82)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -939,29 +939,29 @@ mounted specialists (Table~\ref{tab:cognitive-stack}).
 \end{table}
 
 \paragraph{Empirical Verification.}
-Three matched GPU validations on our frozen consolidated general-purpose
-backbones (Table~\ref{tab:cognitive-dag-spiral}) confirm the flywheel:
+Three initial GPU pilots on consolidated backbones verified each mechanism
+before scaling to our unified 7-panel benchmark
+(Table~\ref{tab:cognitive-dag-spiral}):
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
 \item \textbf{4-Tier Compounding Pretraining Cascade:}
   Routing documents through Tier~1 System-1~\cite{kahneman2011} routine skip,
   Tier~2 DCG-resolved residual updates, Tier~3 Zone-of-Proximal-Development
   (ZPD~\cite{vygotsky1978}) residual training plus DCG ingestion, and Tier~4
-  outlier parking until multi-document corroboration consistently outperforms
-  matched no-DCG training with zero single-pass noise leakage
-  (Table~\ref{tab:cognitive-dag-spiral}).
+  outlier parking until multi-document corroboration beat matched no-DCG
+  training across 4/4 checkpoints with zero single-pass noise leakage.
 \item \textbf{Zero-Logit Pure-Text Frontier Distillation:}
   Gating pure-text frontier teacher queries through a 4-check zero-cost
   pre-query filter (System-1+DCG self-probe, 1-hop VOI prerequisite check,
   failure-histogram demand weighting, and atomic deduplication + zero-secret
-  verification) improves unseen rephrased \textsc{SciQ}~\cite{sciq} with zero
-  teacher logits, zero SGD, and zero WikiText-2 canary false positives
-  (Table~\ref{tab:cognitive-dag-spiral}).
+  verification) cut unseen rephrased \textsc{SciQ}~\cite{sciq} loss by
+  $-0.0482$~bpb with zero teacher logits, zero SGD, and 0/80 WikiText-2
+  false positives.
 \item \textbf{Multi-thousand-document scale check and precision gating:}
-  Scaling the unfrozen DCG across 6,000 mixed documents preserved zero
-  WikiText-2 drift and improved rephrased domains, while triggering its
-  diminishing-returns auto-stop when un-rephrased hub hits introduced retrieval
-  variance---directly motivating CSLS hubness suppression~\cite{conneau2018}
-  (Table~\ref{tab:cognitive-dag-spiral}).
+  Scaling the unfrozen DCG across 6,000 mixed documents preserved 0/120
+  WikiText-2 false positives and improved rephrased domains, while triggering
+  its diminishing-returns auto-stop when un-rephrased hub hits introduced
+  retrieval variance---directly motivating CSLS hubness
+  suppression~\cite{conneau2018}.
 \end{itemize}
 
 \subsection{Parametric--Nonparametric Duality and Bidirectional Accordion}
@@ -1109,9 +1109,9 @@ analytically.
 
 Compilation targets strictly domain specialist or topic-bank slots---never
 bypassing into the shared vertical spine and fail-closed refusing private
-personal memory. GPU verification confirms exact geometric fidelity,
-unseen-rephrased gain with zero external graph lookup, and zero WikiText-2
-drift (Table~\ref{tab:cognitive-dag-spiral}).
+personal memory. GPU verification confirms $1.000$ cosine geometric fidelity,
+$-0.00865$~bpb unseen-rephrased gain with zero external graph lookup, and
+$0.0000$ WikiText-2 drift.
 
 \paragraph{Direction 2: Zero-Shot Cold-Slot Decompilation ($\text{Bank Slots}\to\text{Hot Core}+\text{Disk}$, 0~SGD).}
 Ranking every bank slot by empirical firing energy $E_s$ retains only the top
@@ -1122,7 +1122,7 @@ links via $\mathrm{TopK}(U w_{2,s})$. At inference, only the top-$K$ matching
 cold slots per token are gathered in $O(K)$ time, cutting resident memory
 $5\times$--$10\times$ with exact additive reconstruction and even suppressing
 off-target dense-slot noise on trained 16-layer specialists
-(Table~\ref{tab:cognitive-dag-spiral}).
+(Table~\ref{tab:boildown-comparison}).
 
 \paragraph{Bidirectional Recursive Accordion Consolidation.}
 Across the full hierarchy ($\text{Decoders}\leftrightarrow\text{Specialists}\leftrightarrow
@@ -1179,12 +1179,13 @@ identical Cholesky peel and cold-slot eviction also apply in-place to external
 SwiGLU Transformers (cutting resident FFN VRAM by 80\% on
 \texttt{Qwen2.5-3B-Instruct} at lossless full-sum parity while substantially
 improving hot-only perplexity) and excavate cross-architecture residuals onto
-our frozen additive core with zero SGD (Table~\ref{tab:cognitive-dag-spiral}).
+our frozen additive core with zero SGD (Table~\ref{tab:boildown-comparison}).
 
 \subsection{Federated DCG Scaling, Trust Governance, and Neuro-Symbolic Reasoning}
 Scaling an active DCG from one session to multi-million-link federated graphs
 without corrupting the frozen core rests on five cleanly separated mechanisms
-(detailed metrics in Table~\ref{tab:cognitive-dag-spiral}):
+(apples-to-apples 7-panel scaling in Table~\ref{tab:cognitive-dag-spiral} and
+cold-slot boil-down in Table~\ref{tab:boildown-comparison}):
 
 \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
 \item \textbf{Bottom-up hierarchy and $O(1)$-VRAM streaming consolidation:} Raw
@@ -1253,46 +1254,59 @@ without corrupting the frozen core rests on five cleanly separated mechanisms
   from any modality can ingest directly into the DCG (full cross-modal DCG
   benchmarks are ongoing). Across independent opted-in nodes, public objective
   stores undergo zero-PII/secret rescanning and anti-poisoning cross-node quorum
-  promotion before consolidation; in a 6-node GPU validation, the coalesced
-  global DCG cut unseen \textsc{SciQ} loss by \textbf{$-0.0597$~bpb} with zero
+  promotion before consolidation; in a 6-node GPU pilot, the coalesced global
+  DCG cut unseen \textsc{SciQ} loss by \textbf{$-0.0597$~bpb} with zero
   single-node poison promoted and \textbf{0.000000} WikiText-2 drift
-  (Table~\ref{tab:cognitive-dag-spiral}; decentralized verification, targeted
-  computational veto rollback, and post-quantum protocol rules appear in our
-  companion systems whitepaper).
+  (decentralized verification, targeted computational veto rollback, and
+  post-quantum protocol rules appear in our companion systems whitepaper).
 \end{itemize}
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} L{3.6cm} L{2.1cm} Y L{3.6cm} r @{}}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\textwidth}{@{} Y r r r r r r r r r r r r @{}}
 \toprule
-DCG / Accordion Stage & Scale / Scope & Primary Measured Gain & Canary / FP / Overhead & Drift\\
+DCG Scale (Zero-SGD) & Links & No-DCG & +DCG & $\Delta$ (pp) & SciQ & ARC-C & OBQA & Hist. & Hum. & STEM & CS & ECE\\
 \midrule
-\multicolumn{5}{@{}l@{}}{\textit{(a) Active Epistemic DCG Scaling, Offline Sleep, and Grounded Reasoning (Zero-SGD Ingestion)}}\\
-\midrule
-4-tier active-DCG cascade & 4 ckpts (Consol.) & Beats no-DCG 4/4 (1.5872 vs.\ 1.5891~bpb, $-0.0019$) & 0.000000 noise leak; 0\% Sys-2 & 0.0000\\
-Zero-logit pure-text flywheel & Consol.\ core & \textbf{$-0.0482$~bpb} unseen rephrased \textsc{SciQ} ($-0.080$/hit) & \textbf{0/80} Wiki FP; 1/1 secret blocked & 0.0000\\
-6,000-doc scale check & 2,872 \textsc{Verif.} & Rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP; 4 privacy blocks & 0.0000\\
-4-phase offline DCG sleep & 12L (424~ms) & \textbf{$-0.0542$~bpb} rephrased \textsc{SciQ} (55 promo, 16 evict) & \textbf{0/80} Wiki FP; spine untouched & 0.0000\\
-6-node federated quorum DCG & 48 quorum links & \textbf{$-0.0597$~bpb} rephrased \textsc{SciQ} (40 hits) & \textbf{0} Wiki FP; 0 poison promoted & 0.0000\\
-Federated scale + T4 vacc. & \textbf{2.67M} links & 48 domains; 87 ILP, 64 MDL; 0.21~ms \texttt{FTS5} boot & 165 hard negs, 1 legal hard-drop & 0.0000\\
-DCG reasoning + \texttt{MaxSim} & 4.74M lobe & 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} 68--70\%) & ECE \textbf{0.0181}; Music $+8.75$~pp; 3/3 airlock & 0.0000\\
-\midrule
-\multicolumn{5}{@{}l@{}}{\textit{(b) Key--Value Duality ($\text{DCG}\leftrightarrow\text{Bank}$), Bidirectional Accordion Consolidation, and Foreign Boil-Down}}\\
-\midrule
-Domain-routed consolidation & Generalist A/B & Bare Math $-0.2597$, Code $-0.0628$~bpb ($>13\times$ step eff.) & Bare Wiki $-0.0022$~bpb; 93.0\% L15 EV & 0.0000\\
-Donor-key transplant $\to$ 12L & L4--L15 core & Bare Math \textbf{1.901} ($-0.343$), Code \textbf{2.495} ($-0.129$), SQL 1.794 & Bare Wiki \textbf{2.260} ($-0.0044$); 87.2~s 0-SGD & $3.7\text{e-}8$\\
-Zero-SGD vocab surgery & 61.8K$\to$58.2K & $-3{,}615$ numeric rows; $-59.7\%$ window; $-4.64$ nats & 0.0 non-num drift ($-0.00095$~bpb) & 0.0000\\
-Key--value duality + 90\% boil & 16L core & Dir-1 \textbf{$-0.00865$~bpb}; Dir-2 \textbf{$-90.04\%$} slots (87.7\% 16L peel) & 0/40 Wiki FP; 0.0 reload diff & 0.0000\\
-Foreign-model in-place boil & Qwen2.5-3B 36L & \textbf{$-80.0\%$} FFN VRAM (73.7\% peel EV); $-35.5\%$ hot PPL & $14.59{\to}14.60$ Wiki; 0.9987 excav.\ EV & 0.0188\\
+Bare Core (\texttt{v4}, no lobe) & 0 & 25.69 & -- & -- & 21.0 & 22.0 & 37.0 & 26.7 & 16.7 & 22.5 & 33.3 & 0.0155\\
+Wave 1 (4.74M lobe) & 107K & 26.31 & 32.62 & +6.31 & 37.0 & \textbf{40.0} & 31.0 & 35.6 & 33.3 & 25.0 & 24.4 & --\\
+Wave 4 (8.29M lobe) & 481K & 28.15 & 35.54 & +7.39 & 55.0 & 31.0 & 37.0 & \textbf{38.9} & 27.8 & 21.3 & \textbf{34.4} & 0.0194\\
+Wave 5 (4.74M lobe) & 555K & 26.62 & 34.77 & +8.15 & 48.0 & 38.0 & 28.0 & 35.6 & 25.6 & 32.5 & \textbf{34.4} & 0.0245\\
+Wave 12 (+\texttt{MaxSim}) & 1.22M & 30.00 & 36.00 & +6.00 & 59.0 & 29.0 & \textbf{38.0} & \textbf{38.9} & 18.9 & \textbf{33.8} & 32.2 & 0.0190\\
+\textbf{Wave 15 (Caretaken)} & \textbf{2.67M} & \textbf{31.23} & \textbf{38.31} & \textbf{+7.08} & 68.0 & 30.0 & 33.0 & 35.6 & 36.7 & \textbf{33.8} & 28.9 & \textbf{0.0181}\\
+Wave 16 (3.22M raw) & 3.22M & 28.92 & 37.69 & \textbf{+8.77} & \textbf{70.0} & 28.0 & 27.0 & 35.6 & \textbf{38.9} & \textbf{33.8} & 28.9 & 0.0260\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Focused evaluation of (a)~active epistemic DCG scaling and
-grounded reasoning and (b)~key--value duality, bidirectional accordion
-consolidation, and foreign-model boil-down. All DCG ingestion, compilation,
-eviction, and accordion peeling use zero SGD; baselines will be re-evaluated on
-the queued 0-SGD core.}
+\caption{\sgdbase{} Apples-to-apples zero-SGD DCG scaling on the identical
+650-question unseen 7-panel suite (all accuracies in \%; calibrated 10-bin
+ECE). Every link growth wave delivers $+6.0$ to $+8.8$~pp causal lift over its
+matched No-DCG ablation, while Wave~16 shows why caretaking and lobe resizing
+are required beyond 2.67M links.}
 \label{tab:cognitive-dag-spiral}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{} Y c r r r r r @{}}
+\toprule
+Model / Specialist (Zero-SGD Boil-Down) & Metric & Evicted & Full & Hot-Only & Hot+Cold $K$ & Exact $\Delta$\\
+\midrule
+Sprig 16L Math Specialist (\texttt{v6}) & bpb & 80.0\% & 1.568 & 1.750 & 1.595 & 0.00002\\
+Sprig 16L Math Specialist (\texttt{v6}) & bpb & \textbf{90.0\%} & 1.568 & 1.773 & \textbf{1.536} & 0.00005\\
+Sprig 16L Code Specialist (\texttt{v6}) & bpb & 80.0\% & 2.311 & 2.746 & 2.433 & 0.00019\\
+Sprig 16L Code Specialist (\texttt{v6}) & bpb & \textbf{90.0\%} & 2.311 & 2.663 & \textbf{2.330} & 0.00023\\
+\midrule
+Foreign \texttt{Qwen2.5-3B} (36L WikiText) & PPL & \textbf{80.0\%} & 14.59 & 164.34 & 89.77 & 0.0188\\
+Foreign \texttt{Qwen2.5-3B} (36L Math) & PPL & \textbf{80.0\%} & 5.45 & 54.25 & 18.47 & $-0.0151$\\
+\bottomrule
+\end{tabularx}
+\caption{\sgdbase{} Apples-to-apples zero-SGD cold-slot boil-down across native
+16-layer Sprig specialists (routed Full bpb vs.\ 80\%--90\% slot eviction) and
+in-place 36-layer \texttt{Qwen2.5-3B-Instruct} (80\% FFN VRAM eviction).
+Exact $\Delta$ measures Hot+Cold full-sum parity against the unboiled model
+(lower is better across all columns).}
+\label{tab:boildown-comparison}
 \end{table}
 
 
@@ -1491,7 +1505,7 @@ drills~\cite{dagger,bengio2015}. Enforcing strict prose/syntax separation
 (routing English docstrings strictly to the concept bus) lifts held-out
 HumanEval and enables lightweight C++, Rust, and TypeScript decoders to
 inherit a frozen Python-trained specialist with exact $0.000000$ cross-language
-drift (Table~\ref{tab:cognitive-dag-spiral}).
+drift (Table~\ref{tab:mode-head-comparison}).
 
 \item \textbf{Conservation-transfer and donor-key transplant consolidation:}
 Folding specialist gains inward ($\text{Decoders}\to\text{Specialists}\to\text{Core}$
@@ -1501,8 +1515,7 @@ drives a recursive compounding core spiral. Extending consolidation across all
 16 layers substantially improves bare-core Math, Code, and STEM/SQL while
 preserving bare WikiText-2, and Gram--Schmidt orthogonal composition allows
 multiple 16-layer specialists to run simultaneously at $10^{-7}$ pairwise cosine
-and $0.0000$ unmount drift (Tables~\ref{tab:cognitive-dag-spiral}
-and~\ref{tab:modularity-summary}).
+and $0.0000$ unmount drift (Table~\ref{tab:modularity-summary}).
 
 \begin{figure}[!htbp]
 \centering
@@ -1765,9 +1778,9 @@ Geometric safety + Orth-RL + BALD & 0.7--1.4B core & 240-pair / OOD & 0.9933 har
 \bottomrule
 \end{tabularx}
 \caption{\sgdbase{} Deduplicated modularity, transport, compression, and edge
-serving comparison (Section~\ref{sec:modularity}). DCG/accordion receipts appear
-in Table~\ref{tab:cognitive-dag-spiral} and dynamic mode heads in
-Table~\ref{tab:mode-head-comparison}.}
+serving comparison (Section~\ref{sec:modularity}). DCG scaling and boil-down
+appear in Tables~\ref{tab:cognitive-dag-spiral}--\ref{tab:boildown-comparison}
+and dynamic mode heads in Table~\ref{tab:mode-head-comparison}.}
 \label{tab:modularity-summary}
 \end{table}
 
@@ -2409,9 +2422,8 @@ equal-compute fixed-width control remain open.
 \item \textbf{Concept-space vocabulary cutover:} Shadow surgery with a
 256-slot session-temporary spell-register bank (coprime cyclic byte roll-up +
 closed-form FP64 affine ridge~\cite{ridge} alignment) cleanly prunes 3,615
-numeric clutter rows with zero non-numeric hidden drift
-(Table~\ref{tab:cognitive-dag-spiral}), and awaits atomic cutover at the next
-consolidation wave boundary.
+numeric clutter rows with zero non-numeric hidden drift, and awaits atomic
+cutover at the next consolidation wave boundary.
 \item \textbf{Post-competence safety red-teaming and pre-release audit:} While
 all non-safety modular claims have been verified on mature consolidated cores
 (Table~\ref{tab:modularity-summary}), reducing the initial 10\% polysemous
