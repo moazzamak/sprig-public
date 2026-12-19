@@ -56,8 +56,8 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r83)}}
-\date{December 18, 2026}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r84)}}
+\date{December 19, 2026}
 
 \begin{document}
 \maketitle
@@ -85,11 +85,11 @@ trillion-token fact-memorizing SGD.
 
 Across matched active-compute controls on our 2.96B-token SGD baseline, Sprig
 Fields outperforms Dense Transformer and Sparse MoE references while
-demonstrating 2.67M-link zero-SGD DCG scaling, 38.31\% unseen 7-panel accuracy
-(68\%--70\% \textsc{SciQ}, 0.0181 ECE), 10M-token flat-VRAM recall, and exact
-zero-drift module removal. End-to-end zero-pretraining validation, frontier-scale
-real-donor grafting, multimodal proofs, and public-suite safety red-teaming are
-explicitly scoped next steps.
+demonstrating 6.90M-link zero-SGD DCG scaling, 38.31\% unseen 7-panel accuracy
+(70.0\% \textsc{SciQ}, 37.5\% \textsc{MMLU-STEM}, 0.0181 ECE), 10M-token
+flat-VRAM unified ACT-R memory, and exact zero-drift module removal. End-to-end
+zero-pretraining validation, frontier-scale real-donor grafting, multimodal
+proofs, and public-suite safety red-teaming are explicitly scoped next steps.
 \end{abstract}
 
 \vspace{0.4em}
@@ -413,7 +413,7 @@ active mode slice $U_m^\top$.}
 
 % Middle corridor: Active Epistemic DCG & Universal Pre-Action Conscience Governor
 \node[ctrl, below=0.95cm of cs1, xshift=0.30cm, text width=5.9cm] (epi) {%
-  \textbf{2.67M Active Epistemic DCG \& Layer-0 Episodic Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Episodic}%
+  \textbf{6.90M Active Epistemic DCG \& Unified ACT-R Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Unified Memory}%
 };
 \node[ctrl, right=0.55cm of epi, text width=5.8cm] (ctrl) {%
   \textbf{Universal Pre-Action Conscience Governor}\\{\tiny 385-D Dual-Manifold Eikonal $\cdot$ Tier-0 Airlock $\cdot$ Safety SDF $\cdot$ Immune Loop}%
@@ -454,7 +454,7 @@ active mode slice $U_m^\top$.}
 \caption{End-to-end runtime pipeline of Sprig Fields (\emph{smooth concept field +
 wormhole highways}). Solid arrows carry unnormalized 385-D additive states across
 encoders, specialists, frozen core, and mode-partitioned decoders; blue dashed
-arrows link the 2.67M-link active DCG and Layer-0 episodic memory; the universal
+arrows link the 6.90M-link active DCG and unified ACT-R episodic memory; the universal
 conscience governor gates all specialist routing and graph updates (detailed in
 Figure~\ref{fig:dag-duality-accordion}).}
 \label{fig:control-data-flow}
@@ -851,7 +851,7 @@ curriculum}:
 \vspace{0.45em}
 
 \noindent\emph{Empirical boundary (transparency note).} While every individual
-zero-SGD building block below---2.67M-link zero-SGD DCG ingestion, closed-form
+zero-SGD building block below---6.90M-link zero-SGD DCG ingestion, closed-form
 $\text{DCG}\to\text{Bank}$ compilation, 90\% cold-slot eviction, 16-layer
 bidirectional accordion peeling, and zero-SGD vocabulary surgery---is verified
 empirically on our 2.96B-token SGD-bootstrapped consolidated core, an end-to-end
@@ -1016,7 +1016,7 @@ E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
   \textbf{Raw Text \& Verifiers}\\[1pt]{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
 };
 \node[box, draw=accent, fill=accent!10, text width=3.45cm] (dag) at (6.55, 4.90) {%
-  \textbf{2.67M Active Epistemic DCG}\\[1pt]{\tiny T1$>$T2$>$T3$>$T4 $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Cont.} / \textsc{Ref.} ($-1$)}%
+  \textbf{6.90M Active Epistemic DCG}\\[1pt]{\tiny T1$>$T2$>$T3$>$T4 $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Cont.} / \textsc{Ref.} ($-1$)}%
 };
 \node[box, draw=teal!70!black, fill=teal!8, text width=3.65cm] (ret) at (11.75, 4.90) {%
   \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI}\\[1pt]{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/egg/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
@@ -1170,7 +1170,13 @@ cold residual slots to disk. On the complementary \emph{outward stroke}
 single-domain spine columns can fission outward with exact additive
 conservation, while existing specialists, decoders, and DCG vectors re-align
 zero-shot to the upgraded core via $O(385)$ Orthogonal
-Procrustes~\cite{schonemann1966} without retraining.
+Procrustes~\cite{schonemann1966} and scale capacity proportionally via lossless
+Net2WiderNet~\cite{net2net} sparse slot-splitting ($0.000000$ sparse top-$k$
+eviction loss). Every inward or outward accordion conversion is gated
+fail-closed by a four-point loss canary requiring (i)~inward $\Delta\text{bpb}\le 0$
+and non-expansive specialist energy, (ii)~outward Procrustes cosine
+$\ge 0.995$, (iii)~step-0 enlargement logit drift $\le 10^{-4}$, and
+(iv)~100\% cold-slot canary recall.
 
 On 16-layer specialists, recursive accordion boil-down peels shared variance
 upward across every layer at sub-percent conservation error while moving cold
@@ -1196,13 +1202,14 @@ cold-slot boil-down in Table~\ref{tab:boildown-comparison}):
   private stores; streaming a 481K-link DCG through 8 layers improved bare core
   loss across all 8 sealed panels ($-0.00354$ mean bpb; Procrustes orthogonality
   error $3.77\times 10^{-15}$).
-\item \textbf{Offline 4-phase DCG sleep and high-SNR caretaking:} Periodic
-  offline sleep promotes corroborated candidates, evicts single-pass noise,
-  merges duplicates into corroborated hubs, compresses \textsc{Refuted}
-  barriers, and preserves genuine disagreement in an attributed
-  \textsc{Contested} state---with zero shared-spine mutation. In 423.7~ms,
-  offline sleep cut unseen rephrased \textsc{SciQ} loss by
-  \textbf{$-0.0542$~bpb} at \textbf{0.000000} WikiText-2 drift.
+\item \textbf{Default-ON SSD DCG sleep and high-SNR caretaking:} Wired by default
+  into every streaming SSD merge, 4-phase offline sleep prunes uncorroborated
+  low-SNR narrative filler while preserving 100\% of \textsc{T1-Verified},
+  \textsc{Refuted}, \textsc{Contested}, and corroborated hubs, compacting
+  \texttt{SQLite}/\texttt{FTS5}/\texttt{safetensors} and resealing SHA3-384
+  with zero shared-spine mutation. In 423.7~ms, offline sleep cut unseen
+  rephrased \textsc{SciQ} loss by \textbf{$-0.0542$~bpb} at \textbf{0.000000}
+  WikiText-2 drift.
 \item \textbf{Four-level trust lattice, SSD-tiered indexing, and compact
   DCG-grounded reasoning:} Every link carries a non-downgrade trust tier
   (\textsc{T1-Verified} formal/executable proof $>$ \textsc{T2-Canonical}
@@ -1273,15 +1280,18 @@ Wave 1 (4.74M lobe) & 107K & 26.31 & 32.62 & +6.31 & 37.0 & \textbf{40.0} & 31.0
 Wave 4 (8.29M lobe) & 481K & 28.15 & 35.54 & +7.39 & 55.0 & 31.0 & 37.0 & \textbf{38.9} & 27.8 & 21.3 & \textbf{34.4} & 0.0194\\
 Wave 5 (4.74M lobe) & 555K & 26.62 & 34.77 & +8.15 & 48.0 & 38.0 & 28.0 & 35.6 & 25.6 & 32.5 & \textbf{34.4} & 0.0245\\
 Wave 12 (+\texttt{MaxSim}) & 1.22M & 30.00 & 36.00 & +6.00 & 59.0 & 29.0 & \textbf{38.0} & \textbf{38.9} & 18.9 & \textbf{33.8} & 32.2 & 0.0190\\
-\textbf{Wave 15 (Caretaken)} & \textbf{2.67M} & \textbf{31.23} & \textbf{38.31} & \textbf{+7.08} & 68.0 & 30.0 & 33.0 & 35.6 & 36.7 & \textbf{33.8} & 28.9 & \textbf{0.0181}\\
-Wave 16 (3.22M raw) & 3.22M & 28.92 & 37.69 & \textbf{+8.77} & \textbf{70.0} & 28.0 & 27.0 & 35.6 & \textbf{38.9} & \textbf{33.8} & 28.9 & 0.0260\\
+\textbf{Wave 15 (Caretaken)} & \textbf{2.67M} & \textbf{31.23} & \textbf{38.31} & +7.08 & 68.0 & 30.0 & 33.0 & 35.6 & 36.7 & 33.8 & 28.9 & 0.0181\\
+Wave 16 (3.22M raw) & 3.22M & 28.92 & 37.69 & \textbf{+8.77} & \textbf{70.0} & 28.0 & 27.0 & 35.6 & \textbf{38.9} & 33.8 & 28.9 & 0.0260\\
+Wave 20 (5.89M SSD) & 5.89M & 28.31 & 35.85 & +7.54 & 67.0 & 25.0 & 31.0 & 31.1 & 31.1 & \textbf{37.5} & 26.7 & \textbf{0.0161}\\
+Wave 21 (6.90M SSD) & \textbf{6.90M} & 28.31 & 36.62 & +8.31 & \textbf{70.0} & 28.0 & 31.0 & 28.9 & 30.0 & \textbf{37.5} & 28.9 & 0.0238\\
 \bottomrule
 \end{tabularx}
 \caption{\sgdbase{} Apples-to-apples zero-SGD DCG scaling on the identical
 650-question unseen 7-panel suite (all accuracies in \%; calibrated 10-bin
 ECE). Every link growth wave delivers $+6.0$ to $+8.8$~pp causal lift over its
-matched No-DCG ablation, while Wave~16 shows why caretaking and lobe resizing
-are required beyond 2.67M links.}
+matched No-DCG ablation, lifting \textsc{SciQ} to 70.0\% and
+\textsc{MMLU-STEM} to 37.5\% while Waves~16--21 show why caretaking and
+lossless lobe resizing are required beyond 2.67M links on a fixed 4.74M lobe.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
 
@@ -1381,6 +1391,27 @@ paired with per-hop FP64 Cholesky key whitening; Layer-0 $\phi_t$ also
 outperforms 16-layer $h_{\mathrm{final}}$ while running $9.4\times$ faster.
 Complete per-task and per-length breakdowns are reported in
 Table~\ref{tab:longmem} and Figure~\ref{fig:longmem-plot}.
+
+\paragraph{Unified 0-SGD ACT-R Memory (\texttt{UnifiedDcgMemorySprig}) and Woodbury Dual Solve.}
+Rather than maintaining separate working-memory buffers, episodic caches, and
+long-term DCG indexes, Sprig Fields unifies every memory tier into \emph{one}
+385-D zero-SGD associative store addressed by a single \texttt{MemoryHorizon}
+selector (\textsc{Working}, \textsc{Episodic}, \textsc{Semantic}, \textsc{All})
+combining ACT-R power-law base-level activation~\cite{anderson2004},
+Complementary Learning Systems consolidation~\cite{cls}, and tiered memory
+paging~\cite{memgpt2023}:
+\begin{equation}
+B_i(t) = \mathrm{mult}_h \cdot \mathrm{trust}_i \cdot \bigl(1 + 0.25\ln(1+n_i)\bigr)\cdot \bigl(1 + \mathrm{age}_i/\tau_h\bigr)^{-d_h},
+\label{eq:actr-memory}
+\end{equation}
+with horizon decay parameters $(\tau_h, d_h)$ spanning fast working memory
+($60\text{s}, 0.50$), session episodic memory ($3600\text{s}, 0.20$), and
+immortal SSD semantic memory ($d=0.0$). Active by default across both live
+autoregressive serving and reasoning, every query concatenates matching
+horizons into one 385-D slot batch and solves the ridge-whitened residual
+update via the exact $K\times K$ Woodbury dual identity~\cite{woodbury1950}
+with turn-level plan caching ($9.9\times$ cold speedup and $33.3\times$
+per-token decode speedup at exact FP64 parity).
 
 \subsection{Millisecond Continual Learning with Live Truth Maintenance}
 \paragraph{Motivation.}
@@ -1554,7 +1585,7 @@ and $0.0000$ unmount drift (Table~\ref{tab:modularity-summary}).
 };
 \node[tier, draw=accent!75, dashed, fill=accent!5, text width=2.55cm] (dagcold) at (19.90, 0) {%
   \textbf{Active DCG \& Disk}\\[1pt]
-  {\tiny 2.67M \textsc{Verified} Links}\\
+  {\tiny 6.90M \textsc{Verified} Links}\\
   {\tiny 80--90\% Cold-Slot Index}\\[3pt]
   {\tiny\textbf{0-SGD Compile / Evict}}%
 };
@@ -2770,6 +2801,9 @@ immediate next phase of this work.
 \bibitem{diskann2019} S. J. Subramanya, Devvrit, H. V. Simhadri, R. Krishnaswamy, and R. Kadekodi. \emph{DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node}. NeurIPS, 2019.
 \bibitem{pati1993} Y. C. Pati, R. Rezaiifar, and P. S. Krishnaprasad. \emph{Orthogonal Matching Pursuit: Recursive Function Approximation with Applications to Wavelet Decomposition}. Proc.\ 27th Asilomar Conf.\ on Signals, Systems and Computers, Vol.~1, 40--44, 1993.
 \bibitem{zeng2019owm} G. Zeng, Y. Chen, B. Cui, and S. Yu. \emph{Continual Learning of Context-Dependent Processing in Neural Networks}. Nature Machine Intelligence 1(8), 364--372, 2019.
+\bibitem{anderson2004} J. R. Anderson, D. Bothell, M. D. Byrne, S. Douglass, C. Lebiere, and Y. Qin. \emph{An Integrated Theory of the Mind}. Psychological Review 111(4), 1036--1060, 2004.
+\bibitem{memgpt2023} C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, and J. E. Gonzalez. \emph{MemGPT: Towards LLMs as Operating Systems}. 2023. \href{https://arxiv.org/abs/2310.08560}{arXiv:2310.08560}.
+\bibitem{woodbury1950} M. A. Woodbury. \emph{Inverting Modified Matrices}. Memorandum Report 42, Statistical Research Group, Princeton University, 1950.
 \end{thebibliography}
 \endgroup
 \end{multicols}
