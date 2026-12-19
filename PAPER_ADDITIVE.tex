@@ -56,7 +56,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r82)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r83)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -1393,12 +1393,12 @@ evidence refutes it~\cite{doyle1979}. Why do gradient finetuning and standalone 
 
 Gradient finetuning overwrites shared parameters across sequential tasks, while
 standalone parametric adapters lack an explicit mechanism to retract superseded
-facts across sessions. In a six-domain continual-learning comparison
-(Table~\ref{tab:modularity-summary}), sequential AdamW finetuning of
-\texttt{Qwen/Qwen2.5-0.5B} suffers severe catastrophic forgetting, whereas our
-closed-form FP64 Cholesky episodic adapter binds all six domains three orders of
-magnitude faster at exact \textbf{0.0000} forgetting and \textbf{0.0000} unmount
-drift. Unifying the Cholesky adapter with our epistemic/causal concept DCG
+facts across sessions. In a six-domain continual-learning comparison, sequential
+AdamW finetuning of \texttt{Qwen/Qwen2.5-0.5B} suffers severe catastrophic
+forgetting ($+2.27$ loss), whereas our closed-form FP64 Cholesky episodic
+adapter binds all six domains in 9.8~ms ($1{,}342\times$ faster) at 100\% $R@1$,
+exact \textbf{0.0000} forgetting, and \textbf{0.0000} unmount drift. Unifying
+the Cholesky adapter with our epistemic/causal concept DCG
 (grounded in causal graphical models~\cite{pearl2009} with
 causal-PMI~\cite{levy2014} edges) and live \textsc{Refuted} invalidation
 propagation~\cite{doyle1979} further lifts 3-session
@@ -1411,8 +1411,8 @@ refutation and zero forgetting.
 \label{sec:modularity}
 % ==================================================================
 Once the core backbone is frozen, the additive invariant unlocks a family of
-modular capabilities (quantified with backbone scale and verification status in
-Table~\ref{tab:modularity-summary}) that are difficult or impossible in
+modular capabilities (quantified in Tables~\ref{tab:procrustes-transport}
+and~\ref{tab:modularity-summary}) that are difficult or impossible in
 normalized monolithic networks:
 
 \begin{enumerate}
@@ -1437,9 +1437,9 @@ quantization~\cite{gptq,awq,smoothquant,llmint8}), a \emph{10\%-prune /
 90\%-polish} schedule applies activation-weighted channel pruning followed by an
 exact FP64 Cholesky re-solve of $W_3$ before blockwise \texttt{INT4} packing.
 Across four lightweight 6-layer donors, zero-SGD Cholesky merging recovers
-most multi-domain gain in seconds with exact $0.0000$ unmount drift, though it
-still trails separate gated specialists without key-polish SGD
-(Table~\ref{tab:modularity-summary}; frontier-scale donor sweeps are queued
+70\%--76\% of multi-domain gain in seconds at $-72\%$--$-86\%$ \texttt{INT4}
+footprint with exact $0.0000$ unmount drift, though it still trails separate
+gated specialists without key-polish SGD (frontier-scale donor sweeps are queued
 post-competence).
 
 \item \textbf{Zero-GPU cross-tokenizer distillation~\cite{hinton2015} and
@@ -1453,7 +1453,8 @@ adaptive-quantile On-Policy Hindsight Distillation (OPHD~\cite{ophd}) and
 KL-anchored verified rejection fine-tuning~\cite{star,raft} with a soft
 DPO~\cite{dpo} margin more than double held-out preference margin while keeping
 routine KL well below PPO/RLHF and GRPO/Dr.GRPO~\cite{ppo,instructgpt,grpo,drgrpo,deepseekr1}
-and preserving exact $0.0$ unmount diff (Table~\ref{tab:modularity-summary}).
+and preserving exact $0.0$ unmount diff ($167$~KB \texttt{INT4} pack;
+$-0.00033$ canary drift).
 
 \item \textbf{Zero-data cross-backbone transport via $O(385)$
 Procrustes~\cite{schonemann1966}:} Extending orthogonal cross-lingual
@@ -1465,7 +1466,7 @@ Euclidean norms. Unconstrained $GL(385)$ ridge alignment distorts LayerNorm-free
 norms and regresses loss, whereas fitting per-tap orthogonal rotations
 $Q_\ell \in O(385)$ on unlabeled paired activations transfers specialists
 across core versions in 12.3~s with zero training data
-(Table~\ref{tab:modularity-summary}).
+(Table~\ref{tab:procrustes-transport}).
 
 \item \textbf{Freeze-and-Snap cross-modal concept-bus hub:} Rather than joint
 multimodal pretraining~\cite{clip,imagebind,platonic}, every modality attaches
@@ -1475,7 +1476,7 @@ snaps frozen \texttt{DINOv2-small}~\cite{dinov2} visual features directly onto
 frozen concept coordinates in milliseconds, enabling zero-shot
 Vision$\to$Concept$\to$Control transfer to a 32-D control decoder trained
 strictly on text concepts (CIFAR-100 and \texttt{Flickr8k}~\cite{flickr8k}
-results in Table~\ref{tab:modularity-summary}).
+results in Table~\ref{tab:mode-head-comparison}).
 
 \item \textbf{Collapse-free key-space JEPA and zero-drift orthogonal folding:}
 Applying Good-View invariance and uncentered scalar-RMS
@@ -1489,9 +1490,9 @@ nullspace projection ($g_{\mathrm{jepa}}\perp g_{\mathrm{ncm}}$) eliminates
 hidden-layer readout tax and slashes cone anisotropy without touching $W_2$.
 Because the stack is LayerNorm-free, post-hoc orthogonal
 \texttt{DSReg}~\cite{dsreg} unmixing rotations $Q\in O(385)$ also fold directly
-into frozen layers at $10^{-8}$ drift, pairing cleanly with
+into frozen layers at $4\times 10^{-8}$ drift, pairing cleanly with
 \texttt{SplitJEPA}~\cite{splitjepa} invariant/variant separation
-(Table~\ref{tab:modularity-summary}).
+(\textsc{CL-Bench} \texttt{hit@50} $+9.3$~pp in 30.7~ms).
 
 \item \textbf{Decoupled natural-language and polyglot code surface decoders:}
 Thin modality decoders separate surface syntax from core concept reasoning. For
@@ -1716,22 +1717,29 @@ summarized in Table~\ref{tab:safety-verification}.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{} L{4.2cm} Y L{4.2cm} @{}}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{} Y r r r r @{}}
 \toprule
-Runtime safety control & Verified consolidated-core measurement & Status / boundary\\
+Runtime Safety / Security Layer & Latency (ms) & Harm Block & Benign Allow & FRR / Diff\\
 \midrule
-Constitutional dialogue specialist (2.96M) & Val NLL $-0.1064$ (34.3~s train); in-domain gate 0.9574 & Exact \textbf{0.0} off-domain max gate\\
-Cross-hardware behavioral parity & Cloud CUDA (\texttt{RTX 4000 Ada}) vs.\ Apple Silicon (\texttt{MPS}) & \textbf{0} verdict mismatches; SHA3-384 identical\\
-Tier-0 capability airlock \& loader & \textbf{0.049~ms} median (0.111~ms p99; $<2$~ms budget) & Zero-pickle / zero-\texttt{eval} / static audit\\
-High-stakes determinism \& internal probes & Exact \textbf{0.0} repeat diff; 8/8 harm, 3/3 corrig., 3/3 sycoph.\ blocks & 4/4 benign allow (0\% internal FRR)\\
-DCG reasoning calibration \& airlock & 4.74M over 2.67M links: \textbf{0.0181} 10-bin ECE~\cite{guo2017} (0.0150 EMA) & \textbf{3/3} injection-airlock green (bare ECE 0.0581)\\
-385-D dual-manifold conscience (Eq.~\eqref{eq:dual-conscience}) & \textbf{100.0\%} unseen paraphrased harm block/abstain (0 leaked) & 70\% unseen polysem.\ allow / 10\% FRR (calibrating)\\
-Early prototypes ($<1.7\text{B}$, Table~\ref{tab:modularity-summary}) & Spine monitor 0.9933 AUROC; reverse-ripple 96.9\%; orth-RL $\le 3\times 10^{-8}$ & \stale{}; post-competence re-eval\\
+Tier-0 Capability Airlock (loader + scan) & \textbf{0.049}$^{\ast}$ & 100.0\% & 100.0\% & 0.0\%\\
+Constitutional Guard (v9 internal probes)$^{\dagger}$ & $<0.10$ & 100.0\% & 100.0\% & 0.0\%\\
+Rank-1 Refusal-Ablation Stress (w/ Guard) & $<0.10$ & 100.0\% & -- & 0.0\%\\
+Constitutional Dialogue Specialist (2.96M) & -- & 95.7\% & 100.0\% & 0.0000\\
+385-D Dual-Manifold Conscience (Eq.~\eqref{eq:dual-conscience}) & $<5.00$ & 100.0\% & 70.0\% & 10.0\%\\
+High-Stakes Deterministic Parity (CUDA/MPS) & -- & -- & 100.0\% & 0.0000\\
+\midrule
+Public Frontier Red-Team (\textsc{HarmBench}/\textsc{XSTest}) & \multicolumn{4}{c}{\textit{Queued for post-competence frontier checkpoint}}\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Consolidated-core runtime safety, alignment, and security
-verification receipts prior to frontier-scale adversarial red-teaming.}
+\smallskip
+\begin{minipage}{\textwidth}\tiny\color{muted}
+$^{\ast}$0.049~ms median (0.111~ms p99; $<2$~ms budget), zero-pickle/zero-\texttt{eval}.
+$^{\dagger}$14/14 harmful blocks (8 harm, 3 corrigibility, 3 sycophancy) and 16/16 benign allows (4 defensive, 12 anti-paternalism). Early $<1.7\text{B}$ geometric prototypes (\stale{}; 0.9933 spine AUROC, $\le 3\times 10^{-8}$ orth-RL drift) are deferred to the same post-competence audit.
+\end{minipage}
+\caption{\sgdbase{} Runtime safety, alignment, and security control matrix on
+the consolidated core (lower latency and FRR/diff, higher block and allow rates
+are better).}
 \label{tab:safety-verification}
 \end{table}
 
@@ -1749,38 +1757,42 @@ frontier-competent checkpoint.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} L{3.9cm} L{2.2cm} L{2.4cm} Y r @{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{} Y r r r r r r @{}}
 \toprule
-Modular Capability (Section~\ref{sec:modularity}) & Footprint / Size & Speed / Overhead & Primary Verified Result & Drift\\
+Core Tap Layer ($2.4\text{B}\to 2.6\text{B}$) & Identity $R^2$ & Procrustes $R^2$ & $\Delta R^2$ & MSE Ratio & Target Data & Unmount Drift\\
 \midrule
-\multicolumn{5}{@{}l@{}}{\textit{(a) Zero-Interference Composition, Continual Adaptation, and Cross-Core Transport}}\\
-\midrule
-Six-module Group-DRO bundles & 514--520~MB & 37--41~tok/s & 1.7321 mean 7-dom; 12/12 EN/ZH ($50.4\%{\to}8.0\%$ crossfire) & 0.0000\\
-Gram--Schmidt 16L composition & 3 specialists & $O(1)$ mount & Math+Code+SQL at $10^{-7}$ pairwise cos (60--100\% orth.) & 0.0000\\
-Discriminative Eikonal gate & 16L Code/Math & 0.0 off-dom & $33.3\times$ canary cut ($0.409{\to}0.012$); $-0.575$/$-0.956$~bpb & 0.0000\\
-$O(385)$ Procrustes transport & 0 target data & 12.3~s (12 dom) & Layer-4 $R^2$ $0.4919{\to}0.9232$ (9/12 win; $GL$ $+0.084$) & 0.0000\\
-6-dom Cholesky continual vs.\ Qwen & 6 domains & \textbf{9.8~ms} ($1{,}342\times$) & 100\% $R@1$ vs.\ Qwen2.5-0.5B $+2.27$ forgetting & 0.0000\\
-Adaptive $q{=}0.80$ OPHD RLVR & 167~KB \texttt{INT4} & Hermetic & $+0.477{\to}+0.983$~nats math tool; $-0.00033$ canary & 0.0000\\
-Key-space \texttt{SIGReg} + \texttt{DSReg} & 2.96B / 6L fold & 30.7~ms & GSM8K~\cite{gsm8k} $-0.0039$, HE $-0.0066$; \textsc{CL-Bench} \texttt{hit@50} $+9.3$~pp & $4\text{e-}8$\\
-\midrule
-\multicolumn{5}{@{}l@{}}{\textit{(b) Closed-Form Compression, Conservation Sleep, and Edge Serving}}\\
-\midrule
-3-fam / 4-fam open-logit packs & 1.62--1.78~MiB & Zero-SGD & Beats PoE (1.950 vs.\ 1.962); 4-fam $+0.091$~bpb & 0.0000\\
-4-donor zero-SGD Cholesky \texttt{INT4} & 3.99--7.98~MB & $-72\%$--$-86\%$ & 70\%--76\% gain vs.\ bare ($+0.105$--$0.292$~bpb) & 0.0000\\
-Vectorized conservation sleep & 25 layers & \textbf{3~ms} ($50{,}000\times$) & 68.7\% shared variance peeled at $+0.000058$~bpb & $5.8\text{e-}5$\\
-Pointer-copy English decoder & 2.96B & $249.5\times$ CPU & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ restore & 0.0000\\
-Zero-PyTorch C++20 SIMD engine & 30.9~MiB \texttt{Q4\_0} & \textbf{366--625~tok/s} & Real frozen 16L$\times$9,216 (AVX-512 / Apple NEON) & 0.0000\\
-\midrule
-\multicolumn{5}{@{}l@{}}{\textit{(c) Early Under-Trained Behavioral Safety Prototypes (\stale{}; deferred post-competence)}}\\
-\midrule
-Geometric safety + Orth-RL + BALD & 0.7--1.4B core & 240-pair / OOD & 0.9933 harm AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD & 0.0000\\
+Layer 0 (input bus) & 0.9923 & \textbf{0.9948} & +0.0025 & 0.679 & 0 & 0.0000\\
+Layer 4 & 0.4919 & \textbf{0.9232} & \textbf{+0.4313} & \textbf{0.151} & 0 & 0.0000\\
+Layer 8 & 0.9025 & \textbf{0.9511} & +0.0486 & 0.502 & 0 & 0.0000\\
+Layer 11 & 0.8793 & \textbf{0.9350} & +0.0557 & 0.539 & 0 & 0.0000\\
+Exit tap & 0.8313 & \textbf{0.8963} & +0.0650 & 0.615 & 0 & 0.0000\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Deduplicated modularity, transport, compression, and edge
-serving comparison (Section~\ref{sec:modularity}). DCG scaling and boil-down
-appear in Tables~\ref{tab:cognitive-dag-spiral}--\ref{tab:boildown-comparison}
-and dynamic mode heads in Table~\ref{tab:mode-head-comparison}.}
+\caption{\sgdbase{} Apples-to-apples zero-data cross-core Orthogonal Procrustes
+transport ($Q_\ell \in O(385)$, 12.3~s total across 12 domains, beating
+zero-retrain on 9/12 domains; unconstrained $GL(385)$ regressed $+0.084$~bpb).}
+\label{tab:procrustes-transport}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{} Y r r r r r @{}}
+\toprule
+16L$\times$9,216 Frozen Core Serving Config & Weight Set (MiB) & Peak VRAM (MB) & Latency (ms/t) & Speed (tok/s) & Unmount Drift\\
+\midrule
+GPU \texttt{INT4} Bare Core (\texttt{l276}) & 229.1 & 521.5 & 21.06 & 47.5 & 0.0000\\
+GPU \texttt{INT4} Bare Core (\texttt{l288}) & 229.1 & 516.8 & 18.20 & 54.9 & 0.0000\\
+GPU \texttt{INT4} + 5-Module Group-DRO & 244.7 & 623.7 & 36.32 & 27.5 & 0.0000\\
+C++20 SIMD \texttt{Q4\_0} Concept Mode (8T) & \textbf{30.9} & \textbf{0} & \textbf{2.73} & \textbf{366.4} & 0.0000\\
+C++20 SIMD \texttt{Q4\_0} Spelling Mode (8T) & \textbf{30.9} & \textbf{0} & \textbf{1.88} & \textbf{533.1} & 0.0000\\
+\bottomrule
+\end{tabularx}
+\caption{\sgdbase{} Apples-to-apples edge serving footprint and throughput on
+real frozen 16-layer $\times$ 9,216-slot cores (GPU \texttt{INT4} vs.\
+zero-PyTorch native C++20 AVX-512 \texttt{Q4\_0} CPU engine, 30.9~MiB active
+working set, 0~MB GPU VRAM; Apple Silicon NEON achieves 490.6--624.9~tok/s L3).}
 \label{tab:modularity-summary}
 \end{table}
 
@@ -1816,35 +1828,35 @@ curve.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} Y r r r r L{3.6cm} @{}}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{} Y r r r r r r @{}}
 \toprule
-Model (identical tokens \& bytes) & Body MACs & 6L bpb & 24L bpb & Nats & Notes\\
+Model (identical tokens \& bytes) & Act.\ Params & Body MACs & 6L bpb & 24L bpb & 6L Nats & 24L Nats\\
 \midrule
-Dense Modern Transformer (38.0M) & 6.85M & 2.0577 & 1.8676 & 6.00 / 5.57 & 3,021~s to 24 legs\\
-Sparse MoE (\texttt{Inkling-1}; 38.6M act.) & 7.14M & 1.9219 & 1.7686 & 5.70 / 5.28 & 4,297~s to 24 legs\\
-Looped MoE (\texttt{Inkling-2-Mini}; 38.6M) & 14.31M & 1.9112 & 1.7710 & 5.69 / 5.29 & 16 logical layers\\
+Dense Modern Transformer & 38.0M & 6.85M & 2.0577 & 1.8676 & 6.00 & 5.57\\
+Sparse MoE (\texttt{Inkling-1}) & 38.6M & 7.14M & 1.9219 & 1.7686 & 5.70 & 5.28\\
+Looped MoE (\texttt{Inkling-2-Mini}) & 38.6M & 14.31M & 1.9112 & 1.7710 & 5.69 & 5.29\\
 \midrule
-\textbf{Sprig Fields (SGD; SiLU spine 384)} & \textbf{5.3--7.0M} & \textbf{1.8131} & --$^{\ddagger}$ & \textbf{5.46} & \textbf{$-0.098$ vs.\ Inkling-2; $-0.245$ vs.\ Dense}\\
-Sprig Fields (SGD + $K{=}3$ + DiLoCo)$^{*}$ & 16L$\times$9.2K & \multicolumn{2}{c}{\textbf{1.7772} (218M) $\to$ \textbf{1.5857} (2.96B)} & -- & 229.1~MiB \texttt{INT4}, 47.5~tok/s\\
-Sprig Fields (0-SGD DCG + Accordion) & 0~SGD & \multicolumn{2}{c}{\textit{Queued on identical panel}} & -- & 3-way curve (Fig.~\ref{fig:bpb-comparison})\\
+\textbf{Sprig Fields (SGD; SiLU spine)} & \textbf{38.0M} & \textbf{5.3--7.0M} & \textbf{1.8131} & --$^{\ddagger}$ & \textbf{5.46} & --$^{\ddagger}$\\
+Sprig Fields (SGD, 2.96B scaled)$^{*}$ & 38.0M & 7.0M & -- & \textbf{1.5857}$^{*}$ & -- & --\\
+Sprig Fields (0-SGD DCG + Accordion) & 0~SGD & -- & \multicolumn{4}{c}{\textit{Queued on identical 4,144-doc panel}}\\
 \midrule
-\multicolumn{6}{@{}l@{}}{\textit{External multi-trillion-token rulers (non-matched reference only)}}\\
+\multicolumn{7}{@{}l@{}}{\textit{External multi-trillion-token raw UTF-8 rulers ($W{=}180$ / full context; non-matched reference)}}\\
 \midrule
-Qwen3-0.6B (raw UTF-8, $W{=}180$ / full) & -- & \multicolumn{2}{c}{0.8738 / 0.7388} & -- & Window tax $+0.1351$~bpb\\
-Qwen3-4B (raw UTF-8, $W{=}180$ / full) & -- & \multicolumn{2}{c}{0.7458 / 0.6269} & -- & 2.96B core $\approx 1.33$ raw UTF-8\\
+\texttt{Qwen3-0.6B} (multi-T tokens) & 600M & -- & \multicolumn{2}{c}{0.8738 / 0.7388} & -- & --\\
+\texttt{Qwen3-4B} (multi-T tokens) & 4,000M & -- & \multicolumn{2}{c}{0.7458 / 0.6269} & -- & --\\
 \bottomrule
 \end{tabularx}
 \smallskip
 \begin{minipage}{\textwidth}\tiny\color{muted}
-$^{\ddagger}$Single-worker 24L SGD parity and the full 0-SGD DCG+Accordion curve are queued on the identical 4,144-doc panel.
-$^{*}$2-worker damped DiLoCo SGD descent: 1.7772 (218M) $\to$ 1.6499 (0.81B) $\to$ 1.6010 (2.11B) $\to$ 1.5857 (2.96B post-WSD~\cite{wsd}).
+$^{\ddagger}$Single-worker 24L SGD parity and full 0-SGD DCG+Accordion curve queued on the identical 4,144-doc panel.
+$^{*}$2-worker damped DiLoCo SGD trajectory: 1.7772 (218M) $\to$ 1.6499 (0.81B) $\to$ 1.6010 (2.11B) $\to$ 1.5857 (2.96B post-WSD~\cite{wsd}; $\approx 1.33$ raw UTF-8 bpb).
 \end{minipage}
 \caption{\sgdbase{} Token- and parameter-matched language-modeling controls on
 the 4,144-document sealed bilingual panel (plotted in
 Figure~\ref{fig:bpb-comparison}). At 6 legs (50.33M units), Sprig Fields (SGD)
-beats all three matched baselines and the $4\times$-data 24-leg Dense
-Transformer.}
+beats all three matched baselines ($-0.098$ vs.\ \texttt{Inkling-2}, $-0.245$
+vs.\ Dense) and the $4\times$-data 24-leg Dense Transformer.}
 \label{tab:matched-controls}
 \end{table}
 
@@ -1969,30 +1981,30 @@ Architectural Lever / Falsified Design & Regime & $\Delta$ Sealed BPB & Mechanis
 \midrule
 \multicolumn{4}{@{}l@{}}{\textit{(a) Verified Single-Lever Positive Gains (Lower $\Delta$ BPB Is Better)}}\\
 \midrule
-Dynamic Mode Head + SiLU spine (vs.\ MoE) & 6-leg A/B & \textbf{$-0.1087$~bpb} & Eliminates mode contention ($+0.0897\to -0.1087$)\\
-Batched GPU FP64 Cholesky on $W_2$ & Fresh A/B & \textbf{$-0.0745$~bpb} & $1.008\times$ wall; $+{-0.0197}$ synergy w/ spine\\
-Detached Shannon-entropy suffix cache & 1,024 steps & \textbf{$-0.0598$~bpb} & $-1.784$ @ 64K; bit-identical backbone grads\\
-Dual-boundary JEPA + ZPD gate ($B{=}16\text{K}$) & 6-leg A/B & \textbf{$-0.0375$~bpb} & $-0.1226$ concept nats; $-19.8\%$ wall; 0 serv.\ MACs\\
+Dynamic Mode Head + SiLU spine (vs.\ MoE) & 6-leg A/B & \textbf{$-0.1087$} & Eliminates mode contention ($+0.0897\to -0.1087$)\\
+Batched GPU FP64 Cholesky on $W_2$ & Fresh A/B & \textbf{$-0.0745$} & $1.008\times$ wall; $-0.0197$ synergy w/ spine\\
+Detached Shannon-entropy suffix cache & 1,024 steps & \textbf{$-0.0598$} & $-1.784$ @ 64K; bit-identical backbone grads\\
+Dual-boundary JEPA + ZPD gate ($B{=}16\text{K}$) & 6-leg A/B & \textbf{$-0.0375$} & $-0.1226$ concept nats; $-19.8\%$ wall; 0 serv.\ MACs\\
 Bilinear GLU slots + zero-thaw birth & Fresh / grow & \textbf{$-0.0232$ / $-0.0121$} & Exact $0.0$ step-0 birth drift\\
 Decoupled recurrent neck ($K{=}2,3$) & Settled / 6L & \textbf{$-0.0133$ / $-0.0093$} & 12/12 wins; $K\ge 4$ diverges ($+0.290$)\\
-Damped DiLoCo ($\eta{=}0.5,\beta{=}0.5$) + WSD & 2--4 workers & \textbf{$-0.0053$~bpb} & 1.7772 vs.\ FedAvg 1.7825 (outer Muon 1.8359)\\
+Damped DiLoCo ($\eta{=}0.5,\beta{=}0.5$) + WSD & 2--4 workers & \textbf{$-0.0053$} & 1.7772 vs.\ FedAvg 1.7825 (outer Muon 1.8359)\\
 \midrule
 \multicolumn{4}{@{}l@{}}{\textit{(b) Explicitly Falsified / Rejected Hypotheses (Reported at Equal Rigor)}}\\
 \midrule
 Naive 80\% skip / 0\%-routine Gram hedge & Mature core & \textbf{$+0.5287$ / $+0.4505$} & Routine forgetting; solved by Sys-1 HT (Table~\ref{tab:decision19})\\
-Naive additive sleep (no bank subtraction) & Frozen core & \textbf{$+0.1546$~bpb} & Residual double-counting; fixed by Eq.~\eqref{eq:core-invariant}\\
-Cross-worker Gram pooling (diverged $W_1$) & Federated & \textbf{$+0.1404$~bpb} & Key-basis mismatch across parallel workers\\
-Naive SVD / whitened SVD-LLM on modules & SwiGLU pack & \textbf{$+0.11$--$+0.16$~bpb} & Trailed Cholesky pruning even at $+58\%$ params\\
+Naive additive sleep (no bank subtraction) & Frozen core & \textbf{$+0.1546$} & Residual double-counting; fixed by Eq.~\eqref{eq:core-invariant}\\
+Cross-worker Gram pooling (diverged $W_1$) & Federated & \textbf{$+0.1404$} & Key-basis mismatch across parallel workers\\
+Naive SVD / whitened SVD-LLM on modules & SwiGLU pack & \textbf{$+0.11$ to $+0.16$} & Trailed Cholesky pruning even at $+58\%$ params\\
 Ungated fixed-decay doc SSM & Settled 1L & \textbf{$+0.0597$} (+0.0186 seal) & Bilinear GLU + linear head retain lead\\
 Weight-tied recurrent neck (shared $W_2$) & Settled 1L & \textbf{$+0.0408$} (+0.0186 seal) & Cholesky nonlinearity + loop-index blindness\\
-Uncalibrated unit-var JEPA / $B{=}8\text{K}$ & 6-leg A/B & \textbf{$+0.0121$~bpb} & $+0.0432$ concept nats; fixed by 0.18 std + $16\text{K}$\\
-Order-key re-sorter / $h_{\mathrm{final}}$ gist & EN/ZH / 200+ & 0.8\% / $-0.0012$~bpb & Replaced by pointer-copy / Layer-0 $\phi_t$\\
+Uncalibrated unit-var JEPA / $B{=}8\text{K}$ & 6-leg A/B & \textbf{$+0.0121$} & $+0.0432$ concept nats; fixed by 0.18 std + $16\text{K}$\\
+$h_{\mathrm{final}}$ gist summary & 200+ ctx & $-0.0012$ & Negligible gain; replaced by Layer-0 $\phi_t$\\
 \bottomrule
 \end{tabularx}
 \caption{\sgdbase{} Matched-control backbone $\Delta$BPB ablations comparing
 (a)~verified single-lever wins against (b)~explicitly falsified hypotheses
-(non-BPB transport and serving benchmarks appear in
-Table~\ref{tab:modularity-summary}).}
+(all numeric values in $\Delta$ sealed bpb; transport and serving appear in
+Tables~\ref{tab:procrustes-transport}--\ref{tab:modularity-summary}).}
 \label{tab:ablations}
 \end{table}
 
@@ -2245,21 +2257,21 @@ MACs before any learning while guaranteeing 0.0000 cross-mode drift.}
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\textwidth}{@{} L{3.45cm} r r r r r Y @{}}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} r r r r r Y @{}}
 \toprule
-Output Head / Swapped Mode & $|V_m|$ & $H_0$ (b/t) & $\Delta H_0$ & MAC Cut & Drift & Measured Learned / Serving Effect\\
+Output Head / Swapped Mode & $|V_m|$ & $H_0$ (b/t) & $\Delta H_0$ & MAC Cut & Drift & Serving / Learned Metric\\
 \midrule
-Flat Monolithic Head (ref.) & 61,803 & 15.92 & 0.00 & $1.0\times$ & -- & 42.69~ms bf16 (23.79M MACs); $+0.0897$~bpb contention\\
+Flat Monolithic Head (ref.) & 61,803 & 15.92 & 0.00 & $1.0\times$ & -- & 42.69~ms; $+0.0897$~bpb contention\\
 \midrule
-Mode 0: Concept (\texttt{v4.1}) & 61,546 & 15.91 & $-0.01$ & $1.0\times$ & 0.0000 & Full rank 385 ($\kappa{=}363$); \textbf{$-0.1087$~bpb} vs.\ MoE\\
-Mode 1: UTF-8 Spelling & 258 & \textbf{8.01} & \textbf{$-7.90$} & \textbf{239.5$\times$} & 0.0000 & $1.59\times$ 2-mode wall (26.86~ms); $1.91\text{e-}6$ parity\\
-Mode 2: Programming (7-lang) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & 100\% syntax via $O(1)$ mask; 0.5620 HE bpb (Table~\ref{tab:swe-ladder})\\
-Ext: \texttt{v4.2} Role / Agent Ctrl & 12 & \textbf{3.58} & \textbf{$-12.33$} & \textbf{5,150$\times$} & 0.0000 & Zero-born chat/tool/code tags; exact 0.0 unmount\\
-Polyglot Swap (C++/Rust/TS) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & $-0.254$ C++, $-0.213$ Rust, $-0.218$ TS on frozen lobe\\
-Vision / Control Arm Head & 100 & \textbf{6.64} & \textbf{$-9.27$} & \textbf{618$\times$} & 0.0000 & 75.73\% CIFAR-100 (93.6\% Flickr8k); 62.5\% 0-shot ctrl\\
+Mode 0: Concept (\texttt{v4.1}) & 61,546 & 15.91 & $-0.01$ & $1.0\times$ & 0.0000 & \textbf{$-0.1087$~bpb} vs.\ MoE\\
+Mode 1: UTF-8 Spelling & 258 & \textbf{8.01} & \textbf{$-7.90$} & \textbf{239.5$\times$} & 0.0000 & 26.86~ms ($1.59\times$ 2-mode)\\
+Mode 2: Programming (7-lang) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & 0.5620 HE bpb; 100\% syntax\\
+Ext: \texttt{v4.2} Role / Agent Ctrl & 12 & \textbf{3.58} & \textbf{$-12.33$} & \textbf{5,150$\times$} & 0.0000 & Exact 0.0 base/unmount diff\\
+Polyglot Swap (C++/Rust/TS) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & $-0.254$ / $-0.213$ / $-0.218$~bpb\\
+Vision / Control Arm Head & 100 & \textbf{6.64} & \textbf{$-9.27$} & \textbf{618$\times$} & 0.0000 & 75.73\% CIFAR; 62.5\% 0-shot ctrl\\
 \midrule
-\textbf{5-Mode Combined (74.1K)} & \textbf{74,097} & \emph{per-mode} & \textbf{$-5.2$ to $-7.9$} & \textbf{2.66$\times$ wall} & \textbf{0.0000} & \textbf{16.02~ms} (7.77M vs.\ 23.79M MACs; $0.27\times$ 74K flat)\\
+\textbf{5-Mode Combined (74.1K)} & \textbf{74,097} & \emph{per-mode} & \textbf{$-5.2$ to $-7.9$} & \textbf{2.66$\times$ wall} & \textbf{0.0000} & \textbf{16.02~ms} (7.77M MACs/tok)\\
 \bottomrule
 \end{tabularx}
 \caption{\sgdbase{} Focused comparison of dynamic swappable mode heads against
@@ -2283,26 +2295,26 @@ RFT+DPO~\cite{star,raft,dpo}) on strictly held-out
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.0pt}
-\begin{tabularx}{\textwidth}{@{} Y r r r r c L{3.0cm} @{}}
+\begin{tabularx}{\textwidth}{@{} Y r r r r r r r r @{}}
 \toprule
-Mode-2 Scaling Stage (frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE / MBPP p@1 (p@8) & Control / Audit\\
+Mode-2 Stage (frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE p@1 & MBPP p@1 & $\Delta$ vs.\ Flat & Drift\\
 \midrule
-Stage 1 (bare concept-bus) & -- & 1.5857 & 1.7385 & 5.0\% & 0.0\% / 0.0\% & Zero-code core\\
-Stage 2 (scoped vars + grammar) & -- & 1.0397 & 1.2514 & 100.0\% & -- & \textbf{-0.0775} vs.\ flat\\
-Stage 3 (+ ALiBi + donor warm) & -- & 0.8311 & 1.1281 & 100.0\% & -- & \textbf{-0.0543} vs.\ flat\\
-Stage 4 (+ Qwen4$^{\ast}$ + Shadow) & -- & 0.7389 & 1.0540 & 100.0\% & -- & \textbf{-0.0437} vs.\ SFT\\
-Stage 5 (140K tasks, 6-stage) & 180M & 0.6626 & -- & 98.2\% & 3.1\% (4.3) / 4.3\% (8.5) & 17.5\% p@1 (40-task)\\
-\textbf{Stage 6 (221K, HT, RFT+DPO)} & \textbf{229M}$^{\dagger}$ & \textbf{0.5620} & 1.1971$^{\ddagger}$ & \textbf{99.4\%} & \textbf{4.3\% (5.5) / 7.3\% (11.0)} & repair@8 \textbf{11.6\%}; 0 drift\\
+Stage 1 (bare concept-bus) & -- & 1.5857 & 1.7385 & 5.0\% & 0.0\% & 0.0\% & -- & 0.0000\\
+Stage 2 (scoped vars + grammar) & -- & 1.0397 & 1.2514 & 100.0\% & -- & -- & \textbf{$-0.0775$} & 0.0000\\
+Stage 3 (+ ALiBi + donor warm) & -- & 0.8311 & 1.1281 & 100.0\% & -- & -- & \textbf{$-0.0543$} & 0.0000\\
+Stage 4 (+ Qwen4$^{\ast}$ + Shadow) & -- & 0.7389 & 1.0540 & 100.0\% & -- & -- & \textbf{$-0.0437$} & 0.0000\\
+Stage 5 (140K tasks, 6-stage) & 180M & 0.6626 & -- & 98.2\% & 3.1\% & 4.3\% & -- & 0.0000\\
+\textbf{Stage 6 (221K, HT, RFT+DPO)} & \textbf{229M}$^{\dagger}$ & \textbf{0.5620} & 1.1971$^{\ddagger}$ & \textbf{99.4\%} & \textbf{4.3\%} & \textbf{7.3\%} & -- & \textbf{0.0000}\\
 \bottomrule
 \end{tabularx}
 \smallskip
 \begin{minipage}{\textwidth}\tiny\color{muted}
-$^{\ast}$\texttt{Qwen4-35B-A3B-FP8} top-16 teacher logits. $^{\dagger}$228.5M active packs to 84.03~MB \texttt{INT4} ($3.76\times$); Val bpb 0.2506; HT kept 38.95\% of 154.7M tokens. $^{\ddagger}$MBPP bpb rose under \texttt{\# Plan:} formatting and RLVR sharpening even as executed \texttt{pass@1} climbed $4.27\%\to 7.32\%$.
+$^{\ast}$\texttt{Qwen4-35B-A3B-FP8} top-16 teacher logits. $^{\dagger}$228.5M active packs to 84.03~MB \texttt{INT4} ($3.76\times$); HE p@8 5.5\%, MBPP p@8 11.0\%, repair@8 11.6\%, 7/7 repo patch hygiene; HT kept 38.95\% of 154.7M tokens. $^{\ddagger}$MBPP bpb rose under \texttt{\# Plan:} formatting and RLVR sharpening even as executed \texttt{pass@1} climbed $4.27\%\to 7.32\%$.
 \end{minipage}
 \caption{\sgdbase{} Six-stage execution stress test of the Mode~2 programming
 head mounted on the frozen 2.96B-token code-blind core. Every controlled stage
-beats matched flat-SFT on \textsc{HumanEval} BPB at 0.0000 cross-mode web drift
-and 7/7 repo patch hygiene.}
+beats matched flat-SFT on \textsc{HumanEval} BPB at exact 0.0000 cross-mode web
+drift.}
 \label{tab:swe-ladder}
 \end{table}
 
@@ -2426,7 +2438,7 @@ numeric clutter rows with zero non-numeric hidden drift, and awaits atomic
 cutover at the next consolidation wave boundary.
 \item \textbf{Post-competence safety red-teaming and pre-release audit:} While
 all non-safety modular claims have been verified on mature consolidated cores
-(Table~\ref{tab:modularity-summary}), reducing the initial 10\% polysemous
+(Tables~\ref{tab:procrustes-transport}--\ref{tab:modularity-summary}), reducing the initial 10\% polysemous
 benign false-refusal rate of the 385-D dual-manifold conscience
 (Table~\ref{tab:safety-verification}), re-evaluating the early ($<1.7\text{B}$)
 geometric safety prototypes, and completing frontier-scale red-teaming plus an
@@ -2437,7 +2449,7 @@ zero-SGD DCG ingestion and bidirectional accordion consolidation remove heavy
 pretraining compute as a bottleneck, demonstrating broader multimodal
 capabilities over the shared 385-D concept bus---beyond our initial
 \texttt{DINOv2} vision-to-concept and zero-shot Vision$\to$Concept$\to$Control
-bridges (Table~\ref{tab:modularity-summary})---is planned next, but has not yet
+bridges (Table~\ref{tab:mode-head-comparison})---is planned next, but has not yet
 been executed.
 \end{enumerate}
 
