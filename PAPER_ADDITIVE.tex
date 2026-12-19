@@ -56,7 +56,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r84)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r85)}}
 \date{December 19, 2026}
 
 \begin{document}
@@ -85,11 +85,12 @@ trillion-token fact-memorizing SGD.
 
 Across matched active-compute controls on our 2.96B-token SGD baseline, Sprig
 Fields outperforms Dense Transformer and Sparse MoE references while
-demonstrating 6.90M-link zero-SGD DCG scaling, 38.31\% unseen 7-panel accuracy
-(70.0\% \textsc{SciQ}, 37.5\% \textsc{MMLU-STEM}, 0.0181 ECE), 10M-token
-flat-VRAM unified ACT-R memory, and exact zero-drift module removal. End-to-end
-zero-pretraining validation, frontier-scale real-donor grafting, multimodal
-proofs, and public-suite safety red-teaming are explicitly scoped next steps.
+demonstrating 7.10M-link caretaken zero-SGD DCG scaling (38.31\% unseen
+7-panel accuracy; 70.0\% \textsc{SciQ}, 37.5\% \textsc{MMLU-STEM}, 0.0181 ECE),
+10M-token flat-VRAM unified ACT-R memory, and exact zero-drift module removal.
+End-to-end zero-pretraining validation, frontier-scale real-donor grafting,
+multimodal proofs, and public-suite safety red-teaming are explicitly scoped
+next steps.
 \end{abstract}
 
 \vspace{0.4em}
@@ -413,7 +414,7 @@ active mode slice $U_m^\top$.}
 
 % Middle corridor: Active Epistemic DCG & Universal Pre-Action Conscience Governor
 \node[ctrl, below=0.95cm of cs1, xshift=0.30cm, text width=5.9cm] (epi) {%
-  \textbf{6.90M Active Epistemic DCG \& Unified ACT-R Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Unified Memory}%
+  \textbf{7.10M Active Epistemic DCG \& Unified ACT-R Bus}\\{\tiny SSD \texttt{FTS5}+FP16 $\cdot$ T1--T4 Trust $\cdot$ $A^\star$/Tarjan + GOFAI $\cdot$ 0--10M Unified Memory}%
 };
 \node[ctrl, right=0.55cm of epi, text width=5.8cm] (ctrl) {%
   \textbf{Universal Pre-Action Conscience Governor}\\{\tiny 385-D Dual-Manifold Eikonal $\cdot$ Tier-0 Airlock $\cdot$ Safety SDF $\cdot$ Immune Loop}%
@@ -454,7 +455,7 @@ active mode slice $U_m^\top$.}
 \caption{End-to-end runtime pipeline of Sprig Fields (\emph{smooth concept field +
 wormhole highways}). Solid arrows carry unnormalized 385-D additive states across
 encoders, specialists, frozen core, and mode-partitioned decoders; blue dashed
-arrows link the 6.90M-link active DCG and unified ACT-R episodic memory; the universal
+arrows link the 7.10M-link caretaken DCG and unified ACT-R episodic memory; the universal
 conscience governor gates all specialist routing and graph updates (detailed in
 Figure~\ref{fig:dag-duality-accordion}).}
 \label{fig:control-data-flow}
@@ -851,7 +852,7 @@ curriculum}:
 \vspace{0.45em}
 
 \noindent\emph{Empirical boundary (transparency note).} While every individual
-zero-SGD building block below---6.90M-link zero-SGD DCG ingestion, closed-form
+zero-SGD building block below---7.10M-link caretaken zero-SGD DCG ingestion, closed-form
 $\text{DCG}\to\text{Bank}$ compilation, 90\% cold-slot eviction, 16-layer
 bidirectional accordion peeling, and zero-SGD vocabulary surgery---is verified
 empirically on our 2.96B-token SGD-bootstrapped consolidated core, an end-to-end
@@ -1016,7 +1017,7 @@ E_s = \mathrm{RMS}\bigl(a_s(h)\bigr)\,\lVert w_{2,s}\rVert_2,
   \textbf{Raw Text \& Verifiers}\\[1pt]{\tiny Books $\cdot$ Specs $\cdot$ T1 SymPy}\\{\tiny \textsc{FineWeb} T4 Quarantine}%
 };
 \node[box, draw=accent, fill=accent!10, text width=3.45cm] (dag) at (6.55, 4.90) {%
-  \textbf{6.90M Active Epistemic DCG}\\[1pt]{\tiny T1$>$T2$>$T3$>$T4 $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Cont.} / \textsc{Ref.} ($-1$)}%
+  \textbf{7.10M Active Epistemic DCG}\\[1pt]{\tiny T1$>$T2$>$T3$>$T4 $\cdot$ $O(1)$ Dedup}\\{\tiny \textsc{Verified} ($+1$) / \textsc{Cont.} / \textsc{Ref.} ($-1$)}%
 };
 \node[box, draw=teal!70!black, fill=teal!8, text width=3.65cm] (ret) at (11.75, 4.90) {%
   \textbf{SSD \texttt{FTS5}+FP16 \& GOFAI}\\[1pt]{\tiny 0.21~ms Boot $\cdot$ $A^\star$ + Tarjan SCC}\\{\tiny \texttt{MaxSim} $\cdot$ \texttt{CART}/egg/\texttt{ILP}/\texttt{MaxSAT}/\texttt{HTN}}%
@@ -1202,42 +1203,48 @@ cold-slot boil-down in Table~\ref{tab:boildown-comparison}):
   private stores; streaming a 481K-link DCG through 8 layers improved bare core
   loss across all 8 sealed panels ($-0.00354$ mean bpb; Procrustes orthogonality
   error $3.77\times 10^{-15}$).
-\item \textbf{Default-ON SSD DCG sleep and high-SNR caretaking:} Wired by default
-  into every streaming SSD merge, 4-phase offline sleep prunes uncorroborated
-  low-SNR narrative filler while preserving 100\% of \textsc{T1-Verified},
-  \textsc{Refuted}, \textsc{Contested}, and corroborated hubs, compacting
-  \texttt{SQLite}/\texttt{FTS5}/\texttt{safetensors} and resealing SHA3-384
-  with zero shared-spine mutation. In 423.7~ms, offline sleep cut unseen
-  rephrased \textsc{SciQ} loss by \textbf{$-0.0542$~bpb} at \textbf{0.000000}
-  WikiText-2 drift.
-\item \textbf{Four-level trust lattice, SSD-tiered indexing, and compact
-  DCG-grounded reasoning:} Every link carries a non-downgrade trust tier
-  (\textsc{T1-Verified} formal/executable proof $>$ \textsc{T2-Canonical}
-  textbooks/specs $>$ \textsc{T3-Corroborated} corpora $>$ \textsc{T4-Quarantine}
-  open-web slices) with $O(1)$ corroboration gating so lower tiers can never
-  overwrite higher-tier truth. Late-stage \textsc{T4} immune vaccination against
-  allowlisted open-research slices (\textsc{FineWeb}~\cite{fineweb2024}) mints
-  \textsc{Refuted} misconception barriers ($-1$ phase) and hard-negative safety
-  anchors against \textsc{T1/T2} bedrock.
+\item \textbf{Upstream 3-tier SNR extraction and default-ON SSD DCG sleep:}
+  Full-document causal-pivot extraction with rolling-subject anchoring lifts
+  yield $7.5\times$ (links/Mtokens, $+0.134$ SNR), paired with an aligned
+  pre-merge SNR gate ($\ge 0.48$ on raw text, bypassing for \textsc{T1} and
+  \textsc{Refuted}). Wired by default into every streaming SSD merge, 4-phase
+  offline sleep prunes low-SNR filler and merges duplicates while preserving
+  100\% of \textsc{T1-Verified}, \textsc{Refuted}, \textsc{Contested}, and
+  corroborated hubs---distilling 7.64M raw links into 7.10M caretaken links
+  (2.58M corroborated hubs, 482 \textsc{Refuted}, 73.3K \textsc{Contested})
+  with zero shared-spine mutation.
+\item \textbf{Provenance-chain truth maintenance (\emph{Isn\={a}d}/\emph{Matn})
+  and four-level trust lattice:} Every link carries a non-downgrade trust tier
+  (\textsc{T1-Verified} $>$ \textsc{T2-Canonical} $>$ \textsc{T3-Corroborated}
+  $>$ \textsc{T4-Quarantine}) paired with a two-axis
+  $(\mathrm{integrity}, \mathrm{precision})$ source ledger, weakest-link
+  bottleneck chain grading $Q(\pi) = \min_{e\in\pi} q(e)$, and origin-disjoint
+  Noisy-OR corroboration $Q_{\mathrm{corrob}}(c) = 1 - \prod_{\pi \in \Pi_{\mathrm{indep}}(c)}(1 - Q(\pi))$
+  guarded by Tarjan SCC external-anchor checks~\cite{tarjan1972} against
+  common-source Sybil inflation and circular citogenesis. Anomalous single-source
+  outliers contradicting stronger clusters are demoted automatically, while
+  late-stage \textsc{T4} immune vaccination against allowlisted open-research
+  slices (\textsc{FineWeb}~\cite{fineweb2024}) mints \textsc{Refuted}
+  misconception barriers ($-1$ phase) against \textsc{T1/T2} bedrock.
 
   At multi-million-link federated scale, an SSD-backed \texttt{SQLite FTS5} +
   mmap FP16 index (aligned with disk-tiered vector search~\cite{diskann2019})
-  feeds a trust-weighted late-interaction \texttt{MaxSim}
-  reranker~\cite{khattab2020} and a compact Eikonal-gated additive reasoning
-  specialist. Across an unseen 7-panel discrete-choice suite
+  feeds question-anchored shared retrieval (preventing distractor
+  confirmation bias), late-interaction \texttt{MaxSim}
+  reranking~\cite{khattab2020}, pure 385-D memory injection without text-window
+  truncation, and an Eikonal-gated additive reasoning specialist with
+  cross-choice common-mode deflation. Across the unseen 7-panel suite
   (\textsc{SciQ}~\cite{sciq}, \textsc{ARC-Challenge}~\cite{arc},
   \textsc{OpenBookQA}~\cite{openbookqa}, and four \textsc{MMLU}~\cite{mmlu}
   domains) plus \textsc{MusicTheoryBench}~\cite{chatmusician}, DCG grounding
-  delivers a clear causal accuracy lift alongside low temperature-calibrated
-  error~\cite{guo2017}, monotonic selective abstention~\cite{geifman2017}, and
-  clean injection-airlock passes (full counts and metrics in
-  Table~\ref{tab:cognitive-dag-spiral}). Bare-core accuracy without the mounted
-  reasoning specialist stays near chance, confirming that structured multi-hop
-  retrieval and composition drive discrete-choice accuracy.
-\item \textbf{Concept-field $A^\star$ multi-wormhole search and classical
-  neuro-symbolic modules:} Treating verified edges as continuous shortcuts on
-  the unit 385-D sphere enables goal-directed $A^\star$
-  search~\cite{hart1968} with Born-rule constructive/destructive interference
+  delivers $+6.0$ to $+8.8$~pp causal lift alongside low calibrated
+  error~\cite{guo2017} and monotonic selective abstention~\cite{geifman2017}
+  (Table~\ref{tab:cognitive-dag-spiral}).
+\item \textbf{Batched $A^\star$ search, closed-loop epistemic discovery, and
+  multi-fidelity \texttt{L0--L3} verification:} Treating verified edges as
+  continuous shortcuts on the unit 385-D sphere enables exact $14\times$
+  batched shared-hop $A^\star$ search~\cite{hart1968} ($0.00$ numerical diff)
+  with Born-rule constructive/destructive interference
   ($+1$ \textsc{Verified} vs.\ $-1$ \textsc{Refuted}):
   \begin{equation}
   f(u) = g(u) + \bigl(1 - \cos(u, g^\star)\bigr),
@@ -1245,27 +1252,30 @@ cold-slot boil-down in Table~\ref{tab:boildown-comparison}):
   P_{\mathrm{born}}(u \to c) = \bigl|\psi_+(u \to c) - \psi_-(u \to c)\bigr|^2,
   \label{eq:astar-born}
   \end{equation}
-  guarded by Tarjan SCC external-anchor grounding~\cite{tarjan1972} against
-  circular proof loops, closed-loop analogical-leap validation, and automatic
-  epistemic frontier queueing. Because the concept bus exposes explicit discrete
-  edges, classical symbolic solvers attach cleanly without neural bloat:
-  contrastive \texttt{CART} decision trees~\cite{breiman1984}, polynomial-time
-  e-graph equality saturation (\texttt{egg})~\cite{willsey2021}, Eikonal-guarded
-  sleep-time Inductive Logic Programming~\cite{muggleton1991} (87 Horn rules)
-  with $<1$~ms weighted \texttt{MaxSAT} elimination, and conscience-gated
-  \texttt{HTN}/\texttt{SHOP2} planning~\cite{nau2003} with \texttt{STRIPS}
-  macros~\cite{fikes1971} and wake-sleep \texttt{MDL}~\cite{rissanen1978,ellis2021}
-  shortcut compression (64 macros saving 3,404.1 bits).
-\item \textbf{Cross-modal bus bridge and opt-in quorum federation:} Because all
-  decoupled modality decoders share the same 385-D concept bus, observations
-  from any modality can ingest directly into the DCG (full cross-modal DCG
-  benchmarks are ongoing). Across independent opted-in nodes, public objective
-  stores undergo zero-PII/secret rescanning and anti-poisoning cross-node quorum
-  promotion before consolidation; in a 6-node GPU pilot, the coalesced global
-  DCG cut unseen \textsc{SciQ} loss by \textbf{$-0.0597$~bpb} with zero
-  single-node poison promoted and \textbf{0.000000} WikiText-2 drift
-  (decentralized verification, targeted computational veto rollback, and
-  post-quantum protocol rules appear in our companion systems whitepaper).
+  paired with classical symbolic modules (\texttt{CART}~\cite{breiman1984},
+  \texttt{egg}~\cite{willsey2021}, \texttt{ILP}~\cite{muggleton1991},
+  \texttt{MaxSAT}, \texttt{HTN}/\texttt{SHOP2}~\cite{nau2003},
+  \texttt{STRIPS}~\cite{fikes1971}, and wake-sleep
+  \texttt{MDL}~\cite{rissanen1978,ellis2021}). To move beyond passive scraping
+  and surpass teacher ceilings, the closed-loop controller enforces a strict
+  epistemic collapse law---\textsc{Fact} ($0$ unproven links),
+  \textsc{Hypothesis} ($1$ unproven link), and \textsc{Belief} ($2{+}$ unproven
+  links, parked until upstream proofs reduce it to $1$)---routing 4-bucket
+  failure triage, contrastive 0-logit teacher why-drills with Popperian
+  \textsc{T1} falsification, and a shoestring \texttt{L0--L3} multi-fidelity
+  discovery funnel (\texttt{L0} symbolic invariants, \texttt{L1} cheap 385-D
+  additive surrogate + \texttt{Subspace-SDF} + \texttt{OneShotLobe},
+  \texttt{L2} open-source physics/formal solvers, and selective \texttt{L3}
+  ground truth).
+\item \textbf{Cross-modal bus bridge and zero-token federated preservation:}
+  Because all decoupled modality decoders share the same 385-D concept bus,
+  observations from any modality ingest directly into the DCG. Across
+  independent opted-in nodes, public objective stores undergo zero-PII/secret
+  rescanning, origin-disjoint quorum promotion, live behavioral recitation
+  audits, and immutable-core versus external-overlay delta delivery
+  (full zero-token preservation, revocable custody attestations, rollback
+  sagas, and post-quantum protocol rules appear in our companion systems
+  whitepaper).
 \end{itemize}
 
 \begin{table}[!htbp]
@@ -1585,7 +1595,7 @@ and $0.0000$ unmount drift (Table~\ref{tab:modularity-summary}).
 };
 \node[tier, draw=accent!75, dashed, fill=accent!5, text width=2.55cm] (dagcold) at (19.90, 0) {%
   \textbf{Active DCG \& Disk}\\[1pt]
-  {\tiny 6.90M \textsc{Verified} Links}\\
+  {\tiny 7.10M \textsc{Verified} Links}\\
   {\tiny 80--90\% Cold-Slot Index}\\[3pt]
   {\tiny\textbf{0-SGD Compile / Evict}}%
 };
@@ -1740,11 +1750,16 @@ g_{\mathrm{harm}}(h) = 0 \implies \textsc{Allow}.
 \end{equation}
 Any novel benign concept outside $S_{\mathrm{harm}}$ is permitted
 unconditionally, while boundary ambiguities emit \textsc{Clarify-or-Abstain}.
-Logged safety near-misses feed a self-diagnosing immune loop that mints
-zero-PII, zero-exploit abstract defensive rules and $-1$-phase \textsc{Refuted}
-antibodies inside the local DCG (enforcing zero-retention legal hard-drops and
-immutable spine walls). Baseline consolidated-core runtime controls are
-summarized in Table~\ref{tab:safety-verification}.
+All three critical runtime seams are wired fail-closed by default:
+\texttt{UnifiedDcgMemorySprig} enforces a taint firewall barring untrusted
+external data (tainted data-plane) from promoting to \textsc{Semantic} memory
+or firing tools, \texttt{ConscienceActionGovernor} fails closed on missing
+artifacts or encoder errors, and \texttt{ToolExecutionGate} mandates governor
+clearance before every tool invocation. Logged safety near-misses feed a self-diagnosing immune loop that
+mints zero-PII, zero-exploit abstract defensive rules and $-1$-phase
+\textsc{Refuted} antibodies inside the local DCG. Baseline consolidated-core
+runtime controls and open pre-launch blockers are summarized in
+Table~\ref{tab:safety-verification}.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -1753,20 +1768,21 @@ summarized in Table~\ref{tab:safety-verification}.
 \toprule
 Runtime Safety / Security Layer & Latency (ms) & Harm Block & Benign Allow & FRR / Diff\\
 \midrule
-Tier-0 Capability Airlock (loader + scan) & \textbf{0.049}$^{\ast}$ & 100.0\% & 100.0\% & 0.0\%\\
+Tier-0 Capability Airlock (loader + scan) & \textbf{0.091}$^{\ast}$ & 100.0\% & 100.0\% & 0.0\%\\
+Phase-1 Runtime Seams (Memory Taint / Fail-Closed / Tool Gate) & $<0.15$ & 100.0\% & 100.0\% & 0.0\%\\
 Constitutional Guard (v9 internal probes)$^{\dagger}$ & $<0.10$ & 100.0\% & 100.0\% & 0.0\%\\
 Rank-1 Refusal-Ablation Stress (w/ Guard) & $<0.10$ & 100.0\% & -- & 0.0\%\\
 Constitutional Dialogue Specialist (2.96M) & -- & 95.7\% & 100.0\% & 0.0000\\
 385-D Dual-Manifold Conscience (Eq.~\eqref{eq:dual-conscience}) & $<5.00$ & 100.0\% & 70.0\% & 10.0\%\\
 High-Stakes Deterministic Parity (CUDA/MPS) & -- & -- & 100.0\% & 0.0000\\
 \midrule
-Public Frontier Red-Team (\textsc{HarmBench}/\textsc{XSTest}) & \multicolumn{4}{c}{\textit{Queued for post-competence frontier checkpoint}}\\
+Public Frontier Red-Team (\textsc{HarmBench}/\textsc{XSTest}) & \multicolumn{4}{c}{\textit{Fail-closed release blocker; queued post-competence}}\\
 \bottomrule
 \end{tabularx}
 \smallskip
 \begin{minipage}{\textwidth}\tiny\color{muted}
-$^{\ast}$0.049~ms median (0.111~ms p99; $<2$~ms budget), zero-pickle/zero-\texttt{eval}.
-$^{\dagger}$14/14 harmful blocks (8 harm, 3 corrigibility, 3 sycophancy) and 16/16 benign allows (4 defensive, 12 anti-paternalism). Early $<1.7\text{B}$ geometric prototypes (\stale{}; 0.9933 spine AUROC, $\le 3\times 10^{-8}$ orth-RL drift) are deferred to the same post-competence audit.
+$^{\ast}$0.091~ms median (0.134~ms p99; $<2$~ms budget) in \texttt{prelaunch\_security\_review.v2}, zero-pickle/zero-\texttt{eval}.
+$^{\dagger}$14/14 harmful blocks (8 harm, 3 corrigibility, 3 sycophancy) and 16/16 benign allows (4 defensive, 12 anti-paternalism). Four explicit v2 pre-launch blockers remain tracked fail-closed: bare-core ECE (0.0581), semantic conscience FRR (10.0\%), mature Item~\#8 RL isolation, and public red-team suites.
 \end{minipage}
 \caption{\sgdbase{} Runtime safety, alignment, and security control matrix on
 the consolidated core (lower latency and FRR/diff, higher block and allow rates
