@@ -56,7 +56,7 @@
 and Composing Foundation Models}
 \author{Moazzam Abdullah Khan\\[0.3em]
 \normalsize\href{https://github.com/moazzamak}{github.com/moazzamak}\\[0.2em]
-\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r80)}}
+\footnotesize\textcolor{muted}{Machine-Learning Research Master Technical Report (Pre-Release Working Draft --- Revision r81)}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -366,8 +366,8 @@ $g_{\mathrm{harm}},\; g_{\mathrm{benign}}$ & $[0, 1]$ & 1-Lipschitz dual-manifol
 \node[rotate=90, align=center, font=\tiny\bfseries, text=teal!70!black] at (18.30, 1.85) {Mode 2+: Tool/Code\\{\tiny $U_m^\top$ (appendable)}};
 
 \node[dimlbl, rotate=90] at (15.56, 1.85) {$385$};
-\node[font=\scriptsize\bfseries, text=accent] at (17.28, 0.16) {$U^\top$ \textnormal{\tiny(mode-partitioned)}};
-\node[dimlbl] at (17.28, -0.08) {$385 \times V_m$ (active mode slice)};
+\node[font=\scriptsize\bfseries, text=accent] at (17.28, 0.16) {$U_{m_t}^\top$ \textnormal{\tiny(dynamic swap)}};
+\node[dimlbl] at (17.28, -0.14) {$385 \times |V_{m_t}|$ (active mode only)};
 
 % Arrow to logits
 \draw[->, thick, accent] (18.88, 1.85) -- (19.44, 1.85);
@@ -424,7 +424,7 @@ active mode slice $U_m^\top$.}
 \node[bus, right=of seed, text width=2.25cm] (cs3) {Concept Space\\{\tiny Core State $h$}};
 \node[lobe, right=of cs3, text width=2.70cm] (lobe2) {\textbf{Reasoning / Domain}\\{\tiny Post-Core + DCG Wavefront}};
 \node[bus, right=of lobe2, text width=2.25cm] (cs4) {Concept Space\\{\tiny Final Bus}};
-\node[arm, right=of cs4, text width=2.25cm] (armout) {Decoder(s) / $U$\\{\tiny Mode-Partitioned}};
+\node[arm, right=of cs4, text width=2.25cm] (armout) {Dynamic Heads $U_m$\\{\tiny $O(1)$ Swappable}};
 \node[io, right=of armout, text width=1.85cm] (outdata) {Output Data\\{\tiny Text / Code / Ctrl}};
 
 % Data flow arrows (Row 1)
@@ -460,7 +460,7 @@ Figure~\ref{fig:dag-duality-accordion}).}
 \label{fig:control-data-flow}
 \end{figure}
 
-\subsection{Unnormalized Residual Backbone, Decoupled Spine, and Mode-Partitioned Concept Bus}
+\subsection{Unnormalized Residual Backbone, Decoupled Spine, and Dynamic Mode Heads}
 \paragraph{Design Challenge.}
 If we remove LayerNorm and RMSNorm so that residual updates stay linear in
 $W_2$, what prevents deep residual streams from exploding, and how can new
@@ -510,29 +510,48 @@ Chinese segmentation, and an append-only dynamic concept registry ($V =
 29{,}035 \to 61{,}803$) compacted the 7.41M-document bilingual corpus by
 \textbf{$-33.0\%$} ($9.40\text{B} \to 6.30\text{B}$ units).
 
-\paragraph{Vocabulary Expansion and Mode Contention.}
-Expanding $V$ to 61,803 doubled output-head MACs (74.8\% of forward and 80.1\%
-of backward MACs already lived in the flat unembedding $U$) and initially
-\emph{regressed} 6-leg quality (where 1 training leg equals 8.39M compacted
-units, so 6 legs = 50.33M units) to 2.0116~bpb---trailing our matched Sparse MoE
-control (1.9219~bpb) by $+0.0897$~bpb! Profiling revealed two root causes:
-byte-spelling tokens contended with semantic concepts inside shared topic
-banks, and flat softmax~\cite{stablece} wasted compute across inactive token modes. Factorizing
-the output head into mutually exclusive modes~\cite{morin2005},
+\paragraph{Dynamic Swappable Mode Heads (\texttt{ExclusiveModeHead}).}
+Standard language models force every output token---prose concepts, raw UTF-8
+spelling bytes, code syntax, math symbols, and tool control tags---through a
+\emph{single monolithic unembedding head} $U \in \mathbb{R}^{V \times d}$.
+When we expanded our vocabulary to $V = 61{,}803$, flat-head GEMMs consumed
+74.8\% of forward and 80.1\% of backward MACs and initially \emph{regressed}
+6-leg quality (50.33M compacted units) to 2.0116~bpb, trailing our matched
+Sparse MoE control (1.9219~bpb) by $+0.0897$~bpb. Profiling exposed two root
+causes: byte-spelling tokens contended with semantic concepts inside shared
+topic banks, and a flat softmax~\cite{stablece} wasted compute and probability
+mass across tens of thousands of structurally impossible cross-mode tokens.
+
+Instead of a single static head, Sprig Fields \textbf{dynamically swaps compact,
+mutually exclusive output heads $U_m \in \mathbb{R}^{|V_m|\times 385}$ in and
+out on every token according to the next legal set of tokens}~\cite{morin2005}:
 \begin{equation}
 P(y \mid h) = P\bigl(m(y) \mid h\bigr)\,P\bigl(y \mid m(y),\, h\bigr),
+\qquad
+m_{t+1} = \mathrm{next\_mode}(x_t).
 \label{eq:emh}
 \end{equation}
-accelerated the expanded head $1.59\times$ (2 modes) to $2.66\times$ (5 modes)
-at exact softmax equivalence ($1.91\times 10^{-6}$ FP32 NLL diff), while
-isolating spelling/tool modes into dedicated domain-partitioned bank
-groups~\cite{hashlayers,demix,btm,btx,flexolmo,switch} and extending an
-always-active \textbf{decoupled non-gated SiLU~\cite{silu} shared spine} across all layers
-(width 384, autonomously growing to 1,024; mirroring shared-expert
-isolation~\cite{deepseekmoe}) turned the $+0.0897$~bpb deficit into a decisive
-\textbf{$-0.1087$~bpb win} (1.8131 vs.\ 1.9219~bpb) over the matched Sparse
-MoE! Notably, a gated bilinear shared spine was tested and falsified
-($+0.0022$~bpb worse than non-gated SiLU).
+Because mode-entry switches and payload vocabularies are strictly disjoint, the
+active head $U_{m_t}$ is selected in one $O(1)$ vectorized causal lookup with
+zero router parameters (extended on mixed input/output streams by deterministic
+structural segmentation, System-1/Eikonal dynamic mode switching, and
+385-D concept-bus handoff across spans). Crucially, dynamic head swapping helps
+\emph{before a single step of learning}---shrinking the step-0 uniform output
+space from 61,803 tokens ($15.92$~bits/tok) down to 258 tokens in UTF-8 spelling
+($8.01$~bits/tok; $-7.90$~bits/byte, $239.5\times$ fewer head MACs) or 1,725
+tokens in programming mode ($10.75$~bits/tok; $-5.16$~bits/tok, $35.8\times$
+fewer MACs) while holding illegal cross-mode tokens at structural $P = 0.0$
+(Table~\ref{tab:mode-head-comparison}, Figure~\ref{fig:dynamic-mode-heads}).
+During training, factorizing the head accelerates 2-mode serving $1.59\times$
+and 5-mode serving (74,097 combined tokens) $2.66\times$ at exact softmax
+equivalence ($1.91\times 10^{-6}$ FP32 NLL diff), while routing non-concept
+modes to dedicated bank groups~\cite{hashlayers,demix,btm,btx,flexolmo,switch}
+and extending an always-active \textbf{decoupled non-gated SiLU~\cite{silu}
+shared spine} across all layers (width 384, autonomously growing to 1,024;
+mirroring shared-expert isolation~\cite{deepseekmoe}) turned the $+0.0897$~bpb
+deficit into a decisive \textbf{$-0.1087$~bpb win} (1.8131 vs.\ 1.9219~bpb)
+over the matched Sparse MoE (a gated bilinear shared spine was tested and
+falsified at $+0.0022$~bpb worse).
 
 \subsection{Split Muon and Batched FP64 Cholesky Optimization}
 \paragraph{Motivation.}
@@ -1245,32 +1264,34 @@ without corrupting the frozen core rests on five cleanly separated mechanisms
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} L{3.6cm} l Y L{3.9cm} r @{}}
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} L{2.1cm} Y L{3.6cm} r @{}}
 \toprule
-Mechanism & Base core & Primary measured gain & Safety / canary / overhead & Drift\\
+DCG / Accordion Stage & Scale / Scope & Primary Measured Gain & Canary / FP / Overhead & Drift\\
 \midrule
-Domain-routed consolidation A/B & Generalist & Bare Math $-0.2597$, Code $-0.0628$~bpb ($>13\times$ step eff.; 93.0\% L15 var.) & Bare Wiki $-0.0022$~bpb better; DCG active 225/250 steps & 0.0000\\
-Exact donor-key transplant & Consol. & 87.2~s zero-SGD $+512$-slot 4/4 win (Math $-0.240$, Code $-0.109$, SQL $-0.047$) & Bare Wiki $-0.0046$~bpb better; L8--L15 expl.\ var.\ 72\%--81\% & 0.0000\\
-12-layer consolidated core (L4--L15) & Consol. & Bare Math \textbf{1.9011} ($-0.343$), Code \textbf{2.4947} ($-0.129$), SQL 1.794, Inst 1.562 & Bare Wiki \textbf{2.2598} ($-0.0044$); \texttt{DSReg} $3.73\times 10^{-8}$ & $3.7\text{e-}8$\\
-4-tier active-DCG cascade & Consol. & Beats no-DCG control 4/4 ckpts (1.5872 vs.\ 1.5891~bpb, $-0.0019$) & 0.000000 noise leakage; 0\% System-2 escalations & 0.0000\\
-Zero-logit pure-text flywheel & Consol. & \textbf{$-0.0482$~bpb} unseen rephrased \textsc{SciQ} (0 logits, 0 SGD; $-0.080$/hit) & \textbf{0/80} Wiki FP (0.0000 drift); 100\% pass-2 saved; 1/1 secret blocked & 0.0000\\
-6,000-doc active-DCG scale check & 12L core & 2,872 \textsc{Verified} links: rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP; 4 privacy blocks; $+0.0009$ 4-dom & 0.0000\\
-4-phase offline DCG sleep (424~ms) & 12L core & \textbf{$-0.0542$~bpb} unseen rephrased \textsc{SciQ} (48 hits; 55 promoted, 16 evicted) & \textbf{0/80} Wiki FP; 0 veto promos; spine untouched & 0.0000\\
-6-node federated quorum DCG & 16L core & \textbf{$-0.0597$~bpb} unseen rephrased \textsc{SciQ} (48 quorum links, 40 hits) & \textbf{0} Wiki FP; 0 poison promoted; 1 opt-out/1 PII blocked & 0.0000\\
-Federated DCG scale + vaccination & 16L core & \textbf{2.67M} caretaken links (48 doms; 87 ILP, 64 MDL, 0.21~ms FTS5 boot) & Zero-SGD; \textsc{FineWeb} T4 vacc.\ (165 hard negs, 1 legal drop) & 0.0000\\
-DCG-grounded reasoning + \texttt{MaxSim} & 16L core & 4.74M specialist: 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} \textbf{68/70\%}) & Cal.\ ECE \textbf{0.0181} (0.0150 EMA); Music $+8.75$~pp; \textbf{3/3} airlock green & 0.0000\\
-Zero-SGD vocab hygiene + collapse & 16L core & $-3{,}615$ numeric rows ($61.8\text{K}\to 58.2\text{K}$); $-59.7\%$ window; $-4.64$ nats vs.\ old & 0.0 non-num drift ($-0.00095$~bpb); 0.924 bus cos; 0.986/0.989 DCG & 0.0000\\
-Gram--Schmidt 16L skill composition & 16L core & Math+Code+SQL composed at $10^{-7}$ max pairwise cos (60\%--100\% orth.) & 0.0000 off-domain drift; 0.0 unmount leak; \texttt{DSReg} $2.4\times 10^{-7}$ & 0.0000\\
-Key--value duality + 90\% boil & 16L core & Dir-1: \textbf{$-0.00865$~bpb} ($-0.177$ NLL, 1.000 cos); Dir-2: \textbf{$-90.04\%$} slots (110.7\% Math / 94.1\% Code) & 0/40 Wiki FP; 0.0 reload diff; 87.7\% 16L peel; spine untouched & 0.0000\\
-Foreign-model in-place boil-down & Qwen2.5 & \textbf{$-80.0\%$} FFN VRAM (36L, 73.7\% peel EV): $14.59{\to}14.60$ Wiki; $-35.5\%$ hot PPL & 0~SGD; 2-rd excavation onto 16L core 0.9987 EV (0.9995 cos) & 0.0188\\
-Prose/syntax split + polyglot arms & Consol. & HumanEval \textbf{0.5974}~bpb (0 prose bytes); C++ $-0.254$, Rust $-0.213$, TS $-0.218$ & Frozen Python gate 98.5\%--99.9\% active; 0 Python/Web drift & 0.0000\\
+\multicolumn{5}{@{}l@{}}{\textit{(a) Active Epistemic DCG Scaling, Offline Sleep, and Grounded Reasoning (Zero-SGD Ingestion)}}\\
+\midrule
+4-tier active-DCG cascade & 4 ckpts (Consol.) & Beats no-DCG 4/4 (1.5872 vs.\ 1.5891~bpb, $-0.0019$) & 0.000000 noise leak; 0\% Sys-2 & 0.0000\\
+Zero-logit pure-text flywheel & Consol.\ core & \textbf{$-0.0482$~bpb} unseen rephrased \textsc{SciQ} ($-0.080$/hit) & \textbf{0/80} Wiki FP; 1/1 secret blocked & 0.0000\\
+6,000-doc scale check & 2,872 \textsc{Verif.} & Rephrased $-0.0097$, SQL $-0.0242$~bpb (auto-stopped) & \textbf{0/120} Wiki FP; 4 privacy blocks & 0.0000\\
+4-phase offline DCG sleep & 12L (424~ms) & \textbf{$-0.0542$~bpb} rephrased \textsc{SciQ} (55 promo, 16 evict) & \textbf{0/80} Wiki FP; spine untouched & 0.0000\\
+6-node federated quorum DCG & 48 quorum links & \textbf{$-0.0597$~bpb} rephrased \textsc{SciQ} (40 hits) & \textbf{0} Wiki FP; 0 poison promoted & 0.0000\\
+Federated scale + T4 vacc. & \textbf{2.67M} links & 48 domains; 87 ILP, 64 MDL; 0.21~ms \texttt{FTS5} boot & 165 hard negs, 1 legal hard-drop & 0.0000\\
+DCG reasoning + \texttt{MaxSim} & 4.74M lobe & 7-panel MC $31.23\%\to\mathbf{38.31\%}$ (\textbf{$+7.08$~pp}; \textsc{SciQ} 68--70\%) & ECE \textbf{0.0181}; Music $+8.75$~pp; 3/3 airlock & 0.0000\\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textit{(b) Key--Value Duality ($\text{DCG}\leftrightarrow\text{Bank}$), Bidirectional Accordion Consolidation, and Foreign Boil-Down}}\\
+\midrule
+Domain-routed consolidation & Generalist A/B & Bare Math $-0.2597$, Code $-0.0628$~bpb ($>13\times$ step eff.) & Bare Wiki $-0.0022$~bpb; 93.0\% L15 EV & 0.0000\\
+Donor-key transplant $\to$ 12L & L4--L15 core & Bare Math \textbf{1.901} ($-0.343$), Code \textbf{2.495} ($-0.129$), SQL 1.794 & Bare Wiki \textbf{2.260} ($-0.0044$); 87.2~s 0-SGD & $3.7\text{e-}8$\\
+Zero-SGD vocab surgery & 61.8K$\to$58.2K & $-3{,}615$ numeric rows; $-59.7\%$ window; $-4.64$ nats & 0.0 non-num drift ($-0.00095$~bpb) & 0.0000\\
+Key--value duality + 90\% boil & 16L core & Dir-1 \textbf{$-0.00865$~bpb}; Dir-2 \textbf{$-90.04\%$} slots (87.7\% 16L peel) & 0/40 Wiki FP; 0.0 reload diff & 0.0000\\
+Foreign-model in-place boil & Qwen2.5-3B 36L & \textbf{$-80.0\%$} FFN VRAM (73.7\% peel EV); $-35.5\%$ hot PPL & $14.59{\to}14.60$ Wiki; 0.9987 excav.\ EV & 0.0188\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Controlled evaluations of active epistemic DCG steering,
-key--value duality, foreign-model boil-down, DCG-grounded reasoning, and
-polyglot transfer. DCG ingestion, compilation, cold-slot eviction, and accordion
-peeling require zero SGD; core/specialist baselines will be re-evaluated on the
-queued 0-SGD core.}
+\caption{\sgdbase{} Focused evaluation of (a)~active epistemic DCG scaling and
+grounded reasoning and (b)~key--value duality, bidirectional accordion
+consolidation, and foreign-model boil-down. All DCG ingestion, compilation,
+eviction, and accordion peeling use zero SGD; baselines will be re-evaluated on
+the queued 0-SGD core.}
 \label{tab:cognitive-dag-spiral}
 \end{table}
 
@@ -1716,35 +1737,37 @@ frontier-competent checkpoint.
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} L{3.8cm} l L{3.0cm} Y r @{}}
+\begin{tabularx}{\textwidth}{@{} L{3.9cm} L{2.2cm} L{2.4cm} Y r @{}}
 \toprule
-Modular capability (Section~\ref{sec:modularity}) & Core & Surface & Primary measured result & Drift\\
+Modular Capability (Section~\ref{sec:modularity}) & Footprint / Size & Speed / Overhead & Primary Verified Result & Drift\\
 \midrule
-Six-module Group-DRO bundles & 2.2--2.4B & 7-dom \& 12-surf EN/ZH & 1.7321 mean; 12/12 swept (50.4\%$\to$8.0\% crossfire) & 0.0000\\
-$O(385)$ Procrustes transport & 2.4$\to$2.6B & 12 domains (0 data) & Layer-4 $R^2$ 0.4919$\to$0.9232 in 12.3~s (9/12 win) & 0.0000\\
-3-fam / 4-fam open-logit packs & 1.71B & 3-fam / 4-fam frontier & 1.62~MiB beats PoE (1.950 vs.\ 1.962); 1.78~MiB $+0.091$ & 0.0000\\
-Key-space \texttt{SIGReg} + nullspace & 2.96B & GSM8K~\cite{gsm8k} / HE & $-0.0039$ math, $-0.0066$ code; key $R$: $0.911\to 0.658$ & 0.0000\\
-Zero-drift \texttt{DSReg} + \texttt{SplitJEPA} & Generalist & 24-task \textsc{CL-Bench} & $4\times 10^{-8}$ 6L fold; \texttt{hit@50} 29.9\%$\to$39.2\% (30.7~ms) & $4\text{e-}8$\\
-English / pointer-copy decoders & 2.96B & WikiText-2 / poetic inv. & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ ($249.5\times$ CPU) & 0.0000\\
-Zero-PyTorch C++20 SIMD engine & 2.72B & Real 16L$\times$9,216 & 366.4--533.1~tok/s (490.6--624.9 L3; 30.9~MiB) & 0.0000\\
-DINOv2 Vision + 100-cls Control & Generalist & CIFAR-100 / Flickr8k & 75.73\% top-1 (93.6\% ret., 188~ms); 62.5\% 0-shot ctrl & 0.0000\\
-4-donor zero-SGD Cholesky Pareto & 2.96B & 28.4~MB 4-dom donors & 70\%--76\% gain at $-72\%$--$-86\%$ vs.\ FP16 ($+0.105$--$0.292$) & 0.0000\\
-Mode-partitioned head FP64 SVD & Generalist & Concept / Spelling $U$ & Concept rank 385 ($\kappa{=}363$); Spelling 127-D exact null & 0.0000\\
-Discriminative Eikonal gate & 2.96B & Real Code \& Math & $33.3\times$ canary cut ($0.409{\to}0.012$); $-0.575$/$-0.956$~bpb & 0.0000\\
-6-dom Cholesky vs.\ Qwen2.5-0.5B & Generalist & 6-domain continual & 9.8~ms ($1{,}342\times$ faster), 100\% $R@1$ vs.\ $+2.27$ forget & 0.0000\\
-Adaptive $q{=}0.80$ OPHD RLVR & Generalist & Math tool + isolation & $+0.477{\to}+0.983$~nats (167~KB \texttt{INT4}); $-0.00033$ canary & 0.0000\\
-Active two-tier DCG + zero-logit & Consol. & \textsc{SciQ} / corr.\ / Wiki & $-0.0482$~bpb zero-logit (0/80 FP); 4/4 cascade; $O(D^3)$ ABTT & 0.0000\\
-Donor-key transplant $\to$ 12L core & Consol. & 12L 4-dom + WikiText & Bare Math 1.901, Code 2.495, SQL 1.794, Wiki $-0.0044$ & $3.7\text{e-}8$\\
-Prose/syntax split + polyglot arms & Consol. & HE / C++ / Rust / TS & HumanEval 0.5974~bpb; $-0.213$--$-0.254$~bpb unseen langs & 0.0000\\
+\multicolumn{5}{@{}l@{}}{\textit{(a) Zero-Interference Composition, Continual Adaptation, and Cross-Core Transport}}\\
 \midrule
-\multicolumn{5}{@{}l@{}}{\textit{Early under-trained behavioral safety prototypes (\stale{}; deferred post-competence)}}\\
+Six-module Group-DRO bundles & 514--520~MB & 37--41~tok/s & 1.7321 mean 7-dom; 12/12 EN/ZH ($50.4\%{\to}8.0\%$ crossfire) & 0.0000\\
+Gram--Schmidt 16L composition & 3 specialists & $O(1)$ mount & Math+Code+SQL at $10^{-7}$ pairwise cos (60--100\% orth.) & 0.0000\\
+Discriminative Eikonal gate & 16L Code/Math & 0.0 off-dom & $33.3\times$ canary cut ($0.409{\to}0.012$); $-0.575$/$-0.956$~bpb & 0.0000\\
+$O(385)$ Procrustes transport & 0 target data & 12.3~s (12 dom) & Layer-4 $R^2$ $0.4919{\to}0.9232$ (9/12 win; $GL$ $+0.084$) & 0.0000\\
+6-dom Cholesky continual vs.\ Qwen & 6 domains & \textbf{9.8~ms} ($1{,}342\times$) & 100\% $R@1$ vs.\ Qwen2.5-0.5B $+2.27$ forgetting & 0.0000\\
+Adaptive $q{=}0.80$ OPHD RLVR & 167~KB \texttt{INT4} & Hermetic & $+0.477{\to}+0.983$~nats math tool; $-0.00033$ canary & 0.0000\\
+Key-space \texttt{SIGReg} + \texttt{DSReg} & 2.96B / 6L fold & 30.7~ms & GSM8K~\cite{gsm8k} $-0.0039$, HE $-0.0066$; \textsc{CL-Bench} \texttt{hit@50} $+9.3$~pp & $4\text{e-}8$\\
 \midrule
-Geometric safety + Orth-RL + BALD & 0.7--1.4B & 240-pair harm / OOD & 0.9933 AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD AUROC & 0.0000\\
+\multicolumn{5}{@{}l@{}}{\textit{(b) Closed-Form Compression, Conservation Sleep, and Edge Serving}}\\
+\midrule
+3-fam / 4-fam open-logit packs & 1.62--1.78~MiB & Zero-SGD & Beats PoE (1.950 vs.\ 1.962); 4-fam $+0.091$~bpb & 0.0000\\
+4-donor zero-SGD Cholesky \texttt{INT4} & 3.99--7.98~MB & $-72\%$--$-86\%$ & 70\%--76\% gain vs.\ bare ($+0.105$--$0.292$~bpb) & 0.0000\\
+Vectorized conservation sleep & 25 layers & \textbf{3~ms} ($50{,}000\times$) & 68.7\% shared variance peeled at $+0.000058$~bpb & $5.8\text{e-}5$\\
+Pointer-copy English decoder & 2.96B & $249.5\times$ CPU & 1.6659 raw UTF-8 bpb; 1.000 Kendall $\tau$ restore & 0.0000\\
+Zero-PyTorch C++20 SIMD engine & 30.9~MiB \texttt{Q4\_0} & \textbf{366--625~tok/s} & Real frozen 16L$\times$9,216 (AVX-512 / Apple NEON) & 0.0000\\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textit{(c) Early Under-Trained Behavioral Safety Prototypes (\stale{}; deferred post-competence)}}\\
+\midrule
+Geometric safety + Orth-RL + BALD & 0.7--1.4B core & 240-pair / OOD & 0.9933 harm AUROC; $\le 3\times 10^{-8}$ RL drift; 0.8958 OOD & 0.0000\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Audit summary of modular capabilities in
-Section~\ref{sec:modularity}, separating mature ($\ge 1.7\text{B}$/consolidated)
-receipts from \stale{} safety prototypes queued for post-competence re-audit.}
+\caption{\sgdbase{} Deduplicated modularity, transport, compression, and edge
+serving comparison (Section~\ref{sec:modularity}). DCG/accordion receipts appear
+in Table~\ref{tab:cognitive-dag-spiral} and dynamic mode heads in
+Table~\ref{tab:mode-head-comparison}.}
 \label{tab:modularity-summary}
 \end{table}
 
@@ -1927,35 +1950,36 @@ drive performance and which failed under matched testing.
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{@{} L{4.2cm} l Y L{4.1cm} @{}}
+\begin{tabularx}{\textwidth}{@{} L{4.5cm} L{1.8cm} L{2.8cm} Y @{}}
 \toprule
-Mechanism / Hypothesis & Regime & Measured outcome & Control / Boundary\\
+Architectural Lever / Falsified Design & Regime & $\Delta$ Sealed BPB & Mechanism / Root Cause\\
 \midrule
-Batched GPU FP64 Cholesky on $W_2$ & Fresh A/B & \textbf{-0.07452~bpb} ($1.008\times$ wall) & +$-0.01965$~bpb synergy w/ spine\\
-Bilinear GLU slots + zero-thaw OOD birth & Fresh / growth & \textbf{-0.02320} / \textbf{-0.01210}~bpb sealed & Exact $0.0$ step-0 birth drift\\
-Decoupled recurrent neck ($K=2$, $K=3$) & Settled / 6L & \textbf{-0.0133} ($K=2$); \textbf{-0.0093} ($K=3$) & 12/12 wins; $K\ge 4$ diverges (+0.290)\\
-Dual-boundary JEPA + ZPD gate ($B=16\text{K}$) & 6-leg A/B & \textbf{-0.03754~bpb}, \textbf{-0.1226} concept nats & $-19.8\%$ wall time; 0 serving MACs\\
-Detached Shannon-entropy suffix cache (2--8) & 1,024 steps & \textbf{-0.0598} sealed; \textbf{-1.784} @ 64K & Bit-identical backbone gradients\\
-Damped DiLoCo ($\eta=0.5, \beta=0.5$) + WSD & 2--4 workers & \textbf{1.7772~bpb} vs.\ FedAvg 1.7825 & Undamped outer Muon regressed 1.8359\\
-4-donor zero-SGD Cholesky (\texttt{INT4}) & 28.4~MB FP16 & 7.98--3.99~MB ($-72\%$--$-86\%$) & 70--76\% gain vs.\ bare; frontier-donor sweep queued\\
-$O(385)$ Procrustes cross-core transport & 2.4$\to$2.6B & Layer-4 $R^2$ \textbf{0.49 $\to$ 0.92} (12.3~s, 0 data) & Beats 9/12 zero-retrain; $GL(385)$ +0.084\\
-Six-module Group-DRO non-sticky bundle & 16L frozen core & \textbf{1.7321} mean 7-dom; \textbf{12/12} bilingual & 514--520~MB VRAM, 37--41~tok/s, 0.0 diff\\
-Vectorized conservation-transfer sleep & 25 layers & \textbf{50,000$\times$} faster (150~s $\to$ 3~ms) & 68.7\% shared var.\ at +0.000058~bpb\\
+\multicolumn{4}{@{}l@{}}{\textit{(a) Verified Single-Lever Positive Gains (Lower $\Delta$ BPB Is Better)}}\\
 \midrule
-\multicolumn{4}{@{}l@{}}{\textit{Explicitly falsified / rejected hypotheses (reported at equal rigor)}}\\
+Dynamic Mode Head + SiLU spine (vs.\ MoE) & 6-leg A/B & \textbf{$-0.1087$~bpb} & Eliminates mode contention ($+0.0897\to -0.1087$)\\
+Batched GPU FP64 Cholesky on $W_2$ & Fresh A/B & \textbf{$-0.0745$~bpb} & $1.008\times$ wall; $+{-0.0197}$ synergy w/ spine\\
+Detached Shannon-entropy suffix cache & 1,024 steps & \textbf{$-0.0598$~bpb} & $-1.784$ @ 64K; bit-identical backbone grads\\
+Dual-boundary JEPA + ZPD gate ($B{=}16\text{K}$) & 6-leg A/B & \textbf{$-0.0375$~bpb} & $-0.1226$ concept nats; $-19.8\%$ wall; 0 serv.\ MACs\\
+Bilinear GLU slots + zero-thaw birth & Fresh / grow & \textbf{$-0.0232$ / $-0.0121$} & Exact $0.0$ step-0 birth drift\\
+Decoupled recurrent neck ($K{=}2,3$) & Settled / 6L & \textbf{$-0.0133$ / $-0.0093$} & 12/12 wins; $K\ge 4$ diverges ($+0.290$)\\
+Damped DiLoCo ($\eta{=}0.5,\beta{=}0.5$) + WSD & 2--4 workers & \textbf{$-0.0053$~bpb} & 1.7772 vs.\ FedAvg 1.7825 (outer Muon 1.8359)\\
 \midrule
-Weight-tied recurrent neck (shared $W_2$) & Settled 1-leg & Regressed \textbf{+0.0408} held-out / +0.0186 seal & Cholesky nonlinearity + loop blindness\\
-Naive 80\% skip / 0\%-routine Gram hedge & Mature core & \textbf{+0.5287} / \textbf{+0.4505} routine forgetting & Solved by System-1 + HT anchor (Table~\ref{tab:decision19})\\
-Naive SVD / whitened SVD-LLM on modules & SwiGLU pack & Trailed Cholesky prune \textbf{+0.11--+0.16}~bpb & Even with 58\% more parameters\\
-Uncalibrated unit-var JEPA / $B=8\text{K}$ combo & 6-leg A/B & \textbf{+0.0432} concept nats / +0.0121~bpb & Fixed by 0.18 bus-std + $B=16\text{K}$\\
-Cross-worker Gram pooling (diverged $W_1$) & Federated & Regressed \textbf{+0.1404~bpb} sealed & Basis mismatch across workers\\
-Ungated fixed-decay doc SSM / hyperbolic head & Settled / LM & +0.0597 held-out (+0.0186 seal) / falsified & Bilinear GLU + linear head retain lead\\
-Naive additive sleep (no bank subtraction) & Frozen core & Regressed \textbf{+0.1546~bpb} & Residual double-counting; fixed by Eq.~\eqref{eq:core-invariant}\\
-Order-key concept re-sorter / $h_{\mathrm{final}}$ gist & EN/ZH / 200+ & 0.8\% exact restore / $-0.0012$~bpb & Replaced by pointer-copy / Layer-0 $\phi_t$\\
+\multicolumn{4}{@{}l@{}}{\textit{(b) Explicitly Falsified / Rejected Hypotheses (Reported at Equal Rigor)}}\\
+\midrule
+Naive 80\% skip / 0\%-routine Gram hedge & Mature core & \textbf{$+0.5287$ / $+0.4505$} & Routine forgetting; solved by Sys-1 HT (Table~\ref{tab:decision19})\\
+Naive additive sleep (no bank subtraction) & Frozen core & \textbf{$+0.1546$~bpb} & Residual double-counting; fixed by Eq.~\eqref{eq:core-invariant}\\
+Cross-worker Gram pooling (diverged $W_1$) & Federated & \textbf{$+0.1404$~bpb} & Key-basis mismatch across parallel workers\\
+Naive SVD / whitened SVD-LLM on modules & SwiGLU pack & \textbf{$+0.11$--$+0.16$~bpb} & Trailed Cholesky pruning even at $+58\%$ params\\
+Ungated fixed-decay doc SSM & Settled 1L & \textbf{$+0.0597$} (+0.0186 seal) & Bilinear GLU + linear head retain lead\\
+Weight-tied recurrent neck (shared $W_2$) & Settled 1L & \textbf{$+0.0408$} (+0.0186 seal) & Cholesky nonlinearity + loop-index blindness\\
+Uncalibrated unit-var JEPA / $B{=}8\text{K}$ & 6-leg A/B & \textbf{$+0.0121$~bpb} & $+0.0432$ concept nats; fixed by 0.18 std + $16\text{K}$\\
+Order-key re-sorter / $h_{\mathrm{final}}$ gist & EN/ZH / 200+ & 0.8\% / $-0.0012$~bpb & Replaced by pointer-copy / Layer-0 $\phi_t$\\
 \bottomrule
 \end{tabularx}
-\caption{\sgdbase{} Verified architectural levers and explicitly falsified
-hypotheses under controlled matched-data evaluation.}
+\caption{\sgdbase{} Matched-control backbone $\Delta$BPB ablations comparing
+(a)~verified single-lever wins against (b)~explicitly falsified hypotheses
+(non-BPB transport and serving benchmarks appear in
+Table~\ref{tab:modularity-summary}).}
 \label{tab:ablations}
 \end{table}
 
@@ -2103,32 +2127,144 @@ comparable 16-layer Transformer.}
 \label{fig:longmem-plot}
 \end{figure}
 
-\subsection{Dynamic Mode Head Scaling and Execution Evaluation}
+\subsection{Dynamic Swappable Mode Heads: Partitioning, Before-Learning Gains, and Execution}
 \label{sec:dynamic-mode-head}
-The dynamic mode-partitioned output head (\texttt{ExclusiveModeHead},
-Equation~\eqref{eq:emh}) generalizes surface decoding across arbitrary mutually
-exclusive symbol modalities---byte spelling, unbound scripts, tool invocations,
-structured symbolic notation, programming syntax, or motor and audio tokens.
-Each dynamically appended mode $m$ registers a zero-initialized projection matrix
-$U_m \in \mathbb{R}^{|V_m|\times 385}$ and one mode-enter row in $U_0$, paired
-with an optional domain specialist and deterministic legality mask. Because mode
-transitions follow a self-synchronizing $O(1)$ causal finite-state lookup
-$m_{t+1}=\mathrm{next\_mode}(x_t)$, inactive modes carry structural probability
-$P=0.0$, consume zero readout MACs, and leave all previously registered modes
-bitwise untouched ($0.0000$ cross-mode drift).
+Conventional foundation models decode every token through a \emph{single
+monolithic output head} $U \in \mathbb{R}^{V\times d}$, forcing prose words,
+raw UTF-8 bytes, programming operators, symbolic math, and agent control tags
+to share one flat softmax and pay full $V$-way GEMMs on every position.
+Sprig Fields replaces that monolithic head with \textbf{dynamically swappable,
+mutually exclusive mode heads} (\texttt{ExclusiveModeHead},
+Equation~\eqref{eq:emh}; Figure~\ref{fig:dynamic-mode-heads}). On every token,
+an $O(1)$ causal finite-state lookup $m_{t+1}=\mathrm{next\_mode}(x_t)$---paired
+on mixed streams with deterministic structural segmentation, System-1/Eikonal
+mode switching, and 385-D concept-bus span handoff---swaps in \emph{only} the
+compact projection $U_{m_t} \in \mathbb{R}^{|V_{m_t}|\times 385}$ matching the
+next legal token set.
 
-To stress-test this dynamic mode-head contract end-to-end, we evaluated our
-first full external instantiation---a detachable \textbf{programming surface
-mode} (7-language syntax/operator vocabulary, scope-partitioned variable
-registry, $O(1)$ legality masking, and a concept-space specialist)---mounted
-onto the frozen, code-blind 2.96B-token core. Across a controlled six-stage
-scaling ladder (Stages~1--6, incorporating \texttt{\# Plan} chain-of-thought
-scratchpads~\cite{cot} and verified RFT+DPO~\cite{star,raft,dpo}), we evaluated
-held-out \textsc{HumanEval}~\cite{humaneval} (164 tasks),
-\textsc{MBPP}~\cite{mbpp} (257 tasks), zero-drift surface swaps to unseen
-languages (C++, Rust, TypeScript; Table~\ref{tab:modularity-summary}), and
-hermetic repository patch hygiene toward \textsc{SWE-bench}~\cite{swebench},
-pairing every early stage with a matched flat-SFT control
+This dynamic swapping delivers two compounding advantages:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Immediate zero-learning information-theoretic and compute gain:}
+  Even at step~0 (zero-initialized uniform weights $U_m=0$, before a single
+  gradient update), restricting the output head from 61,803 tokens to the
+  active mode slashes uniform prior entropy $\log_2|V_m|$ by
+  \textbf{$-5.16$ to $-12.33$~bits/token} and cuts head MACs by
+  \textbf{$35.8\times$ to $5{,}150\times$} while assigning structural
+  probability $P=0.0$ to every out-of-mode token
+  (Table~\ref{tab:mode-head-comparison}). Deterministic $O(1)$ syntax legality
+  masking inside structured modes (such as programming) shrinks the active
+  branching factor even further from step~0.
+\item \textbf{Zero-interference continual expansion:} Appending a new mode via
+  \texttt{add\_mode} allocates a zero-born $U_m$ and one mode-entry row in
+  $U_0$, leaving all earlier mode weights bitwise untouched ($0.0000$ drift).
+  On an RX~9070~XT microbenchmark, swapping across 5 modes (74,097 combined
+  tokens) runs \textbf{$2.66\times$ faster} than a flat 61.8K head
+  ($16.02$~ms vs.\ $42.69$~ms; $7.77\text{M}$ vs.\ $23.79\text{M}$ active head
+  MACs/tok), and swapping polyglot code heads (C++, Rust, TypeScript) onto a
+  frozen Python specialist transfers $-0.213$ to $-0.254$~bpb with exact
+  $0.000000$ cross-language drift (Table~\ref{tab:mode-head-comparison}).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  font=\scriptsize,
+  tok/.style={rounded corners=2pt, draw=muted, fill=white, minimum height=0.62cm, inner sep=3pt, align=center},
+  head/.style={rounded corners=3pt, align=center, minimum height=1.08cm, inner sep=4pt}
+]
+% ===== TOP ROW: Standard LLM Single Monolithic Head =====
+\node[font=\footnotesize\bfseries, text=red!70!black, anchor=west] at (0.0, 3.65)
+  {(a) Standard LLM: Single Monolithic Head $U$ (Every Token Pays Full $V{=}61{,}803$ Softmax)};
+\node[head, draw=red!65!black, fill=red!5, text width=16.6cm, minimum height=0.82cm] (mono) at (8.55, 2.85) {%
+  \textbf{Flat Unembedding Matrix $U \in \mathbb{R}^{61{,}803 \times 385}$}: \quad
+  $23.79\text{M}$ MACs/tok on \emph{every} position $\;\cdot\;$ Step-0 uniform prior $H_0 = \log_2(61{,}803) = \mathbf{15.92}$~bits/tok $\;\cdot\;$ Cross-mode gradient contention%
+};
+
+\draw[gray!40, thick] (0.0, 2.15) -- (17.1, 2.15);
+
+% ===== BOTTOM ROW: Sprig Fields Dynamic Swappable Mode Heads =====
+\node[font=\footnotesize\bfseries, text=accent, anchor=west] at (0.0, 1.88)
+  {(b) Sprig Fields: Dynamic Swappable Mode Heads $U_{m_t}$ ($O(1)$ Causal FSM $m_{t+1}{=}\mathrm{next\_mode}(x_t)$, $P{=}0.0$ Out-of-Mode)};
+
+% Mixed token stream strip
+\node[tok, draw=accent, fill=accent!8, text width=2.25cm] (t0) at (1.35, 0.85) {\texttt{"Define"} $\dots$\\{\tiny Mode 0}};
+\node[tok, draw=orange!80!black, fill=orange!10, text width=2.45cm] (t1) at (4.55, 0.85) {\texttt{<SPELL>} bytes\\{\tiny Mode 1}};
+\node[tok, draw=accent, fill=accent!8, text width=2.05cm] (t2) at (7.50, 0.85) {\texttt{</SPELL>} prose\\{\tiny Mode 0}};
+\node[tok, draw=teal!70!black, fill=teal!10, text width=2.95cm] (t3) at (10.85, 0.85) {\texttt{<CODE>} \texttt{def f(x):}\\{\tiny Mode 2}};
+\node[tok, draw=violet!75!black, fill=violet!8, text width=2.65cm] (t4) at (14.65, 0.85) {\texttt{<TOOL\_CALL>}\\{\tiny v4.2 Ctrl / Mode $K$}};
+
+\draw[->, thick, muted] (t0.east) -- (t1.west);
+\draw[->, thick, muted] (t1.east) -- (t2.west);
+\draw[->, thick, muted] (t2.east) -- (t3.west);
+\draw[->, thick, muted] (t3.east) -- (t4.west);
+
+% Dynamically swapped compact heads beneath each span
+\node[head, draw=accent, fill=accent!12, text width=2.75cm] (h0) at (1.55, -0.78) {%
+  \textbf{$U_0$: Concept}\\[1pt]{\tiny $|V_0|{=}61{,}546$}\\{\tiny $H_0{=}15.91$ b/tok}%
+};
+\node[head, draw=orange!80!black, very thick, fill=orange!10, text width=3.15cm] (h1) at (5.35, -0.78) {%
+  \textbf{$U_1$: UTF-8 Spelling}\\[1pt]{\tiny $|V_1|{=}258$ ($239.5\times$ MAC cut)}\\{\tiny $H_0{=}\mathbf{8.01}$ b/tok ($-7.90$)}%
+};
+\node[head, draw=teal!70!black, very thick, fill=teal!10, text width=3.45cm] (h2) at (9.65, -0.78) {%
+  \textbf{$U_2$: Programming / Polyglot}\\[1pt]{\tiny $|V_2|{=}1{,}725$ ($35.8\times$ MAC cut)}\\{\tiny $H_0{=}\mathbf{10.75}$ b/tok ($-5.16$) + mask}%
+};
+\node[head, draw=violet!75!black, very thick, fill=violet!8, text width=3.40cm] (h3) at (14.35, -0.78) {%
+  \textbf{$U_K$: Ctrl / Vision / Custom}\\[1pt]{\tiny $|V_K|{=}12$--$100$ (up to $5{,}150\times$)}\\{\tiny $H_0{=}\mathbf{3.58}$--$\mathbf{6.64}$ b/tok; 0 drift}%
+};
+
+\draw[->, thick, accent] (t0.south) -- (h0.north);
+\draw[->, thick, orange!80!black] (t1.south) -- (h1.north);
+\draw[->, thick, accent, dashed, rounded corners=3pt] (t2.north) -- (7.50, 1.48) -- (1.35, 1.48) -- (t0.north);
+\node[font=\tiny\itshape, text=accent, fill=white, inner sep=1.5pt] at (4.55, 1.48) {reuses $U_0$ (0 drift)};
+\draw[->, thick, teal!70!black] (t3.south) -- (h2.north);
+\draw[->, thick, violet!75!black] (t4.south) -- (h3.north);
+\end{tikzpicture}%
+}
+\caption{Monolithic output head versus Sprig Fields dynamic swappable mode
+heads (\texttt{ExclusiveModeHead}). Rather than routing every token through a
+single 61.8K-way softmax, an $O(1)$ causal FSM swaps in only the active compact
+head $U_{m_t}$ for the next legal token set, slashing step-0 entropy and head
+MACs before any learning while guaranteeing 0.0000 cross-mode drift.}
+\label{fig:dynamic-mode-heads}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{} L{3.45cm} r r r r r Y @{}}
+\toprule
+Output Head / Swapped Mode & $|V_m|$ & $H_0$ (b/t) & $\Delta H_0$ & MAC Cut & Drift & Measured Learned / Serving Effect\\
+\midrule
+Flat Monolithic Head (ref.) & 61,803 & 15.92 & 0.00 & $1.0\times$ & -- & 42.69~ms bf16 (23.79M MACs); $+0.0897$~bpb contention\\
+\midrule
+Mode 0: Concept (\texttt{v4.1}) & 61,546 & 15.91 & $-0.01$ & $1.0\times$ & 0.0000 & Full rank 385 ($\kappa{=}363$); \textbf{$-0.1087$~bpb} vs.\ MoE\\
+Mode 1: UTF-8 Spelling & 258 & \textbf{8.01} & \textbf{$-7.90$} & \textbf{239.5$\times$} & 0.0000 & $1.59\times$ 2-mode wall (26.86~ms); $1.91\text{e-}6$ parity\\
+Mode 2: Programming (7-lang) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & 100\% syntax via $O(1)$ mask; 0.5620 HE bpb (Table~\ref{tab:swe-ladder})\\
+Ext: \texttt{v4.2} Role / Agent Ctrl & 12 & \textbf{3.58} & \textbf{$-12.33$} & \textbf{5,150$\times$} & 0.0000 & Zero-born chat/tool/code tags; exact 0.0 unmount\\
+Polyglot Swap (C++/Rust/TS) & 1,725 & \textbf{10.75} & \textbf{$-5.16$} & \textbf{35.8$\times$} & 0.0000 & $-0.254$ C++, $-0.213$ Rust, $-0.218$ TS on frozen lobe\\
+Vision / Control Arm Head & 100 & \textbf{6.64} & \textbf{$-9.27$} & \textbf{618$\times$} & 0.0000 & 75.73\% CIFAR-100 (93.6\% Flickr8k); 62.5\% 0-shot ctrl\\
+\midrule
+\textbf{5-Mode Combined (74.1K)} & \textbf{74,097} & \emph{per-mode} & \textbf{$-5.2$ to $-7.9$} & \textbf{2.66$\times$ wall} & \textbf{0.0000} & \textbf{16.02~ms} (7.77M vs.\ 23.79M MACs; $0.27\times$ 74K flat)\\
+\bottomrule
+\end{tabularx}
+\caption{\sgdbase{} Focused comparison of dynamic swappable mode heads against
+a flat monolithic 61.8K head. $H_0 = \log_2|V_m|$ reports the exact step-0
+uniform prior entropy \emph{before any learning}; $\Delta H_0$ is the
+zero-learning entropy reduction relative to the flat head.}
+\label{tab:mode-head-comparison}
+\end{table}
+
+\paragraph{End-to-End Execution Stress Test (Programming Mode Ladder).}
+To test how far a dynamically swapped mode head can scale on a hard generative
+task \emph{without} modifying the underlying core, we mounted the Mode~2
+programming head and a detachable concept-space code specialist onto our frozen,
+code-blind 2.96B-token core across a six-stage ladder (Stages~1--6, adding
+\texttt{\# Plan} scratchpads~\cite{cot} and verified
+RFT+DPO~\cite{star,raft,dpo}) on strictly held-out
+\textsc{HumanEval}~\cite{humaneval} (164 tasks), \textsc{MBPP}~\cite{mbpp}
+(257 tasks), and hermetic \textsc{SWE-bench}~\cite{swebench} patch hygiene
 (Table~\ref{tab:swe-ladder}).
 
 \begin{table}[!htbp]
@@ -2136,7 +2272,7 @@ pairing every early stage with a matched flat-SFT control
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\textwidth}{@{} Y r r r r c L{3.0cm} @{}}
 \toprule
-Dynamic Mode Stage (Code Mode, frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE / MBPP p@1 (p@8) & Control / Audit\\
+Mode-2 Scaling Stage (frozen 2.96B core) & Act. & HE bpb & MBPP & Syn@8 & HE / MBPP p@1 (p@8) & Control / Audit\\
 \midrule
 Stage 1 (bare concept-bus) & -- & 1.5857 & 1.7385 & 5.0\% & 0.0\% / 0.0\% & Zero-code core\\
 Stage 2 (scoped vars + grammar) & -- & 1.0397 & 1.2514 & 100.0\% & -- & \textbf{-0.0775} vs.\ flat\\
@@ -2150,39 +2286,21 @@ Stage 5 (140K tasks, 6-stage) & 180M & 0.6626 & -- & 98.2\% & 3.1\% (4.3) / 4.3\
 \begin{minipage}{\textwidth}\tiny\color{muted}
 $^{\ast}$\texttt{Qwen4-35B-A3B-FP8} top-16 teacher logits. $^{\dagger}$228.5M active packs to 84.03~MB \texttt{INT4} ($3.76\times$); Val bpb 0.2506; HT kept 38.95\% of 154.7M tokens. $^{\ddagger}$MBPP bpb rose under \texttt{\# Plan:} formatting and RLVR sharpening even as executed \texttt{pass@1} climbed $4.27\%\to 7.32\%$.
 \end{minipage}
-\caption{\sgdbase{} First end-to-end dynamic mode-head scaling stress test
-(programming surface mode attached to the frozen 2.96B-token code-blind core).
-Every controlled stage beats matched flat-SFT on held-out \textsc{HumanEval}
-BPB at exact 0.0000 cross-mode web drift, 0.000000 cross-language transfer
-drift, and 7/7 repo patch hygiene.}
+\caption{\sgdbase{} Six-stage execution stress test of the Mode~2 programming
+head mounted on the frozen 2.96B-token code-blind core. Every controlled stage
+beats matched flat-SFT on \textsc{HumanEval} BPB at 0.0000 cross-mode web drift
+and 7/7 repo patch hygiene.}
 \label{tab:swe-ladder}
 \end{table}
 
-Table~\ref{tab:swe-ladder} establishes both the strength and the architectural
-boundary of dynamic mode heads:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-\item \textbf{Zero-drift mode isolation and steep surface-scaling slope:}
-Appending a dedicated dynamic mode head with $O(1)$ legality masking and scoped
-symbol binding cuts held-out \textsc{HumanEval} BPB monotonically across all
-six stages while beating matched flat-SFT controls at every step, reaching
-near-perfect syntactic validity and exact $0.0000$ drift on prior modes (as
-well as zero cross-language interference when swapping surface heads across
-C++, Rust, and TypeScript). As noted in Table~\ref{tab:swe-ladder}, raw
-\textsc{MBPP} BPB shifted upward at Stage~6 under \texttt{\# Plan:} formatting
-and RLVR probability sharpening even as executed \texttt{pass@1} and
-\texttt{repair@8} climbed.
-\item \textbf{Clear separation between surface mode mastery and core concept
-depth:} Despite low surface BPB and near-perfect syntax, full-164 zero-shot
-execution remains far below frontier coding models, with failure histograms
-dominated by multi-step logic errors (\texttt{AssertionError}) rather than
-grammar or formatting bugs. This cleanly locates the boundary of the dynamic
-mode-head abstraction: a decoupled mode head masters surface syntax, symbol
-binding, and strict cross-mode isolation zero-drift, but multi-step algorithmic
-reasoning still requires rich domain concepts inside the shared 385-D bus
-itself---directly motivating pre-freeze multi-domain DCG+accordion
-consolidation rather than over-training an isolated mode head on a domain-blind
-trunk.
-\end{itemize}
+Together, Tables~\ref{tab:mode-head-comparison} and~\ref{tab:swe-ladder}
+delineate the exact boundary of dynamic mode heads: swapping compact specialized
+heads delivers immediate before-learning entropy and MAC cuts, monotonic
+surface-BPB scaling, near-perfect syntactic legality, and zero cross-mode drift,
+whereas multi-step algorithmic execution (\texttt{AssertionError} failures on
+full-164 \textsc{HumanEval}) still requires domain-rich representations inside
+the shared 385-D core bus---directly motivating pre-freeze multi-domain
+DCG+accordion consolidation.
 
 % ==================================================================
 \section{Prior Art and Positioning}
