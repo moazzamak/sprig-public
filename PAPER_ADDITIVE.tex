@@ -1198,10 +1198,14 @@ non-expansive specialist energy, (ii)~outward Procrustes cosine $\ge 0.995$,
 recall, and (v)~positive held-out encoder separation margin without Top-1
 regression. Because a matched depth falsifier showed that $16\text{L}$ still
 outperforms premature $20\text{L}$ expansion in both bpb and throughput while
-horizontal capacity remains unsaturated, zero-born $16\text{L}\!\to\!20\text{L}$
-vertical depth insertion is wired behind a fail-closed horizontal-saturation
-trigger that fires automatically only after two consecutive horizontal plateaus
-with elevated reasoning demand.
+horizontal capacity remains unsaturated, zero-born vertical depth insertion
+($16\text{L}\!\to\!20\text{L}\!\to\!24\text{L}\!\to\!28\text{L}$) is wired
+behind a fail-closed capacity-first saturation controller: underfilled
+non-core spine layers always fill horizontally first (preferring the narrowest
+newborn layers toward their width cap), and vertical growth fires automatically
+only after a $\ge 2$-cycle post-vertical settling cooldown plus either full
+horizontal exhaustion or two consecutive horizontal plateaus with elevated
+reasoning demand.
 
 On 16-layer specialists, recursive accordion boil-down peels shared variance
 upward across every layer at sub-percent conservation error while moving cold
@@ -1514,7 +1518,16 @@ scanned $860{,}727$ formal edges in $189.6\text{ s}$, mined $17$ high-precision
 rules, and synthesized $27{,}451$ multi-hop epiphanies ($21{,}507$ 2-hop,
 $3{,}722$ 3-hop, $2{,}222$ 4-hop) plus $2$ cross-domain \texttt{P70} structural
 analogies ($8{,}609{,}899$ total links, $239{,}483$ \textsc{Refuted}
-antibodies).
+antibodies), lifting matched \texttt{28L seed\_v20}+\texttt{P32-v33} unseen
+7-panel accuracy $+0.61$~pp on base retrieval ($37.08\%\to 37.69\%$,
+\textsc{SciQ} $+2.0$~pp, \textsc{ARC-C} $+2.0$~pp, \textsc{MMLU-STEM} $+2.5$~pp)
+and $+1.38$~pp on standalone-blended retrieval ($36.31\%\to 37.69\%$, ECE
+$0.0532\to 0.0491$). At query time, a lazy $O(1)$-RAM \texttt{:memory:}
+C-compiled SQLite \texttt{FTS5} antibody index (with full-corpus IDF calibration
+and automatic \texttt{PRAGMA data\_version} staleness invalidation) cuts rare
+\textsc{Refuted} lookup latency from $400\text{--}2{,}100\text{ ms}$ to
+$<0.1\text{ ms}$, paired with optional multi-fact \texttt{ComplexS1BornWavefront}
+synthesis.
 
 To prevent hub dilution and cross-context leakage above $10\text{M}$ links,
 GEODE adds four native $385$-D geometric operators: hierarchical per-hub
@@ -1527,9 +1540,18 @@ analogical leaps follow causal topology rather than superficial centroid
 similarity), and context-scoped guarded re-approval (\texttt{P71}). On the
 encoder axis, spectral-bounded~\cite{miyato2018spectral} low-rank asymmetric
 projections progressed from \texttt{P36-v8} (Table~\ref{tab:p36-retrieval-eval})
-to 2-hop-bridge \texttt{P36-v12} ($31.54\%$ unseen 7-panel MC top-1 ATH,
-$89.0\%$ in-DCG / $98.25\%$ \textsc{T1} antibody top-1, and $0.8734$ held-out
-typo cosine). Ground-truth generation pairs zero-spend 20-family hermetic CPU
+and 2-hop-bridge \texttt{P36-v12} ($31.54\%$ unseen 7-panel MC top-1 ATH,
+$89.0\%$ in-DCG / $98.25\%$ \textsc{T1} antibody top-1, $0.8734$ typo cosine)
+to zero-SGD \texttt{P36-v14}/\texttt{P36-v15} every-sleep auto-refresh
+(\texttt{ABTT} + $3\text{L}\!\times\!1024$ \texttt{Q-Sprig} + contrastive
+FP64 Fisher-LDA + Pareto-gated \texttt{28L} contextual query CCA): compiled in
+$5.85\text{ s}$ ($0$ SGD steps, $21{,}952$ pairs + hard negatives),
+\texttt{P36-v15} crushes anisotropy $4.2\times$ ($0.2599\to 0.0618$), lifts
+2,048-way held-out top-1 ($16.99\%\to 19.53\%$) and margin ($+0.0519$) with
+two-speed $O(1)$-RAM vector alignment (FP64 Ridge transport when
+$\cos\ge 0.995$, else $26.5\text{K links/s}$ streaming re-projection) while
+keeping IVF premise queries strictly in L0 space and applying contextual
+\texttt{W\_ctx} strictly to conclusion entailment. Ground-truth generation pairs zero-spend 20-family hermetic CPU
 \textsc{T1} verifier self-play (via \textsc{SymPy}~\cite{meurer2017sympy} and
 isolated execution) with 6-item packed keep-alive zero-logit API why-drilling
 guarded by pre-API manifold filtering and fail-closed parse breakers
@@ -2332,6 +2354,10 @@ probes (\texttt{Conscience v4}; full Chinese, code, and tool-call probe
 coverage remains an active \texttt{V42}/orchestrator integration target).
 Live serving also mounts \texttt{P46-ANN v3} (\texttt{IvfOpqResidualPqIndex}),
 Layer-2 \texttt{TypedEntityCsr v3}, the precision-gated wake episodic buffer,
+atomic SemVer \texttt{version\_manifest.json} fail-closed cross-version gating
+(\texttt{0.0.1-alpha}, blocking cross-depth lobe/seed or vector-space mixing
+while isolating frozen \texttt{P36-v14} for \texttt{Conscience v4} from
+\texttt{P36-v15} sleep refreshes),
 bounded DRY sequence-repetition damping (capped at $5.0$ logits so accidental
 multi-turn echoes break while explicit user-requested repeats remain permitted),
 and exact arithmetic \texttt{int4} parity across CPU, CUDA, and Metal. For
@@ -2349,7 +2375,7 @@ Modular Serving Subsystem & Architectural Mechanism & Verified Isolation Invaria
 \midrule
 \texttt{V42DialogueLobe} (\texttt{safetensors}) & $+12$ role IDs ($61{,}815$) + \texttt{L4}/\texttt{L9}/\texttt{L15} \texttt{SprigStack} + Layer-0 $\phi_t$ copy tap & $0.000000$ birth delta; $2.4\times 10^{-7}$ WikiText-2 drift; $2.6816$ ATH NLL; Mode-1 isolated\\
 \texttt{P63 v2} + \texttt{SpellDecodeLobe v1} & Polar VSA \texttt{<SPELL>} squash + $1.18\text{M}$ Eikonal \texttt{SprigStack} + hermetic cipher airlock & $85.85\%$ unseen top-1; $0.0\%$ false-snap ($0/500$); $100\%$ obfuscated harm block ($0$ benign FPs)\\
-3-Tier Disk Memory + \texttt{P46-ANN v3} & \texttt{mmap} \texttt{FTS5} + \texttt{OPQ-PQ48} ($54\text{ B/link}$) + \texttt{TypedEntityCsr} + wake episodic buffer & Fair-tier anti-starvation; seed/DCG ABI guard; pre-turn \texttt{Conscience v4} ($0.0\%$ FRR); $O(1)$ stream cache ($4.2\times\text{--}6.3\times$)\\
+3-Tier Disk Memory + \texttt{P46-ANN v3} & \texttt{mmap} \texttt{FTS5} ($<0.1\text{ ms}$ \textsc{Refuted} idx) + \texttt{OPQ-PQ48} ($54\text{ B/link}$) + \texttt{TypedEntityCsr} + wake buffer & Fair-tier anti-starvation; \texttt{0.0.1-alpha} SemVer + isolated \texttt{Conscience v4} ($0.0\%$ FRR); $O(1)$ stream cache ($4.2\times\text{--}6.3\times$)\\
 Bounded DRY \& Cross-Device \texttt{int4} & Prior-art DRY ($\text{cap}=5.0$ logits, 31 breakers) + arithmetic \texttt{int4} nibbles & Breaks multi-turn echo without hard-banning deliberate repeats; exact CPU/CUDA/Metal parity\\
 Privacy-Locked BYOD Pipeline & Deduplicated group-aware \texttt{train}/\texttt{val}/\texttt{test} split & Pre-split \texttt{PIIFirewall} scrub; CLI-enforced \texttt{LOCAL\_PRIVATE\_ONLY} hard egress block\\
 \bottomrule
@@ -3018,9 +3044,11 @@ passing), three concrete gaps remain before frontier assistant deployment:
 temporary concepts (\texttt{<TMP\_k>}) into permanent seed slots,
 (ii)~pushing unseen 7-panel accuracy decisively past $40\%+$ (from $39.54\%$ ATH
 on \texttt{24L seed\_v19}) onto Tier-2/3 benchmarks (\textsc{GPQA Diamond},
-\textsc{MMLU-Pro}, \textsc{MATH-500}, \textsc{SWE-bench Verified}) by tightening
-unseen \texttt{P36} hard-distractor margins and scaling \texttt{P46-ANN v3}
-(\texttt{OPQ-PQ48}) recall/latency past its strict $99.5\%$ R@1 promotion bar,
+\textsc{MMLU-Pro}, \textsc{MATH-500}, \textsc{SWE-bench Verified}) by driving
+\texttt{P36-v15}'s 2,048-way hard-distractor margin positive (improved
+$+0.0519$ to $-0.1384$, still negative against 2,047 in-batch distractors) and
+scaling \texttt{P46-ANN v3} (\texttt{OPQ-PQ48}) recall/latency past its strict
+$99.5\%$ R@1 promotion bar,
 and (iii)~closing the remaining Chinese, \texttt{<CODE>}, and
 \texttt{<TOOL\_CALL>} probes on full 10-probe assistant audits via
 \texttt{GeodeAutoOrchestrator} routing and remapping \texttt{V42DialogueLobe}
