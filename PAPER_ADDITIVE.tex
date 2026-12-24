@@ -276,121 +276,172 @@ $g_{\mathrm{harm}},\; g_{\mathrm{benign}}$ & $[0, 1]$ & 1-Lipschitz dual-manifol
   actcol/.style={draw=accent, thick, fill=accent!22, inner sep=0pt},
   actslot/.style={draw=accent, thick, fill=accent!14, inner sep=0pt},
   tealcol/.style={draw=teal!70!black, thick, fill=teal!14, inner sep=0pt},
+  kgbox/.style={draw=teal!75!black, thick, fill=teal!8, rounded corners=3pt, align=center, inner sep=4pt},
+  conbox/.style={draw=red!65!black, dashed, fill=red!4, rounded corners=2.5pt, align=center, inner sep=3pt},
   dimlbl/.style={font=\tiny, text=muted}
 ]
-% Title formula showing exact row x col contraction
-\node[font=\footnotesize\bfseries, text=accent] at (9.90, 4.25) {%
-  The Learning Fractal Unit (Left-to-Right Row $\times$ Column Matrix Contraction)%
+% Title showing unified fractal SprigStack contraction
+\node[font=\footnotesize\bfseries, text=accent] at (10.35, 4.62) {%
+  The Unified Fractal \texttt{SprigStack} Unit (Smooth Concept Field + Owned Knowledge Graph Contraction)%
 };
 
 % === 1. Input row vector h_l = phi_t = [E[x_t] | r_t | 1] ===
-\node[rowvec, minimum width=1.65cm] (h0) at (0.85, 1.85) {$h_\ell$};
-\node[above=5pt of h0, align=center, font=\tiny, text=muted] (e_lbl) {$E[x_t]$ + WinRead\\($W{=}200$, $\langle\text{TMP}_k\rangle$) $\to \phi_t$};
+\node[rowvec, minimum width=1.60cm] (h0) at (0.85, 2.15) {$h_\ell$};
+\node[above=6pt of h0, align=center, font=\tiny, text=muted] (e_lbl) {$E[x_t]$ + WinRead\\($W{=}200$, $\langle\text{TMP}_k\rangle$) $\to \phi_t$};
 \draw[->, accent!70] (e_lbl.south) -- (h0.north);
 
 % Multiply symbol 1
-\node[font=\normalsize\bfseries, text=accent] at (2.02, 1.85) {$\times$};
+\node[font=\normalsize\bfseries, text=accent] at (2.00, 2.15) {$\times$};
 
-% === 2. Parallel Decoupled Shared Spine (SiLU) + Dispatched Bilinear GLU Bank W_1 [385 x S] ===
-% Bounding frame: x in [2.40, 6.80] (width 4.40), y in [0.45, 3.25] (height 2.80 = 385 rows)
-\draw[actcol] (2.40, 0.45) rectangle (3.32, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (2.86, 1.85) {decoupled spine\\(SiLU; always on)};
+% === 2. Mandatory Decoupled Shared Spine (SiLU) + ABTT Cosine-Thresholded Bank W_1 [385 x S] ===
+% Bounding frame: x in [2.38, 6.80] (width 4.42), y in [0.85, 3.45] (height 2.60 = 385 rows)
+\draw[actcol] (2.38, 0.85) rectangle (3.30, 3.45);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (2.84, 2.15) {mandatory spine\\(SiLU; always on)};
 
-% Topic 1 active slots (2 shaded sub-columns + inactive slots)
-\draw[actslot] (3.32, 0.45) rectangle (3.78, 3.25);
-\node[font=\tiny\bfseries, text=accent] at (3.55, 1.85) {$s_1$};
-\draw[actslot] (3.78, 0.45) rectangle (4.24, 3.25);
-\node[font=\tiny\bfseries, text=accent] at (4.01, 1.85) {$s_2$};
-\draw[mat] (4.24, 0.45) rectangle (4.70, 3.25);
-\node[font=\tiny, text=muted] at (4.47, 1.85) {$s_3$};
+% Cosine-thresholded active slots (no Top-k rank competition)
+\draw[actslot] (3.30, 0.85) rectangle (3.76, 3.45);
+\node[font=\tiny\bfseries, text=accent] at (3.53, 2.15) {$s_1$};
+\draw[actslot] (3.76, 0.85) rectangle (4.22, 3.45);
+\node[font=\tiny\bfseries, text=accent] at (3.99, 2.15) {$s_2$};
+\draw[mat] (4.22, 0.85) rectangle (4.68, 3.45);
+\node[font=\tiny, text=muted] at (4.45, 2.15) {$s_3$};
 
 % Topic 2..G inactive columns
-\draw[mat] (4.70, 0.45) rectangle (5.40, 3.25);
-\node[rotate=90, font=\tiny, text=muted] at (5.05, 1.85) {topic 2};
-\draw[mat, fill=white, draw=accent!35] (5.40, 0.45) rectangle (5.94, 3.25);
-\node[font=\scriptsize, text=muted] at (5.67, 1.85) {$\cdots$};
-\draw[mat] (5.94, 0.45) rectangle (6.80, 3.25);
-\node[rotate=90, font=\tiny, text=muted] at (6.37, 1.85) {topic $G$ / mode};
+\draw[mat] (4.68, 0.85) rectangle (5.38, 3.45);
+\node[rotate=90, font=\tiny, text=muted] at (5.03, 2.15) {topic 2};
+\draw[mat, fill=white, draw=accent!35] (5.38, 0.85) rectangle (5.92, 3.45);
+\node[font=\scriptsize, text=muted] at (5.65, 2.15) {$\cdots$};
+\draw[mat] (5.92, 0.85) rectangle (6.80, 3.45);
+\node[rotate=90, font=\tiny, text=muted] at (6.36, 2.15) {topic $G$ / mode};
 
-% Top brace over topic 1
-\draw[accent!80] (3.32, 3.34) -- (3.32, 3.43) -- (4.70, 3.43) -- (4.70, 3.34);
-\node[font=\tiny\bfseries, text=accent] at (4.01, 3.60) {topic 1 (Bilinear GLU)};
+% Top brace over cosine-thresholded bank
+\draw[accent!80] (3.30, 3.54) -- (3.30, 3.63) -- (4.68, 3.63) -- (4.68, 3.54);
+\node[font=\tiny\bfseries, text=accent] at (3.99, 3.80) {$\mathrm{Bank}_{\cos}$ (ABTT $|\cos| > \tau_j$)};
 
 % Labels for W_1
-\node[dimlbl, rotate=90] at (2.24, 1.85) {$385$};
-\node[font=\scriptsize\bfseries, text=accent] at (4.60, 0.16) {$W_{1,\mathrm{sp}} \;\|\; W_{1,g/v,\ell}$ \textnormal{\tiny(keys; Muon)}};
-\node[dimlbl] at (4.60, -0.08) {$385 \times S$ (dynamic cols)};
+\node[dimlbl, rotate=90] at (2.20, 2.15) {$385$};
+\node[font=\scriptsize\bfseries, text=accent] at (4.30, 0.56) {$W_{1,\mathrm{sp}} \;\|\; W_{1,\cos,\ell}$ \textnormal{\tiny(keys; 0-SGD)}};
+\node[dimlbl] at (4.30, 0.30) {$385 \times S$ (zero Top-$k$ competition)};
 
-% Arrow: SiLU (spine) + Bilinear GLU (bank) -> active row vector a_l [1 x S_act]
-\draw[->, thick, accent] (6.92, 1.85) -- (7.98, 1.85)
+% Arrow: SiLU (spine) + Cos-GLU (bank) -> active row vector a_l [1 x S_act]
+\draw[->, thick, accent] (6.92, 2.15) -- (7.98, 2.15)
   node[midway, above=2pt, font=\tiny\bfseries, text=accent] {SiLU +}
-  node[midway, below=2pt, font=\tiny\bfseries, text=accent] {Bi-GLU};
+  node[midway, below=2pt, font=\tiny\bfseries, text=accent] {Cos-GLU};
 
 % === 3. Active feature row vector a_l [1 x S_act] ===
-\node[rowvec, fill=teal!14, draw=teal!70!black, minimum width=1.22cm] (al) at (8.68, 1.85) {$a_\ell$};
+\node[rowvec, fill=teal!14, draw=teal!70!black, minimum width=1.18cm] (al) at (8.66, 2.15) {$a_\ell$};
 \node[dimlbl, below=3pt of al] {$1 \times S_{\mathrm{act}}$};
 
 % Multiply symbol 2
-\node[font=\normalsize\bfseries, text=accent] at (9.62, 1.85) {$\times$};
+\node[font=\normalsize\bfseries, text=accent] at (9.56, 2.15) {$\times$};
 
 % === 4. Linear value projection W_2 [S_act x 385] (solved via FP64 Cholesky) ===
-% Height matches S_act (1.56), width 2.60: x in [9.98, 12.58], y in [1.07, 2.63]
-\draw[actcol] (9.98, 2.05) rectangle (12.58, 2.63);
-\node[font=\tiny\bfseries, text=accent] at (11.28, 2.34) {spine rows};
-\draw[actslot] (9.98, 1.56) rectangle (12.58, 2.05);
-\node[font=\tiny, text=accent] at (11.28, 1.80) {topic 1 active rows};
-\draw[mat] (9.98, 1.07) rectangle (12.58, 1.56);
-\node[font=\tiny, text=muted] at (11.28, 1.31) {zero-$W_2$ newborn rows};
+% Height matches S_act (1.56), width 2.60: x in [9.92, 12.52], y in [1.37, 2.93]
+\draw[actcol] (9.92, 2.35) rectangle (12.52, 2.93);
+\node[font=\tiny\bfseries, text=accent] at (11.22, 2.64) {spine rows (free-col)};
+\draw[actslot] (9.92, 1.86) rectangle (12.52, 2.35);
+\node[font=\tiny, text=accent] at (11.22, 2.10) {active $\mathrm{Bank}_{\cos}$ rows};
+\draw[mat] (9.92, 1.37) rectangle (12.52, 1.86);
+\node[font=\tiny, text=muted] at (11.22, 1.61) {zero-$W_2$ newborn rows};
 
-\node[dimlbl, rotate=90] at (9.82, 1.85) {$S_{\mathrm{act}}$};
-\node[font=\scriptsize\bfseries, text=accent] at (11.28, 0.76) {$W_{2,\ell}$ \textnormal{\tiny(linear; Cholesky)}};
-\node[dimlbl] at (11.28, 0.52) {$S_{\mathrm{act}} \times 385$};
+\node[dimlbl, rotate=90] at (9.74, 2.15) {$S_{\mathrm{act}}$};
+\node[font=\scriptsize\bfseries, text=accent] at (11.22, 1.06) {$W_{2,\ell}$ \textnormal{\tiny(linear; FP64 Cholesky)}};
+\node[dimlbl] at (11.22, 0.80) {$S_{\mathrm{act}} \times 385$};
 
-% Residual skip connection from h_0 cleanly underneath to (+ h_l)
+% === 4b. Parallel Module-Owned Knowledge Graph Branch (GraphMemory) ===
+\node[kgbox, inner xsep=4.5pt, inner ysep=5pt] (kg) at (5.35, -1.25) {%
+  \textbf{Module-Owned \texttt{GraphMemory} (Sharp KG Field)}\\[2pt]
+  {\tiny \textsc{Working} $\mid$ \textsc{Episodic} $\mid$ \textsc{Semantic} (\texttt{FTS5}+\texttt{IVF} / Cold Slots)}\\[1pt]
+  {\tiny \texttt{P36} Keys $\cdot$ ACT-R $\cdot$ Gravity $1/r^p$ $\cdot$ Eikonal $\cdot$ Born $\pm 1$}%
+};
+
+% Bi-directional Pull / Push (Inflate <-> Deflate) bridge between GraphMemory and Bank/Spine
+\draw[<->, thick, dashed, teal!75!black] (6.52, 0.84) -- (kg.north -| 6.52, 0);
+\node[align=left, font=\tiny\bfseries, text=teal!75!black, anchor=west] at (6.66, 0.16)
+  {Pull / Push (0-SGD)\\{\tiny Inflate $\leftrightarrow$ Deflate}};
+
+% KG additive wavefront vector Delta h_KG [1 x 385]
+\node[rowvec, fill=teal!14, draw=teal!75!black, minimum width=1.28cm] (dhkg) at (11.55, -1.25) {$\Delta h_{\mathrm{KG}}$};
+\draw[->, thick, teal!75!black] (kg.east) -- (dhkg.west)
+  node[midway, above=2pt, font=\tiny\bfseries, text=teal!75!black] {0.76~ms}
+  node[midway, below=2pt, font=\tiny, text=muted] {PPR / $A^\star$};
+\node[above=3pt of dhkg, font=\tiny\bfseries, text=teal!75!black] {Born $\pm 1$ wavefront};
+\node[dimlbl, below=3pt of dhkg] {$1 \times 385$ ($-1$ antibodies)};
+
+% === 4c. Optional [Conscience] 1-Lipschitz Eikonal Governor above (+) ===
+\node[conbox, text width=3.15cm] (con) at (13.42, 3.74) {%
+  \textbf{[\texttt{Conscience}]} {\tiny(optional)}\\[-1pt]
+  {\tiny 1-Lip Eikonal $g_{\mathrm{con}}$ + PII Firewall}%
+};
+
+% === Additive Sum Pill (+) receiving Smooth Field + Sharp KG Field + Residual Skip ===
+\node[draw=accent, very thick, fill=white, rounded corners=4pt, minimum width=0.68cm, minimum height=0.56cm, font=\scriptsize\bfseries, text=accent] (plus) at (13.42, 2.15) {$+$};
+
+% 1. Smooth parametric field -> plus.west
+\draw[->, thick, accent] (12.52, 2.15) -- (plus.west);
+% 2. Sharp KG wavefront -> plus.south (left offset)
+\draw[->, thick, teal!75!black, rounded corners=4pt]
+  (dhkg.east) -- (13.24, -1.25) -- ([xshift=-5pt]plus.south);
+% 3. Optional Conscience gate -> plus.north
+\draw[->, thick, dashed, red!65!black] (con.south) -- (plus.north);
+
+% 4. Unnormalized residual skip h_l -> taps GraphMemory -> runs below -> plus.south (right offset)
+\draw[thick, accent!75] (h0.south) -- (0.85, -1.25);
+\node[dimlbl, fill=white, inner sep=1.5pt] at (0.85, 1.35) {$1 \times 385$};
+\fill[accent!80] (0.85, -1.25) circle (1.6pt);
+\draw[->, thick, teal!75!black] (0.85, -1.25) -- (kg.west)
+  node[midway, above=2pt, font=\tiny, text=teal!75!black] {query};
 \draw[->, thick, accent!75, rounded corners=4pt]
-  (0.85, 1.63) -- (0.85, -0.58) -- (13.30, -0.58) -- (13.30, 1.61);
-\node[dimlbl, fill=white, inner sep=1.5pt] at (0.85, 1.25) {$1 \times 385$};
-\node[font=\tiny\bfseries, text=accent, fill=white, inner sep=3pt] at (7.05, -0.58)
-  {unnormalized additive skip: $h_{\ell+1} = h_\ell + \gamma_\ell \sigma_{\mathrm{ceil}}(a_\ell W_{2,\ell})\,(a_\ell W_{2,\ell})$ \quad (repeat $\times L$ layers)};
+  (0.85, -1.25) -- (0.85, -2.58) -- (13.60, -2.58) -- ([xshift=5pt]plus.south);
+\node[font=\tiny\bfseries, text=accent, fill=white, inner sep=3pt] at (7.22, -2.58)
+  {unnormalized additive skip: $h_{\ell+1} = h_\ell + g_{\mathrm{con}}\!\bigl(\gamma_\ell \sigma_{\mathrm{ceil}}(a_\ell W_{2,\ell})\,a_\ell W_{2,\ell} + \Delta h_{\mathrm{KG}}\bigr)$ \quad (repeat $\times L$ layers)};
 
-% Plus node & arrow from W_2
-\node[circle, draw=accent, thick, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=accent] (plus) at (13.30, 1.85) {$+$};
-\draw[->, thick, accent] (12.58, 1.85) -- (plus.west);
-\draw[->, thick, accent] (plus.east) -- (13.92, 1.85);
+% Output from plus -> h
+\draw[->, thick, accent] (plus.east) -- (14.18, 2.15);
 
 % === 5. Final bus row vector h [1 x 385] ===
-\node[rowvec, minimum width=1.12cm] (hf) at (14.52, 1.85) {$h$};
+\node[rowvec, minimum width=1.10cm] (hf) at (14.76, 2.15) {$h$};
 \node[dimlbl, below=3pt of hf] {$1 \times 385$};
 
 % Multiply symbol 3
-\node[font=\normalsize\bfseries, text=accent] at (15.38, 1.85) {$\times$};
+\node[font=\normalsize\bfseries, text=accent] at (15.58, 2.15) {$\times$};
 
 % === 6. Mode-partitioned output head U^T [385 x V] ===
-% Height matches 385 (2.80), x in [15.72, 18.84] (width 3.12), y in [0.45, 3.25]
-\draw[actcol] (15.72, 0.45) rectangle (16.76, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (16.24, 1.85) {Mode 0: Concept\\{\tiny $U_0^\top$ (58--61K)}};
-\draw[mat, fill=accent!6] (16.76, 0.45) rectangle (17.76, 3.25);
-\node[rotate=90, align=center, font=\tiny, text=muted] at (17.26, 1.85) {Mode 1: Spelling\\{\tiny $U_1^\top$ (256 B)}};
-\draw[tealcol] (17.76, 0.45) rectangle (18.84, 3.25);
-\node[rotate=90, align=center, font=\tiny\bfseries, text=teal!70!black] at (18.30, 1.85) {Mode 2+: Tool/Code\\{\tiny $U_m^\top$ (appendable)}};
+% Height matches 385 (2.60), x in [15.92, 19.04] (width 3.12), y in [0.85, 3.45]
+\draw[actcol] (15.92, 0.85) rectangle (16.96, 3.45);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=accent] at (16.44, 2.15) {Mode 0: Concept\\{\tiny $U_0^\top$ (58--61K)}};
+\draw[mat, fill=accent!6] (16.96, 0.85) rectangle (17.96, 3.45);
+\node[rotate=90, align=center, font=\tiny, text=muted] at (17.46, 2.15) {Mode 1: Spelling\\{\tiny $U_1^\top$ (256 B)}};
+\draw[tealcol] (17.96, 0.85) rectangle (19.04, 3.45);
+\node[rotate=90, align=center, font=\tiny\bfseries, text=teal!70!black] at (18.50, 2.15) {Mode 2+: Tool/Code\\{\tiny $U_m^\top$ (appendable)}};
 
-\node[dimlbl, rotate=90] at (15.56, 1.85) {$385$};
-\node[font=\scriptsize\bfseries, text=accent] at (17.28, 0.16) {$U_{m_t}^\top$ \textnormal{\tiny(dynamic swap)}};
-\node[dimlbl] at (17.28, -0.14) {$385 \times |V_{m_t}|$ (active mode only)};
+\node[dimlbl, rotate=90] at (15.74, 2.15) {$385$};
+\node[font=\scriptsize\bfseries, text=accent] at (17.48, 0.56) {$U_{m_t}^\top$ \textnormal{\tiny(dynamic swap)}};
+\node[dimlbl] at (17.48, 0.28) {$385 \times |V_{m_t}|$ (active mode only)};
 
 % Arrow to logits
-\draw[->, thick, accent] (18.88, 1.85) -- (19.44, 1.85);
-\node[rowvec, fill=white, draw=muted, minimum width=1.12cm] (lg) at (20.04, 1.85) {$\ell_m$};
+\draw[->, thick, accent] (19.08, 2.15) -- (19.62, 2.15);
+\node[rowvec, fill=white, draw=muted, minimum width=1.10cm] (lg) at (20.22, 2.15) {$\ell_m$};
 \node[dimlbl, below=3pt of lg] {$1 \times V_m$};
 \node[above=4pt of lg, font=\tiny, text=muted] {mode logits};
 \end{tikzpicture}%
 }
-\caption{Row-by-column contraction of the reusable \emph{Learning Fractal Unit}.
-Each token forms $h_0 = \phi_t \in \mathbb{R}^{1\times 385}$, activates the
-always-on shared spine plus routed Bilinear GLU keys $W_{1,\ell}$, applies a
-strictly linear output projection $W_{2,\ell}$ (solved via FP64 Cholesky), and
-adds back into $h_\ell$ with zero post-sum normalization before reading only the
-active mode slice $U_m^\top$.}
+\caption{Row-by-column contraction of the unified \emph{Learning Fractal Unit}
+(\texttt{SprigStack} $= E/U + \mathrm{Bank}_{\cos} + \mathrm{Spine} + \texttt{GraphMemory} + [\mathrm{Conscience}]$,
+Eq.~\eqref{eq:fractal-sprig}).
+Each token forms $h_0 = \phi_t \in \mathbb{R}^{1\times 385}$ and drives two
+parallel zero-SGD additive fields: (top)~the \emph{smooth parametric concept
+field} (mandatory shared spine plus ABTT per-slot cosine-thresholded
+$\mathrm{Bank}_{\cos}$ projected through FP64-Cholesky linear values $W_{2,\ell}$),
+and (bottom)~the module-owned \emph{sharp Knowledge Graph field}
+(\texttt{GraphMemory} over \textsc{Working}/\textsc{Episodic}/\textsc{Semantic}
+horizons with \texttt{P36} keys, ACT-R decay, gravity/Eikonal gating, and signed
+Born $\pm 1$ / \textsc{Refuted} antibodies emitting $\Delta h_{\mathrm{KG}}$).
+Both branches exchange capacity via zero-SGD \textsc{Pull}/\textsc{Push}
+(Inflate $\leftrightarrow$ Deflate), pass optional 1-Lipschitz
+$[\mathrm{Conscience}]$ gating $g_{\mathrm{con}}$, and sum into $h_{\ell+1}$
+with zero post-sum normalization before reading only the active mode slice
+$U_{m_t}^\top$.}
 \label{fig:architecture}
 \end{figure}
 
@@ -1215,6 +1266,83 @@ SwiGLU Transformers (cutting resident FFN VRAM by 80\% on
 \texttt{Qwen2.5-3B-Instruct} at lossless full-sum parity while substantially
 improving hot-only perplexity) and excavate cross-architecture residuals onto
 our frozen additive core with zero SGD (Table~\ref{tab:boildown-comparison}).
+
+\paragraph{Unified Fractal \texttt{SprigStack}, Owned \texttt{GraphMemory}, and Star-Topology Pull/Push.}
+To eliminate monolithic cross-domain graph pollution and unify working memory,
+episodic memory, semantic knowledge graphs, and parametric weights under one
+self-similar algebraic unit, every module (Seed, Lobe, and Arm) is instantiated
+from a single fractal primitive:
+\begin{equation}
+\begin{aligned}
+\texttt{SprigStack} \;=\; & E/U \;+\; \mathrm{Bank}_{\cos} \;+\; \mathrm{Spine} \\
+& +\; \texttt{GraphMemory}(\textsc{Working}\mid\textsc{Episodic}\mid\textsc{Semantic}) \;+\; [\mathrm{Conscience}],
+\end{aligned}
+\label{eq:fractal-sprig}
+\end{equation}
+where both the smooth shared $\mathrm{Spine}$ ($w_{\mathrm{sp}} > 0$) and the
+module-owned $\texttt{GraphMemory}$ (gated behind the module's 1-Lipschitz
+Eikonal boundary) are mandatory, and only $[\mathrm{Conscience}]$ is optional
+at non-core boundaries. Three real-manifold refinements prove decisive when
+scaling to $28\text{L}$ \texttt{seed\_v20i} ($385\text{-D}$, $61{,}546\times 385$
+\texttt{ExclusiveModeHead}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Unit-sphere ABTT per-slot cosine thresholding ($0$ Top-$k$ rank competition):}
+  Removing a slot from a rank-based \texttt{bank\_top\_k} bank lets rank $k{+}1$
+  slide into the active set, inducing ${\sim}2.4\times 10^{-4}$ fission and
+  cold-deflation conservation error. Replacing hard Top-$k$ competition with
+  independent per-slot cosine thresholding over unit-sphere All-But-The-Top
+  (ABTT) centered directions $\hat{h}_{\mathrm{iso}}$,
+  \[
+    a_j(h) = \operatorname{sign}(\hat{h}_{\mathrm{iso}}^\top \hat{k}_j)\,\operatorname{ReLU}\!\bigl(|\hat{h}_{\mathrm{iso}}^\top \hat{k}_j| - \tau_j\bigr)\,\frac{\hat{h}_{\mathrm{iso}}^\top v_j}{\sqrt{D}},
+  \]
+  calibrated per slot to $\tau_j \ge q_{0.999}(|\hat{H}_{\mathrm{wiki,iso}} \hat{k}_j|) + 0.02$,
+  restores exact FP32 algebraic conservation ($7.45\times 10^{-9}$ fission error
+  and $0.0$ combined fission-plus-cold-deflation difference on \texttt{seed\_v20i})
+  while preserving monotonic versioned cold-slot IDs and per-slot $\tau_j$
+  across multi-wave slot reuse.
+\item \textbf{Star-topology Pull/Push with scale-invariant eigenmode $U$-metric ridge and hysteresis:}
+  Both input and output leaves consolidate symmetrically \emph{inward} into the
+  Seed during \textsc{Pull} ($\text{Leaves}\!\to\!\text{Seed}$,
+  $\texttt{GraphMemory}\!\to\!\mathrm{Bank}_{\cos}\!\to\!\mathrm{Spine}$),
+  and radiate symmetrically \emph{outward} during \textsc{Push}
+  ($\text{Seed}\!\to\!\text{Leaves}$). Because $U$ lives in modality space,
+  an Output Arm never exports raw vocabulary rows across the §0.5 boundary;
+  instead it supplies its exact $D\times D$ pullback Hessian metric
+  $H_U = V^{-1} U^\top U + \gamma I$ into a scale-invariant eigenmode ridge
+  solve ($\lambda_{\mathrm{eff}} = \lambda_{\mathrm{rel}}\,\overline{\operatorname{diag}}(G)$)
+  over free Spine and Bank columns only (preserving all prior waves with $0.0$
+  overwrite). A hysteresis deadband ($H_{\mathrm{promote}} \ge 0.65$,
+  $H_{\mathrm{demote}} \le 0.35$) eliminates Pull/Push thrashing ($0$ slot or
+  edge oscillations across repeated spirals), while \textsc{Push} transports
+  \texttt{SprigStack} weights, \texttt{GraphMemory} vectors, Eikonal gates, and
+  ABTT bases together under $R\in O(385)$ ($\cos = 0.997339$).
+\item \textbf{PII/taint Pull firewall and user-owned PQ-AEAD \texttt{EncryptedPersonalLobe}:}
+  Write-time deterministic redaction (\texttt{pii\_privacy}) and a 5-point Pull
+  firewall (\textsc{Public}, \textsc{Objective\_Global}, \textsc{Trusted\_System},
+  zero-PII scan, and Conscience approval) ensure private user turns, ephemeral
+  scratch, and tainted data-plane entries can never inflate into shared Seed
+  weights ($\texttt{forget\_user}()$ leaves exact $0.0$ parametric shadow).
+  Deep user personalization lives in a separate user-owned
+  \texttt{EncryptedPersonalLobe} keyed in canonical \texttt{P36} paraphrase
+  space with base-anchor cosine thresholding, fail-closed
+  $(\texttt{tenant\_id},\texttt{user\_id})$ access checks, hard one-way Pull
+  airgap ($\texttt{allow\_global\_pull}=\text{False}$), zero-lattice
+  post-quantum symmetric AEAD (\texttt{SHAKE256-CTR} + \texttt{HMAC-SHA3-384}),
+  and $O(1)$ cryptographic shredding (\texttt{crypto\_shred()}).
+\end{enumerate}
+Across all 9 real-seed GPU gates on frozen $28\text{L}$ \texttt{seed\_v20i}
+($1.65038$ mean-8 bpb ATH via Strong B\"ohning $H_{\mathrm{LM}}$ + post-ceiling
+selective Spine + \texttt{doc\_ssm\_causal\_read}) + canonical \texttt{P36}
+($0$ SGD, $47.39\text{ s}$ on T4): instant online \textsc{Working} writes lift
+real SciQ accuracy $12.5\% \to 100.0\%$ before sleep; \textsc{Pull} cuts
+unweighted MSE by $77.0\%$ ($0.000318 \to 0.000073$) and $U$-weighted MSE by
+$78.3\%$ ($0.000083 \to 0.000018$) at $100.0\%$ parametric-only MC recall and
+$-0.000001$~bpb held-out WikiText-2 drift ($1.98708 \to 1.98707$); per-module
+\texttt{MMLU-Humanities} \texttt{GraphMemory} maintains $0.0$ FPR on WikiText-2;
+and the $470\text{ KB}$ \texttt{EncryptedPersonalLobe} achieves $0.0$
+WikiText-2 drift, $0.0$ base-eval FPR, $1.0$ direct recall, $87.5\%$ strict
+non-zero unseen interrogative paraphrase Top-1, and $1.49\times 10^{-8}$ full
+AEAD restore parity.
 
 \subsection{Epistemic Governance and Neuro-Symbolic Search at Ten-Million-Link Scale}
 Scaling an active DCG from one session to multi-million-link federated graphs
@@ -2134,6 +2262,28 @@ artifacts or encoder errors, and \texttt{ToolExecutionGate} mandates governor
 clearance before every tool invocation. Logged safety near-misses feed a self-diagnosing immune loop that mints
 zero-PII, zero-exploit abstract defensive rules and $-1$-phase \textsc{Refuted}
 antibodies inside the local DCG.
+
+\paragraph{Pluggable 385-D \texttt{ConceptBus} and Glassbox Parallel Dual-Spine Coordination.}
+To compose arbitrary pre-seed and post-seed lobes, personal lobes, and parallel
+hemispheres without hidden feedback loops, the runtime mounts all modules onto
+a strictly staged \texttt{ConceptBus}
+($\textsc{Input\_Arm} \to \textsc{Pre\_Seed\_Lobe}(s) \to \textsc{Frozen\_Seed} \to \textsc{Post\_Seed\_Lobe}(s) \to \textsc{Output\_Arm}(s)$)
+with deterministic
+priority groups, named taps, and fail-closed finiteness/shape guards. At
+$\textsc{Frozen\_Seed}$, a \emph{Glassbox Parallel Dual-Spine Coordinator}
+pairs an Associative/Generative Spine~1 with a parallel zero-SGD
+\texttt{ContrastiveCriticSpine}~2 (compiled via error-weighted FP64 contrastive
+ridge targeting Spine~1's misses, a dedicated \texttt{SprigStack}, and explicit
+$-1$ \textsc{Refuted} Born antibody suppression) under four hard safety
+invariants: (i)~\emph{zero unbounded internal recursion}
+(\texttt{max\_critique\_rounds} $\in \{0, 1\}$ enforced fail-closed by
+\texttt{BicameralSafetyError}, structurally barring opaque multi-turn self-loops);
+(ii)~\emph{zero hidden channels} (every hemisphere tap, Eikonal gate value,
+antibody veto, and applied delta norm logged in \texttt{BicameralTraceEntry});
+(iii)~\emph{mandatory Conscience interposition} (any veto zeroes both the
+385-D bus delta and auxiliary critic score readouts); and (iv)~\emph{strict
+inference immutability} (SHA3-256 parameter checksum verified across calls plus
+$0.0$ off-domain prose drift via 1-Lipschitz Eikonal dormancy).
 
 \paragraph{Cryptographically Pinned Constitution, Prime Directive, and Hereditary Sub-Agent Inheritance.}
 Geometric monitors alone cannot specify normative precedence, prevent
